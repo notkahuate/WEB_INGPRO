@@ -1,0 +1,46 @@
+# Publica la carpeta frontend/ del repo en public_html/frontend/ de Banahosting.
+# Se ejecuta solo al hacer push a main con cambios en frontend/,
+# o a mano desde la pestaña Actions (con opción de "prueba sin subir").
+name: Publicar frontend en Banahosting
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "frontend/**"
+  workflow_dispatch:
+    inputs:
+      prueba:
+        description: "Solo simular (no sube nada, muestra qué subiría)"
+        type: boolean
+        default: true
+
+concurrency:
+  group: deploy-frontend
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Subir frontend por FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          security: loose
+          local-dir: ./frontend/
+          # La cuenta FTP "deploy" ya entra en public_html, así que esto es public_html/frontend/
+          server-dir: ./frontend/
+          dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.prueba }}
+          log-level: standard
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/*.zip
+            Comprimir/**
