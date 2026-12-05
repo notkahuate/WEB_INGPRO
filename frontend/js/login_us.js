@@ -1,3 +1,82 @@
+/* ============================================================
+   ⏳ LOADER "ENVIANDO COTIZACIÓN" (login / registro)
+   ============================================================ */
+var INGPRO_LOADER_TXT = {"login": "Signing in...", "reg": "Creating your account...", "quote": "Sending your quote request...", "sub": "We are registering your products, please don't close this page.", "err": "❌ A connection error occurred. Please try again."};
+
+function ingproLoaderShow(titulo, conCotizacion) {
+  let ov = document.getElementById("ingpro-loader");
+  if (!ov) {
+    const st = document.createElement("style");
+    st.textContent = `
+      #ingpro-loader{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;
+        background:rgba(15,23,42,.55);backdrop-filter:blur(2px)}
+      #ingpro-loader .box{background:#fff;border-radius:14px;padding:28px 32px;max-width:340px;width:calc(100% - 32px);
+        text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25);font-family:inherit}
+      #ingpro-loader .spin{width:46px;height:46px;margin:0 auto 16px;border-radius:50%;
+        border:4px solid #e5e7eb;border-top-color:#f59e0b;animation:ingproSpin .8s linear infinite}
+      #ingpro-loader h3{margin:0 0 6px;font-size:18px;color:#111827}
+      #ingpro-loader p{margin:0;font-size:14px;color:#6b7280;line-height:1.4}
+      @keyframes ingproSpin{to{transform:rotate(360deg)}}`;
+    document.head.appendChild(st);
+    ov = document.createElement("div");
+    ov.id = "ingpro-loader";
+    ov.setAttribute("role", "status");
+    ov.setAttribute("aria-live", "polite");
+    ov.innerHTML = '<div class="box"><div class="spin"></div><h3></h3><p></p></div>';
+    document.body.appendChild(ov);
+  }
+  ov.querySelector("h3").textContent = titulo;
+  const p = ov.querySelector("p");
+  p.textContent = conCotizacion ? INGPRO_LOADER_TXT.sub : "";
+  p.style.display = conCotizacion ? "block" : "none";
+  ov.style.display = "flex";
+  document.querySelectorAll(".submit-btn").forEach(b => (b.disabled = true));
+}
+
+function ingproLoaderHide() {
+  const ov = document.getElementById("ingpro-loader");
+  if (ov) ov.style.display = "none";
+  document.querySelectorAll(".submit-btn").forEach(b => (b.disabled = false));
+}
+
+function ingproLoaderFail(msg) {
+  ingproLoaderHide();
+  alert(msg);
+}
+
+function ingproCartCount() {
+  try { return (JSON.parse(sessionStorage.getItem("cartItems")) || []).length; } catch { return 0; }
+}
+
+async function handleSignIn(event) {
+  event.preventDefault();
+  const hayCarrito = ingproCartCount() > 0;
+  // Si hay productos en el carrito se muestra "Enviando tu cotización..."
+  ingproLoaderShow(hayCarrito ? INGPRO_LOADER_TXT.quote : INGPRO_LOADER_TXT.login, hayCarrito);
+  try {
+    await handleSignInCore(event);
+  } catch (err) {
+    console.error(err);
+    ingproLoaderFail(INGPRO_LOADER_TXT.err);
+  } finally {
+    if (!window.__ingproRedirecting) ingproLoaderHide();
+  }
+}
+
+async function handleRegister(event) {
+  event.preventDefault();
+  const hayCarrito = ingproCartCount() > 0;
+  ingproLoaderShow(hayCarrito ? INGPRO_LOADER_TXT.quote : INGPRO_LOADER_TXT.reg, hayCarrito);
+  try {
+    await handleRegisterCore(event);
+  } catch (err) {
+    console.error(err);
+    ingproLoaderFail(INGPRO_LOADER_TXT.err);
+  } finally {
+    if (!window.__ingproRedirecting) ingproLoaderHide();
+  }
+}
+
  function switchTab(tab) {
             // Update tab buttons
             const tabs = document.querySelectorAll('.tab');
@@ -13,16 +92,6 @@
             } else {
                 document.getElementById('register-form').classList.add('active');
             }
-        }
-
-        function handleSignIn(event) {
-            event.preventDefault();
-            const email = document.getElementById('signin-email').value;
-            const password = document.getElementById('signin-password').value;
-
-            console.log('[v0] Sign in attempt:', { email });
-            
-           
         }
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -214,7 +283,7 @@ document.addEventListener("DOMContentLoaded", () => {
   })
 });
 
-async function handleSignIn(event) {
+async function handleSignInCore(event) {
     event.preventDefault();
 
     const email = document.getElementById("signin-email").value;
@@ -234,7 +303,7 @@ async function handleSignIn(event) {
     const loginData = await loginRes.json();
 
     if (!loginRes.ok) {
-        return alert("❌ Error al iniciar sesión:\n" + loginData.message);
+        return ingproLoaderFail("❌ Error al iniciar sesión:\n" + (loginData.mensaje || loginData.message || ""));
     }
 
     const user = loginData.usuario;
@@ -263,7 +332,7 @@ async function handleSignIn(event) {
         const quoteData = await quoteRes.json();
 
         if (!quoteRes.ok) {
-            return alert("❌ Error registrando cotización en CRM");
+            return ingproLoaderFail("❌ Error registrando cotización en CRM");
         }
 
         // ----------------------------
@@ -315,11 +384,12 @@ async function handleSignIn(event) {
     // ============================================
     // 4️⃣ REDIRIGIR AL PANEL
     // ============================================
+    window.__ingproRedirecting = true;
     window.location.href = "/pages_us/usuario_us.html";
 }
 
 
-async function handleRegister(event) {
+async function handleRegisterCore(event) {
     event.preventDefault();
 
     const nombre = document.getElementById("register-name").value;
@@ -360,7 +430,7 @@ async function handleRegister(event) {
     const regData = await regRes.json();
 
     if (!regRes.ok) {
-        return alert("❌ Error al registrar usuario:\n" + regData.message);
+        return ingproLoaderFail("❌ Error al registrar usuario:\n" + (regData.mensaje || regData.message || ""));
     }
 
     const user = regData.usuario;
@@ -389,7 +459,7 @@ async function handleRegister(event) {
         const quoteData = await quoteRes.json();
 
         if (!quoteRes.ok) {
-            return alert("❌ Error registrando cotización en CRM");
+            return ingproLoaderFail("❌ Error registrando cotización en CRM");
         }
 
         const codigo_oportunidad = quoteData.codigo;
@@ -428,6 +498,7 @@ async function handleRegister(event) {
     // ===============================
     // 3️⃣ REDIRECCIÓN
     // ===============================
+    window.__ingproRedirecting = true;
     window.location.href = "/pages_us/usuario_us.html";
 }
 
@@ -706,7 +777,7 @@ function initGoogleAutocomplete() {
 
 window.addEventListener("load", initGoogleAutocomplete);
 
-document.getElementById("brands-list").addEventListener("click", (e) => {
+document.getElementById("brands-list")?.addEventListener("click", (e) => {
   if (e.target.classList.contains("brand-link")) {
     const brand = e.target.dataset.brand;
 
@@ -799,6 +870,7 @@ function agrupar(brands) {
 
 function renderBrands() {
   const container = document.getElementById("brands-list");
+  if (!container) return;
   const data = agrupar(brands);
 
   container.innerHTML = "";
@@ -824,4 +896,4 @@ function renderBrands() {
   });
 }
 
-renderBrands(); 
+renderBrands();

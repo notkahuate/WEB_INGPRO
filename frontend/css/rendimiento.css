@@ -1,0 +1,59 @@
+/* =========================================================
+   RENDIMIENTO — se carga después de productos.css
+   Quita efectos que traban el scroll sin cambiar el diseño.
+   Para volver atrás: borrar el <link> a este archivo.
+   ========================================================= */
+
+/* 1) "Vidrio esmerilado": el navegador lo recalcula en cada cuadro
+      de scroll. Los fondos ya son casi opacos, así que se ven igual. */
+*, *::before, *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* 2) Cuadrícula del encabezado: se movía 20px en 18s (imperceptible)
+      pero redibujaba todo el ancho de pantalla continuamente. */
+.hero::after {
+  animation: none !important;
+}
+
+/* 3) Respeta a usuarios que piden menos movimiento */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* 4) Fondo de tarjetas: usa una miniatura ya difuminada (images/opt/bg/)
+      en vez de aplicar blur(20px) en vivo a cada tarjeta. */
+.taxonomy-subcategory-card--catalog .taxonomy-subcategory-media-bg.is-preblurred {
+  filter: none !important;
+}
+
+/* 5) Botón de WhatsApp: el pulso animaba box-shadow (redibuja en cada cuadro).
+      Mismo efecto con un anillo que usa transform/opacity (lo hace la GPU). */
+.whatsapp-float {
+  animation: float 3s ease-in-out infinite !important;
+  will-change: transform;
+}
+.whatsapp-float::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(37, 211, 102, .6);
+  z-index: -1;
+  pointer-events: none;
+  animation: wa-ring 2s ease-out infinite;
+}
+.whatsapp-float:hover::after { animation: none; opacity: 0; }
+@keyframes wa-ring {
+  0%   { transform: scale(1);    opacity: .6; }
+  70%  { transform: scale(1.5);  opacity: 0; }
+  100% { transform: scale(1.5);  opacity: 0; }
+}
+
+/* 6) Imagen del encabezado que "respira": en su propia capa de GPU */
+.hero-visual img { will-change: transform; }

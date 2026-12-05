@@ -249,6 +249,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     partNumberEl.textContent = partProgress;
     productTitleEl.textContent = data.name || "Producto sin nombre";
 
+    // 🧩 Configurador HTML subido en Strapi (campo "configurador"): reemplaza los pasos
+    if (window.ingproConfigurador && window.ingproConfigurador.tieneConfigurador(data)) {
+      window.ingproConfigurador.montar({ data, itemId, lang: "es" });
+      return;
+    }
+
     // 🔥 NORMALIZAR config_options (CLAVE)
 let config = data.config_options;
 

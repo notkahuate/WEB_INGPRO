@@ -517,6 +517,14 @@ function _matchTaxonomyExact(buckets, catKeys, catNorm, subNorm) {
   }
 }
 
+/* Separa "Nombre - con - guiones - E006a" en { name, code } (el código siempre es el último tramo) */
+function _splitItemLabel(label) {
+  const text = String(label || '').trim();
+  const m = text.match(/^(.*\S)\s+-\s+([A-Za-z]\d{3,4}[A-Za-z]{0,3}-?)$/);
+  if (m) return { name: m[1].trim(), code: m[2].trim() };
+  return { name: text, code: '' };
+}
+
 function extractItemCode(value) {
   if (!value) return '';
   const text = String(value);
@@ -844,6 +852,7 @@ function getCategoryTopBrands(categoriaTitulo, limit = 4) {
 }
 
 function extractSubcategoryItemCode(sub) {
+  if (sub && sub.code) return sub.code; // código propio (A000, A100…) desde Zoho
   const first = sub?.items?.[0] || '';
   const match = String(first).match(/\b([A-Z]\d{3,4}[A-Za-z]{0,3})\b/i);
   return match ? match[1] : '•';
@@ -1059,7 +1068,7 @@ function checkUrlParams() {
 
   if (itemParam) {
     const rawItem = itemParam;
-    const itemCode = (rawItem.split(' - ')[1] || extractItemCode(rawItem) || '').trim();
+    const itemCode = (_splitItemLabel(rawItem).code || extractItemCode(rawItem) || '').trim();
     const categoriaPadre = categoriaParam || '';
     const subcategoriaName = subcategoriaSeleccionada || '';
     if (subcategoriaName || categoriaPadre || itemCode) {
@@ -1114,72 +1123,194 @@ function showSubcategoria(subcategoriaName) {
   showSection('subcategorias');
 }
 
-function renderSubcategoriaItems(subcategoria, categoriaPadre, subcategoriaName, contenedor) {
-  if (!contenedor) return;
+/* Suma productos y marcas de un conjunto de códigos (familias / sub-subcategoría) */
+function _taxStatsByCodes(codes) {
+  const set = new Set((codes || []).map((c) => normalizeText(c)).filter(Boolean));
+  const brands = new Set();
+  let count = 0;
+  if (!set.size) return { count, brands: 0 };
+  for (const p of allProducts) {
+    if (!p._itemCodes) continue;
+    let hit = false;
+    for (const c of p._itemCodes) { if (set.has(c)) { hit = true; break; } }
+    if (!hit) continue;
+    count++;
+    const key = p._brandNorm || normalizeText(p.brandName);
+    if (key) brands.add(key);
+  }
+  return { count, brands: brands.size };
+}
 
-  const items = subcategoria.items || [];
+function _subsubCodes(ss) {
+  const out = (ss.familias || []).map((f) => f.code).filter(Boolean);
+  if (ss.code) out.push(ss.code);
+  return out;
+}
+
+/* Sub-subcategoría sin familias propias (se trata como hoja → productos directos) */
+function _subsubEsHoja(ss) {
+  const f = ss.familias || [];
+  return f.length === 1 && f[0].code && f[0].code === ss.code;
+}
+
+/**
+ * Subcategoría → Sub-subcategorías → Familias (mismo orden que Zoho Creator).
+ * ssIndex = null muestra las sub-subcategorías; un número muestra las familias de esa sub-subcategoría.
+ */
+function renderSubcategoriaItems(subcategoria, categoriaPadre, subcategoriaName, contenedor, ssIndex = null) {
+  if (!contenedor) return;
+  const T = {"back": "Volver a", "ssAvail": "sub-subcategorías disponibles. Seleccione una para ver sus familias.", "typesAvail": "tipos técnicos disponibles. Seleccione uno para consultar productos, marcas y documentación relacionada.", "products": "productos", "brands": "marcas", "ssLabel": "sub-subcategorías", "famLabel": "familias", "typesLabel": "tipos", "ssOf": "Sub-subcategorías de", "famOf": "Familias de", "typesOf": "Tipos de", "viewFamilies": "Ver familias →", "viewProducts": "Ver productos →", "viewWholeSub": "Ver toda la subcategoría", "viewAllProducts": "Ver todos los productos →", "open": "Abrir"};
+
+  contenedor._taxCtx = { subcategoria, categoriaPadre, subcategoriaName };
+  const subsubs = (subcategoria.subsubcategorias || []).filter((s) => s && (s.items || []).length);
+  const ss = (ssIndex !== null && subsubs[ssIndex]) ? subsubs[ssIndex] : null;
+  const showSubsubs = !ss && subsubs.length > 0;
+  const items = ss ? (ss.items || []) : (subcategoria.items || []);
+
   const imageCandidates = _subcategoryImageCandidates(categoriaPadre, subcategoriaName);
   const subCount = getSubcategoryCount(categoriaPadre, subcategoriaName);
   const subBrands = getSubcategoryBrands(categoriaPadre, subcategoriaName);
+  const ssStats = ss ? _taxStatsByCodes(_subsubCodes(ss)) : null;
   const heroMedia = imageCandidates.length
     ? _imgWithFallback(imageCandidates, subcategoriaName)
     : `<div class="category-card-media-icon">${_iconForSubcategory(subcategoriaName)}</div>`;
 
+  const backBtn = ss
+    ? renderTaxonomyBackButton(`${T.back} ${subcategoriaName}`, 'data-back-to-subcat="1"')
+    : renderTaxonomyBackButton(`${T.back} ${categoriaPadre}`, `data-back-to-category="${encodeURIComponent(categoriaPadre)}"`);
+
+  const heroTitle = ss ? ss.subtitulo : subcategoriaName;
+  const heroEyebrow = ss ? `${categoriaPadre} · ${subcategoriaName}` : categoriaPadre;
+  const heroText = showSubsubs
+    ? `${subsubs.length} ${T.ssAvail}`
+    : `${items.length} ${T.typesAvail}`;
+  const metaCount = ss ? ssStats.count : subCount;
+  const metaBrands = ss ? ssStats.brands : subBrands.length;
+  const metaThird = showSubsubs
+    ? `${subsubs.length} ${T.ssLabel}`
+    : `${items.length} ${ss ? T.famLabel : T.typesLabel}`;
+  const listTitle = showSubsubs
+    ? `${T.ssOf} ${subcategoriaName}`
+    : `${ss ? T.famOf : T.typesOf} ${heroTitle}`;
+
   const heroHtml = `
     <div class="taxonomy-category-view taxonomy-items-view">
       <div class="taxonomy-toolbar">
-        ${renderTaxonomyBackButton(`Volver a ${categoriaPadre}`, `data-back-to-category="${encodeURIComponent(categoriaPadre)}"`)}
+        ${backBtn}
       </div>
       <article class="taxonomy-category-hero">
         <div class="taxonomy-category-hero-media">${heroMedia}</div>
         <div class="taxonomy-category-hero-copy">
-          <span class="taxonomy-eyebrow">${escapeHtml(categoriaPadre)}</span>
-          <h3>${escapeHtml(subcategoriaName)}</h3>
-          <p>${items.length} tipos técnicos disponibles. Seleccione uno para consultar productos, marcas y documentación relacionada.</p>
+          <span class="taxonomy-eyebrow">${escapeHtml(heroEyebrow)}</span>
+          <h3>${escapeHtml(heroTitle)}</h3>
+          <p>${escapeHtml(heroText)}</p>
           <div class="taxonomy-hero-meta">
-            <span>${subCount} productos</span>
-            <span>${subBrands.length} marcas</span>
-            <span>${items.length} tipos</span>
+            <span>${metaCount} ${T.products}</span>
+            <span>${metaBrands} ${T.brands}</span>
+            <span>${metaThird}</span>
           </div>
-          <button type="button" class="category-view-all-btn subcat-hero-view-all" data-category="${escapeHtml(categoriaPadre)}" data-subcategory="${escapeHtml(subcategoriaName)}">Ver toda la subcategoría</button>
+          <button type="button" class="category-view-all-btn subcat-hero-view-all" data-category="${escapeHtml(categoriaPadre)}" data-subcategory="${escapeHtml(subcategoriaName)}">${T.viewWholeSub}</button>
         </div>
       </article>
       ${renderCatalogNavHtml('categorias')}
       <div class="taxonomy-subcategories-head">
-        <h4 class="taxonomy-subcategories-title">Tipos de ${escapeHtml(subcategoriaName)}</h4>
-        <button type="button" class="taxonomy-view-all-subs subcat-hero-view-all" data-category="${escapeHtml(categoriaPadre)}" data-subcategory="${escapeHtml(subcategoriaName)}">Ver todos los productos →</button>
+        <h4 class="taxonomy-subcategories-title">${escapeHtml(listTitle)}</h4>
+        <button type="button" class="taxonomy-view-all-subs subcat-hero-view-all" data-category="${escapeHtml(categoriaPadre)}" data-subcategory="${escapeHtml(subcategoriaName)}">${T.viewAllProducts}</button>
       </div>`;
 
-  const rows = items.map((item) => {
-    const nombreVisible = item.split(' - ')[0] || item;
-    const codigo = (item.split(' - ')[1] || '').trim();
-    const itemMedia = _taxonomyCatalogMedia(
-      imageCandidates,
-      nombreVisible,
-      `<div class="category-card-media-icon">${_iconForSubcategory(subcategoriaName)}</div>`
-    );
-    return `<article class="taxonomy-subcategory-card taxonomy-subcategory-card--catalog">
+  let rows;
+  if (showSubsubs) {
+    // Nivel 3: tarjetas de sub-subcategorías
+    rows = subsubs.map((s, i) => {
+      const stats = _taxStatsByCodes(_subsubCodes(s));
+      const media = _taxonomyCatalogMedia(
+        imageCandidates,
+        s.subtitulo,
+        `<div class="category-card-media-icon">${_iconForSubcategory(s.subtitulo || subcategoriaName)}</div>`
+      );
+      const hoja = _subsubEsHoja(s);
+      const famCount = hoja ? 0 : (s.items || []).length;
+      const attrs = hoja
+        ? `class="taxonomy-subcategory-main subcat-item-row" data-item="${encodeURIComponent(s.items[0])}" data-code="${escapeHtml(s.code || '')}" data-category="${encodeURIComponent(categoriaPadre)}" data-subcategory="${encodeURIComponent(subcategoriaName)}"`
+        : `class="taxonomy-subcategory-main" data-subsub-open="${i}"`;
+      return `<article class="taxonomy-subcategory-card taxonomy-subcategory-card--catalog">
+      <button ${attrs} type="button" aria-label="${T.open} ${escapeHtml(s.subtitulo)}">
+        <div class="taxonomy-subcategory-copy">
+          ${s.code ? `<span class="taxonomy-subcategory-code taxonomy-subcategory-code--inline">${escapeHtml(s.code)}</span>` : ''}
+          <h3>${escapeHtml(s.subtitulo)}</h3>
+          <p>${escapeHtml(subcategoriaName)} · ${escapeHtml(categoriaPadre)}</p>
+          <div class="taxonomy-subcategory-stats">
+            <span><strong>${stats.count}</strong> ${T.products}</span>
+            <span><strong>${stats.brands}</strong> ${T.brands}</span>
+            ${hoja ? '' : `<span><strong>${famCount}</strong> ${T.famLabel}</span>`}
+          </div>
+          <span class="taxonomy-expand-label">${hoja ? T.viewProducts : T.viewFamilies}</span>
+        </div>
+        <div class="taxonomy-subcategory-media">${media}</div>
+      </button>
+    </article>`;
+    }).join('');
+  } else {
+    // Nivel 4: familias (de la sub-subcategoría elegida o, si no hay, de toda la subcategoría)
+    const parentLine = ss ? `${ss.subtitulo} · ${subcategoriaName}` : `${subcategoriaName} · ${categoriaPadre}`;
+    rows = items.map((item) => {
+      const _lbl = _splitItemLabel(item);
+      const nombreVisible = _lbl.name || item;
+      const codigo = _lbl.code;
+      const famStats = _taxStatsByCodes(codigo ? [codigo] : []);
+      const itemMedia = _taxonomyCatalogMedia(
+        imageCandidates,
+        nombreVisible,
+        `<div class="category-card-media-icon">${_iconForSubcategory(subcategoriaName)}</div>`
+      );
+      return `<article class="taxonomy-subcategory-card taxonomy-subcategory-card--catalog">
       <button class="taxonomy-subcategory-main subcat-item-row" type="button"
         data-item="${encodeURIComponent(item)}"
+        data-code="${escapeHtml(codigo)}"
         data-category="${encodeURIComponent(categoriaPadre)}"
         data-subcategory="${encodeURIComponent(subcategoriaName)}"
-        aria-label="Abrir ${escapeHtml(nombreVisible)}">
+        aria-label="${T.open} ${escapeHtml(nombreVisible)}">
         <div class="taxonomy-subcategory-copy">
           ${codigo ? `<span class="taxonomy-subcategory-code taxonomy-subcategory-code--inline">${escapeHtml(codigo)}</span>` : ''}
           <h3>${escapeHtml(nombreVisible)}</h3>
-          <p>${escapeHtml(subcategoriaName)} · ${escapeHtml(categoriaPadre)}</p>
-          <span class="taxonomy-expand-label">Ver productos →</span>
+          <p>${escapeHtml(parentLine)}</p>
+          <div class="taxonomy-subcategory-stats">
+            <span><strong>${famStats.count}</strong> ${T.products}</span>
+            <span><strong>${famStats.brands}</strong> ${T.brands}</span>
+          </div>
+          <span class="taxonomy-expand-label">${T.viewProducts}</span>
         </div>
         <div class="taxonomy-subcategory-media">${itemMedia}</div>
       </button>
     </article>`;
-  }).join('');
+    }).join('');
+  }
 
   contenedor.innerHTML = heroHtml + `<div class="taxonomy-subcategory-grid taxonomy-subcategory-grid--catalog">${rows}</div></div>`;
 
+  if (ssIndex !== null || contenedor._taxScroll) {
+    try {
+      const top = contenedor.getBoundingClientRect().top + window.scrollY - 110;
+      if (window.scrollY > top) window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    } catch (_) {}
+  }
+  contenedor._taxScroll = ssIndex !== null;
 
   if (!contenedor.dataset.subcategoryHandlerAttached) {
     contenedor.addEventListener('click', (e) => {
+      const ctx = contenedor._taxCtx;
+      const ssOpen = e.target.closest('[data-subsub-open]');
+      if (ssOpen && ctx) {
+        e.preventDefault();
+        renderSubcategoriaItems(ctx.subcategoria, ctx.categoriaPadre, ctx.subcategoriaName, contenedor, Number(ssOpen.dataset.subsubOpen));
+        return;
+      }
+      const backSub = e.target.closest('[data-back-to-subcat]');
+      if (backSub && ctx) {
+        e.preventDefault();
+        renderSubcategoriaItems(ctx.subcategoria, ctx.categoriaPadre, ctx.subcategoriaName, contenedor, null);
+        return;
+      }
       const backCat = e.target.closest('[data-back-to-category]');
       if (backCat) {
         e.preventDefault();
@@ -1195,7 +1326,7 @@ function renderSubcategoriaItems(subcategoria, categoriaPadre, subcategoriaName,
       const btn = e.target.closest('.subcat-item-row, .subcat-item-card, .motor-item-btn');
       if (!btn) return;
       const rawItem = decodeURIComponent(btn.dataset.item || '');
-      const codigoItem = (rawItem.split(' - ')[1] || extractItemCode(rawItem) || '').trim();
+      const codigoItem = (btn.dataset.code || _splitItemLabel(rawItem).code || extractItemCode(rawItem) || '').trim();
       showProductsForSubcategory(
         decodeURIComponent(btn.dataset.subcategory || ''),
         decodeURIComponent(btn.dataset.category || ''),
@@ -1815,7 +1946,10 @@ const _DEFAULT_CAT_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentC
    Para mayor robustez, definimos varias rutas candidatas; se intentaran en orden
    (relativa, absoluta y ../images/) por si la pagina se sirve desde subcarpeta. */
 function _imgCandidates(filename) {
+  // Versión WebP optimizada (≈ 20x más liviana); si no existe, usa la original
+  const base = String(filename).replace(/\.(png|jpe?g)$/i, '');
   return [
+    '/images/opt/' + base + '.webp',
     '/images/' + filename
   ];
 }
@@ -2056,9 +2190,12 @@ function _taxonomyCatalogMedia(candidates, altText, iconHtml) {
   if (!list.length) {
     return iconHtml || `<div class="category-card-media-icon">${_SUBCATEGORY_DEFAULT_ICON}</div>`;
   }
-  const first = escapeHtml(list[0]);
   const img = _imgWithFallback(list, altText, 'taxonomy-subcategory-media-img');
-  return `<span class="taxonomy-subcategory-media-bg" style="background-image:url('${first}')" aria-hidden="true"></span>${img}`;
+  // Fondo: miniatura ya difuminada (sin filter: blur en vivo, que traba el scroll)
+  const raw = String(list[0] || '');
+  const pre = raw.indexOf('/images/opt/') === 0 && raw.indexOf('/images/opt/bg/') !== 0;
+  const bgUrl = escapeHtml(pre ? raw.replace('/images/opt/', '/images/opt/bg/') : raw);
+  return `<span class="taxonomy-subcategory-media-bg${pre ? ' is-preblurred' : ''}" style="background-image:url('${bgUrl}')" aria-hidden="true"></span>${img}`;
 }
 
 function renderCategories() {
@@ -2270,9 +2407,9 @@ function openSubcategoryModal(categoria, subcategoria) {
   const totalItems = subcategoria.items ? subcategoria.items.length : 0;
 
   const itemsHtml = items.map(item => {
-    const parts = String(item || '').split(' - ');
-    const itemName = parts[0] || item;
-    const itemCode = parts[1] || '';
+    const _lbl = _splitItemLabel(item);
+    const itemName = _lbl.name || item;
+    const itemCode = _lbl.code || '';
     return `<div class="modal-item" data-category="${escapeHtml(categoria.titulo)}" data-subcategory="${escapeHtml(subcategoria.subtitulo)}" data-item="${encodeURIComponent(item)}">` +
       `<div class="modal-item-content"><span class="modal-item-name">${escapeHtml(itemName)}</span>${itemCode ? `<span class="modal-item-code">${escapeHtml(itemCode)}</span>` : ''}</div>` +
       `<button class="modal-item-btn" type="button">Ver<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="m9 18 6-6-6-6"/></svg></button></div>`;
@@ -2326,8 +2463,7 @@ function openSubcategoryModal(categoria, subcategoria) {
     const item = e.target.closest('.modal-item');
     if (item) {
       const itemRaw = decodeURIComponent(item.dataset.item || '');
-      const parts = itemRaw.split(' - ');
-      const codigoItem = (parts[1] || extractItemCode(itemRaw) || '').trim();
+      const codigoItem = (_splitItemLabel(itemRaw).code || extractItemCode(itemRaw) || '').trim();
       closeSubcategoryModal();
       showProductsForSubcategory(item.dataset.subcategory, item.dataset.category, '', codigoItem);
     }
@@ -2357,7 +2493,7 @@ function renderNavbarCategories() {
     for (const sub of categoria.subcategorias) {
       const items = [];
       for (const item of (sub.items || [])) {
-        const nombreVisible = item.split(' - ')[0].trim();
+        const nombreVisible = _splitItemLabel(item).name;
         items.push(`<li class="item-entry"><button class="nav-item-btn" type="button" data-category="${escapeHtml(categoria.titulo)}" data-subcategory="${escapeHtml(sub.subtitulo)}" data-item="${encodeURIComponent(item)}">${escapeHtml(nombreVisible)}</button></li>`);
       }
       subs.push(`<li class="subcategory-wrapper"><button class="nav-subcategory-btn" type="button" data-category="${escapeHtml(categoria.titulo)}" data-subcategory="${escapeHtml(sub.subtitulo)}">${escapeHtml(sub.subtitulo)}</button>${items.length ? `<ul class="items-list">${items.join('')}</ul>` : ''}</li>`);
@@ -2372,7 +2508,7 @@ function renderNavbarCategories() {
       if (itemBtn) {
         e.stopPropagation();
         const itemRaw = decodeURIComponent(itemBtn.dataset.item);
-        const codigoItem = (itemRaw.split(' - ')[1] || extractItemCode(itemRaw) || '').trim();
+        const codigoItem = (_splitItemLabel(itemRaw).code || extractItemCode(itemRaw) || '').trim();
         showProductsForSubcategory(itemBtn.dataset.subcategory, itemBtn.dataset.category, '', codigoItem);
         return;
       }

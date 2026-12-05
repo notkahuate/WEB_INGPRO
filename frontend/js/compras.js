@@ -379,6 +379,29 @@ function parseProductJsonField(value) {
 }
 
 /** Extrae texto localizado desde string plano o { es, en }. */
+
+/** Nombre visible según idioma: description.nombre {es,en} (o tablas.nombre) y, si no, el campo name. */
+function productDisplayName(product) {
+  if (!product) return "";
+  try {
+    let d = product.description;
+    if (typeof d === "string") d = JSON.parse(d);
+    const n = d && typeof d === "object" && d.nombre;
+    const t = n ? resolveLocalizedText(n).trim() : "";
+    if (t) return t;
+  } catch (_) {}
+  try {
+    const tn = readTablasPayloadObject(product).nombre;
+    const t2 = tn ? resolveLocalizedText(tn).trim() : "";
+    if (t2) return t2;
+  } catch (_) {}
+  if (typeof COMPRAS_IS_ENGLISH !== "undefined" && COMPRAS_IS_ENGLISH) {
+    const en = String(product.cf_item || product.nameEn || "").trim();
+    if (en) return en;
+  }
+  return String(product.name || "").trim();
+}
+
 function resolveLocalizedText(value, preferEnglish) {
   if (value == null) return "";
   if (typeof value === "string" || typeof value === "number") {
@@ -419,20 +442,20 @@ function resolveSpecifications(product) {
 
   const items = [];
 
-  function pushItem(label, value) {
+  function pushItem(label, value, group, highlight) {
     const cleanLabel = resolveLocalizedText(label).trim();
     const cleanValue = resolveLocalizedText(value).trim();
     if (!cleanLabel && !cleanValue) return;
-    items.push({ label: cleanLabel, value: cleanValue });
+    items.push({ label: cleanLabel, value: cleanValue, group: group || "", highlight: !!highlight });
   }
 
-  function parseEntry(entry) {
+  function parseEntry(entry, group) {
     if (entry == null) return;
 
     if (typeof entry === "string") {
       const match = entry.match(/^([^:]+):\s*(.+)$/);
-      if (match) pushItem(match[1], match[2]);
-      else pushItem("", entry);
+      if (match) pushItem(match[1], match[2], group);
+      else pushItem("", entry, group);
       return;
     }
 
@@ -453,27 +476,39 @@ function resolveSpecifications(product) {
       entry.text ||
       entry.descripcion ||
       "";
+    const ownGroup = resolveLocalizedText(entry.grupo || entry.group || "").trim();
 
-    pushItem(label, value);
+    pushItem(label, value, ownGroup || group, isTruthyFlag(entry.destacado) || isTruthyFlag(entry.highlight));
   }
 
   if (Array.isArray(raw)) {
-    raw.forEach(parseEntry);
+    raw.forEach((entry) => parseEntry(entry, ""));
     return items;
   }
 
   if (typeof raw === "object") {
+    // Especificaciones por grupos: { "grupos": [ { "titulo": {es,en}, "items": [...] } ] }
+    const groups = raw.grupos || raw.groups;
+    if (Array.isArray(groups)) {
+      groups.forEach((g) => {
+        if (!g || typeof g !== "object") return;
+        const title = resolveLocalizedText(g.titulo || g.title || g.nombre || "").trim();
+        (g.items || g.especificaciones || []).forEach((entry) => parseEntry(entry, title));
+      });
+    }
     if (Array.isArray(raw.items)) {
-      raw.items.forEach(parseEntry);
+      raw.items.forEach((entry) => parseEntry(entry, ""));
       return items;
     }
     if (Array.isArray(raw.especificaciones)) {
-      raw.especificaciones.forEach(parseEntry);
+      raw.especificaciones.forEach((entry) => parseEntry(entry, ""));
       return items;
     }
+    if (Array.isArray(groups)) return items;
 
     Object.entries(raw).forEach(([key, value]) => {
       if (value == null || value === "") return;
+      if (/^(kpis|destacados|nota|note|titulo|intro)$/i.test(key)) return;
       // Permite valores bilingües { es, en } en formato plano clave→valor
       if (typeof value === "object" && value.es == null && value.en == null) return;
       pushItem(key, value);
@@ -481,6 +516,29 @@ function resolveSpecifications(product) {
   }
 
   return items;
+}
+
+/** Datos extra de especificaciones: KPIs de la franja azul, nota e introducción. */
+function resolveSpecsMeta(product) {
+  const raw = parseProductJsonField(product && product.especificaciones);
+  const meta = { kpis: [], nota: "", intro: "" };
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return meta;
+  const kpis = raw.kpis || raw.destacados;
+  if (Array.isArray(kpis)) {
+    meta.kpis = kpis
+      .map((k, index) => {
+        if (!k || typeof k !== "object") return null;
+        const value = resolveLocalizedText(k.valor || k.value || "").trim();
+        const label = resolveLocalizedText(k.etiqueta || k.label || k.nombre || "").trim();
+        if (!value && !label) return null;
+        const icon = String(k.icono || k.icon || "").trim();
+        return { value: value || "—", label, icon: icon || getSpecKpiIcon(label, index) };
+      })
+      .filter(Boolean);
+  }
+  meta.nota = resolveLocalizedText(raw.nota || raw.note || "").trim();
+  meta.intro = resolveLocalizedText(raw.intro || "").trim();
+  return meta;
 }
 
 function formatSpecsPreview(specs, limit = 5) {
@@ -605,7 +663,17 @@ function renderSpecsPreview(product) {
   }
 
   const kpiItems = [];
-  if (industryKpi) kpiItems.push(industryKpi);
+  const specsMeta = resolveSpecsMeta(product);
+  const highlighted = specs.filter((spec) => spec.highlight);
+  if (specsMeta.kpis.length || highlighted.length) {
+    // KPIs elegidos en Strapi ("kpis" o "destacado": true) mandan sobre los automáticos.
+    (specsMeta.kpis.length
+      ? specsMeta.kpis
+      : highlighted.map((spec, index) => ({ value: spec.value || "—", label: spec.label, icon: getSpecKpiIcon(spec.label, index) }))
+    ).forEach((item) => kpiItems.push(item));
+    specs.length = 0;
+  }
+  if (industryKpi && !kpiItems.length) kpiItems.push(industryKpi);
 
   // Con industria: máximo 6 specs (7 total). Sin industria: máximo 7 specs.
   const specsLimit = Math.max(0, MAX_KPI - kpiItems.length);
@@ -650,20 +718,49 @@ function renderSpecsSection(product) {
 
   const labelHeader = COMPRAS_IS_ENGLISH ? "Characteristic" : "Característica";
   const valueHeader = COMPRAS_IS_ENGLISH ? "Value" : "Valor";
+  const meta = resolveSpecsMeta(product);
 
-  const rows = specs
-    .map(
-      (spec) =>
-        `<tr><td><b>${escapeHtml(spec.label || "—")}</b></td><td>${escapeHtml(spec.value || "—")}</td></tr>`
-    )
-    .join("");
+  // Bloques: por grupo si los hay; si no, la lista se parte en dos columnas (> 6 datos).
+  let blocks = [];
+  if (specs.some((spec) => spec.group)) {
+    const byGroup = new Map();
+    specs.forEach((spec) => {
+      const key = spec.group || (COMPRAS_IS_ENGLISH ? "General" : "General");
+      if (!byGroup.has(key)) byGroup.set(key, []);
+      byGroup.get(key).push(spec);
+    });
+    blocks = [...byGroup.entries()].map(([title, items]) => ({ title, items }));
+  } else if (specs.length > 6) {
+    const half = Math.ceil(specs.length / 2);
+    blocks = [
+      { title: "", items: specs.slice(0, half) },
+      { title: "", items: specs.slice(half) },
+    ];
+  } else {
+    blocks = [{ title: "", items: specs }];
+  }
 
-  container.innerHTML =
+  const blockHtml = (block) =>
+    `<div class="ip-specs-block">` +
+    (block.title ? `<h3 class="ip-specs-block__title">${escapeHtml(block.title)}</h3>` : "") +
     `<div class="table-wrap specs-table-wrap">` +
     `<table class="spec-data-table specs-data-table">` +
     `<thead><tr><th>${labelHeader}</th><th>${valueHeader}</th></tr></thead>` +
-    `<tbody>${rows}</tbody>` +
-    `</table></div>`;
+    `<tbody>${block.items
+      .map(
+        (spec) =>
+          `<tr><td><b>${escapeHtml(spec.label || "—")}</b></td><td>${escapeHtml(spec.value || "—")}</td></tr>`
+      )
+      .join("")}</tbody>` +
+    `</table></div></div>`;
+
+  ensureRelatedStyles();
+  // La introducción de Strapi reemplaza el texto fijo de la pestaña.
+  const staticIntro = document.querySelector("#specs .specs-tab-intro");
+  if (staticIntro && meta.intro) staticIntro.textContent = meta.intro;
+  container.innerHTML =
+    `<div class="ip-specs-grid${blocks.length > 1 ? " ip-specs-grid--multi" : ""}">${blocks.map(blockHtml).join("")}</div>` +
+    (meta.nota ? `<p class="ip-specs-note">${escapeHtml(meta.nota)}</p>` : "");
 }
 
 function splitPackageText(value) {
@@ -674,7 +771,7 @@ function splitPackageText(value) {
 }
 
 function getPackageProductLabel(product) {
-  return String(product?.name || product?.sku || product?.item_id || "").trim();
+  return String((product && productDisplayName(product)) || product?.sku || product?.item_id || "").trim();
 }
 
 function packageItemIcon(item, isProduct) {
@@ -754,6 +851,10 @@ function renderInboxContent(product) {
   const container = document.getElementById("inbox-content");
   if (!container) return;
 
+  container.classList.remove("ip-pk");
+  const richPackage = resolveRichPackage(product);
+  if (richPackage && renderRichPackage(container, product, richPackage)) return;
+
   const items = resolvePackageItems(product);
   const emptyMessage = COMPRAS_IS_ENGLISH
     ? "Package contents are not available for this product."
@@ -810,6 +911,14 @@ function parseDocUrls(value) {
 }
 
 function renderManualsSection(product) {
+  // v3: tarjetas automáticas (datasheet / configurador / tablas / documentos). La versión
+  // anterior queda abajo como respaldo si algo falla.
+  try {
+    renderManualsSectionV3(product);
+    return;
+  } catch (error) {
+    console.warn("Manuales v3 falló, se usa la versión anterior:", error);
+  }
   const container = document.getElementById("manualsContainer");
   if (!container) return;
 
@@ -1326,7 +1435,7 @@ function loadSelectedProduct() {
   // Nombre (hero estilo TEHMA)
   renderProductHeroChrome(
     selectedProduct,
-    selectedProduct.name || "Producto sin nombre"
+    productDisplayName(selectedProduct) || "Producto sin nombre"
   );
   renderProductLead(selectedProduct);
 
@@ -1362,6 +1471,11 @@ function loadSelectedProduct() {
   renderSpecsSection(selectedProduct);
   renderInboxContent(selectedProduct);
   renderManualsSection(selectedProduct);
+  try {
+    renderProductFaq(selectedProduct);
+  } catch (error) {
+    console.warn("No se pudieron pintar las preguntas frecuentes:", error);
+  }
   hideProductDescriptionTab();
 
   // Imagen principal y miniaturas
@@ -1387,7 +1501,7 @@ function loadSelectedProduct() {
 
   if (mainImage) {
     mainImage.src = images[0] || getImageUrl(selectedProduct) || "/img/no-image.png";
-    mainImage.alt = selectedProduct.name || "Producto";
+    mainImage.alt = productDisplayName(selectedProduct) || "Producto";
   }
 
   if (thumbnailsContainer) {
@@ -1409,74 +1523,1016 @@ function loadSelectedProduct() {
   setTimeout(setupThumbnails, 0);
 
   renderProductTables(selectedProduct);
+  try {
+    renderProductGuide(selectedProduct);
+  } catch (error) {
+    console.warn("No se pudo pintar la guía de selección:", error);
+  }
+  renderProductDespiece(selectedProduct);
+  setTimeout(focusTableRowFromHash, 700);
 
   console.log("✅ Producto cargado correctamente:", selectedProduct);
 }
 
-function loadRelatedProducts() {
-  const selectedProduct = JSON.parse(localStorage.getItem("selectedProduct"));
+/* =========================================================
+   FICHA v3 (2026-11-24): paquete armable, manuales y guías,
+   datasheet (configurador o PDF generado) y preguntas frecuentes.
+   Todo se configura en el campo `tablas` del producto (Strapi):
 
-  if (!selectedProduct) {
-    console.warn("No hay producto en localStorage");
-    return;
+   "paquete": {
+     "titulo": {es,en}, "intro": {es,en}, "nota": {es,en},
+     "resumen": [ {es,en}, "..." ],                         // chips bajo el título
+     "grupos": [ { "titulo": {es,en}, "items": [
+         "Texto simple (incluido)",
+         { "texto": {es,en}, "tipo": "producto|componente|incluido|opcion",
+           "etiqueta": {es,en} | "OP-AT", "ref": "1173" } ] } ],
+     "variantes": [ { "nombre": {es,en}, "detalle": {es,en},   // botones (ej. Abierto / Cabinado)
+                      "grupos": [ ...mismo formato; si el título coincide se suma al grupo común ] } ]
+   },
+   "documentos": [ { "titulo": {es,en}, "url": "https://...", "nota": {es,en}, "icono": "fa-book" } ],
+   "faq": [ { "p": {es,en}, "r": {es,en} } ]
+
+   Datasheet: si el producto tiene configurador (configurador_url o config_options)
+   la tarjeta lleva al configurador; si tiene datasheet_url se descarga; si no,
+   se genera en el momento un datasheet imprimible (Guardar como PDF).
+========================================================= */
+
+function readTablasPayloadObject(product) {
+  const raw = parseProductJsonField(product && product.tablas);
+  return raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+}
+
+function productHasConfigurator(product) {
+  if (!product) return false;
+  if (product.configurador_url && String(product.configurador_url).trim()) return true;
+  const cfg = parseProductJsonField(product.config_options);
+  return !!(cfg && typeof cfg === "object" && (cfg.configurador_url || cfg.configurador));
+}
+
+function configuratorPageUrl() {
+  return COMPRAS_IS_ENGLISH ? "/pages_us/Opciones_us.html" : "/pages/opciones.html";
+}
+
+/* ---------- En el paquete ---------- */
+
+function normalizePackageItem(item) {
+  if (item == null) return null;
+  if (typeof item === "string" || typeof item === "number") {
+    const text = relatedText(String(item)).trim();
+    return text ? { text, type: "incluido", label: "", ref: "" } : null;
+  }
+  if (typeof item !== "object") return null;
+  const text = relatedText(item.texto || item.text || item.nombre || item.name || "").trim();
+  if (!text) return null;
+  const type = normalizar(item.tipo || item.type || "incluido");
+  return {
+    text,
+    type: /opci|option/.test(type) ? "opcion" : /comp/.test(type) ? "componente" : /produc|unit|equipo/.test(type) ? "producto" : "incluido",
+    label: relatedText(item.etiqueta || item.label || "").trim(),
+    ref: String(item.ref || item.producto || "").trim(),
+    qty: String(item.cantidad || item.qty || "").trim(),
+  };
+}
+
+function normalizePackageGroups(groups) {
+  return (Array.isArray(groups) ? groups : [])
+    .map((g) => {
+      if (!g || typeof g !== "object") return null;
+      const items = (Array.isArray(g.items) ? g.items : []).map(normalizePackageItem).filter(Boolean);
+      if (!items.length) return null;
+      return { title: relatedText(g.titulo || g.title || "").trim(), items };
+    })
+    .filter(Boolean);
+}
+
+function resolveRichPackage(product) {
+  let pk = readTablasPayloadObject(product).paquete;
+  if (!pk) {
+    const fromField = parseProductJsonField(product && product.cf_en_el_paquete);
+    if (fromField && typeof fromField === "object" && !Array.isArray(fromField) && (fromField.grupos || fromField.variantes)) pk = fromField;
+  }
+  if (!pk || typeof pk !== "object") return null;
+  const groups = normalizePackageGroups(pk.grupos);
+  const variants = (Array.isArray(pk.variantes) ? pk.variantes : [])
+    .map((v) => (v && typeof v === "object" ? {
+      name: relatedText(v.nombre || v.name || "").trim(),
+      detail: relatedText(v.detalle || v.detail || "").trim(),
+      groups: normalizePackageGroups(v.grupos),
+    } : null))
+    .filter((v) => v && v.name);
+  if (!groups.length && !variants.length) return null;
+  return {
+    title: relatedText(pk.titulo || "").trim(),
+    intro: relatedText(pk.intro || "").trim(),
+    note: relatedText(pk.nota || "").trim(),
+    summary: (Array.isArray(pk.resumen) ? pk.resumen : []).map((x) => relatedText(x).trim()).filter(Boolean),
+    groups,
+    variants,
+  };
+}
+
+function mergePackageGroups(base, extra) {
+  const out = base.map((g) => ({ title: g.title, items: g.items.slice() }));
+  (extra || []).forEach((g) => {
+    const same = out.find((o) => normalizar(o.title) === normalizar(g.title));
+    if (same) same.items.push(...g.items);
+    else out.push({ title: g.title, items: g.items.slice() });
+  });
+  return out;
+}
+
+function packageBadge(item) {
+  const L = COMPRAS_IS_ENGLISH
+    ? { incluido: "Included", opcion: "Option", producto: "× 1" }
+    : { incluido: "Incluido", opcion: "Opción", producto: "× 1" };
+  if (item.type === "producto") return `<b class="ip-pk-badge ip-pk-badge--unit">${escapeHtml(item.qty ? `× ${item.qty}` : L.producto)}</b>`;
+  if (item.type === "opcion") return `<b class="ip-pk-badge ip-pk-badge--opt">${escapeHtml(item.label || L.opcion)}</b>`;
+  if (item.type === "componente") return `<b class="ip-pk-badge ip-pk-badge--comp">${escapeHtml(item.label || "—")}</b>`;
+  return `<b class="ip-pk-badge ip-pk-badge--inc">${escapeHtml(item.label || L.incluido)}</b>`;
+}
+
+function renderRichPackage(container, product, pk) {
+  ensureRelatedStyles();
+  const EN = COMPRAS_IS_ENGLISH;
+  const quoteHref = (document.querySelector(".add-to-cart-btn") || {}).getAttribute
+    ? document.querySelector(".add-to-cart-btn").getAttribute("href") || configuratorPageUrl()
+    : configuratorPageUrl();
+  const hasCfg = productHasConfigurator(product);
+  let variantIndex = 0;
+
+  container.classList.remove("package-card-grid", "info-card", "info-card--package");
+  container.classList.add("ip-pk");
+
+  function listHtml() {
+    const variant = pk.variants[variantIndex];
+    const groups = variant ? mergePackageGroups(pk.groups, variant.groups) : pk.groups;
+    return groups
+      .map(
+        (g) =>
+          (g.title ? `<div class="ip-pk-grp">${escapeHtml(g.title)}${g.items.length > 3 ? ` · ${g.items.length}` : ""}</div>` : "") +
+          g.items
+            .map(
+              (it) =>
+                `<div class="ip-pk-row ip-pk-row--${it.type}"><span>${
+                  it.ref
+                    ? `<a class="ip-ref-link" href="#" data-product-ref="${escapeHtml(it.ref)}">${escapeHtml(it.text)}</a>`
+                    : escapeHtml(it.text)
+                }</span>${packageBadge(it)}</div>`
+            )
+            .join("")
+      )
+      .join("");
   }
 
-  const currentProductTitle = selectedProduct.name || "";
-  const currentBrand = selectedProduct.brand || selectedProduct.cf_marca || "";
-  if (!currentProductTitle) return console.warn("No se encontró el título del producto actual");
+  container.innerHTML =
+    `<div class="ip-pk-info">` +
+    `<h3>${escapeHtml(pk.title || (EN ? "What's included" : "Qué incluye"))}</h3>` +
+    (pk.intro ? `<p>${escapeHtml(pk.intro)}</p>` : "") +
+    (pk.variants.length
+      ? `<div class="ip-pk-lbl">${EN ? "Choose a version" : "Elija la versión"}</div><div class="ip-pk-seg">${pk.variants
+          .map((v, i) => `<button type="button" data-v="${i}" class="${i === 0 ? "on" : ""}">${escapeHtml(v.name)}${v.detail ? `<small>${escapeHtml(v.detail)}</small>` : ""}</button>`)
+          .join("")}</div>`
+      : "") +
+    (pk.summary.length ? `<div class="ip-pk-sum">${pk.summary.map((s) => `<span>${escapeHtml(s)}</span>`).join("")}</div>` : "") +
+    (pk.note ? `<p class="ip-pk-note">${escapeHtml(pk.note)}</p>` : "") +
+    `<div class="ip-pk-cta">` +
+    `<a class="ip-pk-btn ip-pk-btn--main" href="${escapeHtml(quoteHref)}">${
+      hasCfg ? (EN ? "Configure and quote" : "Configurar y cotizar") : EN ? "Request a quote" : "Solicitar cotización"
+    }</a>` +
+    `</div></div>` +
+    `<div class="ip-pk-wrap is-collapsed"><div class="ip-pk-list"></div><button type="button" class="ip-pk-more"></button></div>`;
 
-  async function loadProducts() {
-    try {
-      const response = await fetch("https://ingprosuppliers.com/api/products");
-      if (!response.ok) throw new Error("Error al obtener productos del servidor");
+  const wrap = container.querySelector(".ip-pk-wrap");
+  const list = container.querySelector(".ip-pk-list");
+  const more = container.querySelector(".ip-pk-more");
 
-      const products = await response.json();
+  function paint() {
+    list.innerHTML = listHtml();
+    hydrateProductRefLinks(list);
+    const n = list.querySelectorAll(".ip-pk-row").length;
+    const collapsed = wrap.classList.contains("is-collapsed");
+    more.hidden = n <= 8;
+    if (n <= 8) wrap.classList.remove("is-collapsed");
+    more.innerHTML = collapsed
+      ? `${EN ? "Show more" : "Ver más"} · ${n} ${EN ? "items" : "elementos"} <span aria-hidden="true">▾</span>`
+      : `${EN ? "Show less" : "Ver menos"} <span aria-hidden="true">▴</span>`;
+  }
+  more.addEventListener("click", () => {
+    wrap.classList.toggle("is-collapsed");
+    paint();
+  });
+  container.querySelectorAll(".ip-pk-seg button").forEach((b) =>
+    b.addEventListener("click", () => {
+      variantIndex = Number(b.dataset.v);
+      container.querySelectorAll(".ip-pk-seg button").forEach((x) => x.classList.toggle("on", x === b));
+      paint();
+    })
+  );
+  const cta = container.querySelector(".ip-pk-btn--main");
+  if (cta) {
+    cta.addEventListener("click", () => {
+      try {
+        localStorage.setItem("productoSeleccionado", JSON.stringify({ nombre: product.name || "" }));
+      } catch (_) {}
+    });
+  }
+  paint();
+  return true;
+}
 
-      if (!currentBrand) return console.warn("No se pudo determinar la marca del producto actual");
+/* ---------- Datasheet generado (cuando no hay configurador ni PDF) ---------- */
 
-      const relatedProducts = products.filter(
-        p => p.brand?.toLowerCase() === currentBrand.toLowerCase() &&
-             !currentProductTitle.toLowerCase().includes(p.name?.toLowerCase())
-      );
+function openGeneratedDatasheet(product) {
+  const EN = COMPRAS_IS_ENGLISH;
+  const win = window.open("", "_blank");
+  if (!win) {
+    alert(EN ? "Allow pop-ups to open the datasheet." : "Permita las ventanas emergentes para abrir el datasheet.");
+    return;
+  }
+  win.document.open();
+  win.document.write(buildDatasheetHtml(product));
+  win.document.close();
+}
 
-      const maxItems = relatedProducts.slice(0, 6);
-      const tbody = document.getElementById("seriesTableBody");
-      tbody.innerHTML = "";
+/* Datasheet v2 (2026-11-25). Opcional en `tablas`:
+   "datasheet": { "tabla": 2, "columnas": [0,1,2,3,4,5,7,8,9], "max_filas": 40, "titulo": {es,en}, "nota": {es,en} } */
+function buildDatasheetHtml(product) {
+  const EN = COMPRAS_IS_ENGLISH;
+  const e = escapeHtml;
+  const payload = readTablasPayloadObject(product);
+  const dcfg = payload.datasheet && typeof payload.datasheet === "object" ? payload.datasheet : {};
+  const specs = resolveSpecifications(product);
+  const meta = resolveSpecsMeta(product);
+  const pk = resolveRichPackage(product);
+  const { tablas } = parseProductTablasPayload(product && product.tablas);
+  const strip = (s) => String(s == null ? "" : s).replace(/\[([^\]]+)\]\([^)]*\)/g, "$1");
+  const cell = (v) => strip(v && typeof v === "object" ? relatedText(v) : v).trim();
+  const isUrl = (s) => /^(https?:)?\/\//i.test(s) || /\.pdf($|\?)/i.test(s);
+  const img = (() => {
+    const imgs = Array.isArray(product.imagenes_url) ? product.imagenes_url : parseProductJsonField(product.imagenes_url) || [];
+    return imgs[0] || product.imagen_url || "";
+  })();
+  const lead = (typeof getProductLeadText === "function" ? getProductLeadText(product, 520) : "") || meta.intro;
+  const brand = productBrand(product);
+  const today = new Date().toLocaleDateString(EN ? "en-US" : "es-CO", { year: "numeric", month: "long", day: "numeric" });
+  const docCode = `DS-${String(product.item_id || product.sku || "").replace(/[^\w-]/g, "")}`;
 
-      if (maxItems.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;">No related products found for ${currentBrand}</td></tr>`;
-        return;
+  // Especificaciones por grupo
+  const groups = new Map();
+  specs.forEach((s) => {
+    const k = s.group || (EN ? "General" : "General");
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(s);
+  });
+
+  // Paquete
+  const pkVariant = pk && pk.variants[0];
+  const pkGroups = pk ? (pkVariant ? mergePackageGroups(pk.groups, pkVariant.groups) : pk.groups) : [];
+
+  // Tabla de modelos: la indicada en "datasheet.tabla" o la mejor candidata
+  let table = null;
+  const list = (tablas || []).filter((t) => Array.isArray(t.filas) && t.filas.length && Array.isArray(t.columnas));
+  if (dcfg.tabla != null && list[Number(dcfg.tabla)]) table = (tablas || [])[Number(dcfg.tabla)];
+  if (!table) {
+    const score = (t) => {
+      const urls = t.filas.slice(0, 20).flat().filter((c) => isUrl(cell(c))).length;
+      const firsts = t.filas.map((r) => cell(r[0]));
+      const dupes = firsts.length - new Set(firsts).size;
+      return (isModelColumn((t.columnas || [])[0]) ? 50 : 0) + Math.min(t.filas.length, 60) - urls * 3 - dupes * 2 - Math.max(0, t.columnas.length - 10) * 4;
+    };
+    table = list.slice().sort((a, b) => score(b) - score(a))[0] || null;
+  }
+  let tCols = [];
+  let tRows = [];
+  const maxRows = Number(dcfg.max_filas) || 45;
+  if (table) {
+    const all = table.columnas.map((c, i) => i);
+    tCols = Array.isArray(dcfg.columnas) && dcfg.columnas.length
+      ? dcfg.columnas.filter((i) => i < table.columnas.length)
+      : all.filter((i) => {
+          const vals = table.filas.map((r) => cell(r[i])).filter(Boolean);
+          if (!vals.length) return false;
+          return vals.filter(isUrl).length / vals.length < 0.3;
+        }).slice(0, 10);
+    tRows = table.filas.slice(0, maxRows).map((r) => tCols.map((i) => cell(r[i]).replace(/\n+/g, " · ")));
+  }
+  const tTitle = relatedText(dcfg.titulo) || (table ? strip(relatedText(table.pestana) || relatedText(table.titulo) || "") : "");
+
+  // Documentos
+  const docs = (Array.isArray(payload.documentos) ? payload.documentos : [])
+    .filter((d) => d && d.url)
+    .map((d) => ({ t: relatedText(d.titulo || d.title || d.url), n: relatedText(d.nota || d.note || ""), u: String(d.url) }));
+
+  const L = EN
+    ? { doc: "Technical datasheet", specs: "Specifications", pk: "What's included", models: "Models", docs: "Documents and links", incl: "Included", opt: "Option", print: "Save as PDF / Print", more: (n) => `${n} more models on the website.`, contact: "Request your quote", legal: "Data subject to confirmation in the quotation. Specifications may change without notice." }
+    : { doc: "Ficha técnica", specs: "Especificaciones", pk: "En el paquete", models: "Modelos", docs: "Documentos y enlaces", incl: "Incluido", opt: "Opción", print: "Guardar PDF / Imprimir", more: (n) => `${n} modelos más en la web.`, contact: "Solicite su cotización", legal: "Datos sujetos a confirmación en la cotización. Las especificaciones pueden cambiar sin previo aviso." };
+  let sec = 0;
+  const head = (t) => `<div class="sh"><span>${String(++sec).padStart(2, "0")}</span><h2>${e(t)}</h2></div>`;
+  const pageUrl = (() => { try { return window.location.origin + window.location.pathname; } catch (_) { return "https://ingprosuppliers.com"; } })();
+
+  return `<!DOCTYPE html><html lang="${EN ? "en" : "es"}"><head><meta charset="utf-8"><title>${e(L.doc)} · ${e(productDisplayName(product))}</title>
+<style>
+@page{size:Letter;margin:12mm 12mm 14mm}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:"Segoe UI",Arial,sans-serif;color:#1e293b;margin:0;font-size:11px;background:#e9eef6}
+.page{max-width:820px;margin:24px auto;background:#fff;box-shadow:0 10px 40px rgba(2,48,123,.15);border-radius:14px;overflow:hidden}
+.band{background:linear-gradient(120deg,#02307b,#004be4);color:#fff;padding:16px 26px;display:flex;justify-content:space-between;align-items:center}
+.band img{height:30px}.band .brandtxt{font-weight:800;letter-spacing:1px;font-size:16px}
+.band .r{text-align:right;font-size:10.5px;line-height:1.5;opacity:.95}.band .r b{display:block;font-size:13px;letter-spacing:.5px;text-transform:uppercase}
+.hero{display:grid;grid-template-columns:1fr 230px;gap:22px;padding:22px 26px 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.chip{background:#eef4ff;color:#02307b;border:1px solid #d3e2fb;border-radius:999px;padding:2px 10px;font-size:10px;font-weight:700}
+.chip.o{background:#fff1e6;color:#c2410c;border-color:#fed7aa}
+h1{font-size:22px;line-height:1.2;color:#061d43;margin:0 0 8px}
+.lead{color:#475569;font-size:11.5px;line-height:1.55;margin:0}
+.photo{border:1px solid #dce6f3;border-radius:14px;background:#f8fbff;display:flex;align-items:center;justify-content:center;height:180px;padding:8px}
+.photo img{max-width:100%;max-height:100%;object-fit:contain}
+.kpis{display:grid;gap:8px;padding:12px 26px 4px}
+.kpi{border:1px solid #dce6f3;border-left:4px solid #004be4;border-radius:10px;padding:8px 10px;background:#fbfdff}
+.kpi b{display:block;font-size:14px;color:#02307b;line-height:1.2}.kpi small{color:#64748b;font-size:9.5px;text-transform:uppercase;letter-spacing:.4px}
+.body{padding:6px 26px 20px}
+.sh{display:flex;align-items:center;gap:10px;margin:18px 0 10px;break-after:avoid}
+.sh span{background:#004be4;color:#fff;font-weight:800;font-size:11px;border-radius:7px;padding:3px 7px}
+.sh h2{margin:0;font-size:14px;color:#02307b;text-transform:uppercase;letter-spacing:.6px;flex:1;border-bottom:2px solid #e3ebf7;padding-bottom:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{border:1px solid #e3ebf7;border-radius:12px;overflow:hidden;break-inside:avoid;page-break-inside:avoid}
+.card h3{margin:0;background:#f1f6ff;color:#02307b;font-size:11px;padding:7px 10px;text-transform:uppercase;letter-spacing:.4px}
+.kv{width:100%;border-collapse:collapse}.kv td{padding:5px 10px;border-top:1px solid #eef2f8;vertical-align:top}
+.kv tr:nth-child(even) td{background:#fafcff}.kv td:first-child{color:#64748b;width:46%}.kv td:last-child{font-weight:600;color:#0f172a}
+.pk ul{list-style:none;margin:0;padding:6px 10px 8px}.pk li{padding:3px 0 3px 18px;position:relative;border-top:1px dashed #eef2f8}.pk li:first-child{border-top:0}
+.pk li:before{content:"✓";position:absolute;left:0;color:#16a34a;font-weight:800}.pk li.o:before{content:"+";color:#ea580c}
+.pk li em{font-style:normal;font-size:9px;font-weight:800;color:#ea580c;background:#fff1e6;border-radius:6px;padding:0 5px;margin-left:4px}
+.models{width:100%;border-collapse:separate;border-spacing:0;border:1px solid #e3ebf7;border-radius:10px;overflow:hidden;font-size:9.5px}
+.models th{background:#02307b;color:#fff;text-align:left;padding:6px 6px;font-size:9px;text-transform:uppercase;letter-spacing:.3px}
+.models td{padding:4px 6px;border-top:1px solid #eef2f8}.models tr:nth-child(even) td{background:#f7faff}.models td:first-child{font-weight:800;color:#02307b;white-space:nowrap}
+.models thead{display:table-header-group}.models tr{break-inside:avoid}
+.more{color:#64748b;font-size:10px;margin-top:6px}
+.docs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.doc{border:1px solid #e3ebf7;border-radius:10px;padding:7px 10px;break-inside:avoid}
+.doc b{color:#02307b;display:block}.doc small{color:#64748b;word-break:break-all}
+.note{margin-top:14px;padding:9px 12px;border-left:4px solid #ff6a00;background:#fff7f0;border-radius:8px;color:#7c2d12}
+.cta{margin:18px 26px 0;background:#f1f6ff;border:1px solid #d3e2fb;border-radius:14px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;break-inside:avoid}
+.cta b{color:#02307b;font-size:13px}.cta span{color:#475569;font-size:10.5px}
+.foot{display:flex;justify-content:space-between;gap:10px;padding:12px 26px 18px;color:#64748b;font-size:9.5px;border-top:1px solid #e3ebf7;margin-top:16px}
+.tools{position:fixed;top:14px;right:14px;display:flex;gap:8px;z-index:5}.tools button{background:#ff6a00;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:800;cursor:pointer;box-shadow:0 8px 20px rgba(255,106,0,.3)}
+@media print{body{background:#fff}.page{box-shadow:none;margin:0;max-width:none;border-radius:0}.tools{display:none}.band,.page{border-radius:0}}
+@media(max-width:700px){.hero,.grid2,.docs{grid-template-columns:1fr}.page{margin:0;border-radius:0}}
+</style></head><body>
+<div class="tools"><button onclick="window.print()">${e(L.print)}</button></div>
+<div class="page">
+<div class="band"><div><img src="https://ingprosuppliers.com/imagenes/logo_blanco.png" alt="INGPRO Suppliers" onerror="this.outerHTML='<span class=&quot;brandtxt&quot;>INGPRO SUPPLIERS</span>'"></div>
+<div class="r"><b>${e(L.doc)}</b>${e(docCode)} · ${e(today)}</div></div>
+<div class="hero"><div>
+<div class="chips">${brand ? `<span class="chip">${e(brand)}</span>` : ""}${product.sku ? `<span class="chip">SKU ${e(product.sku)}</span>` : ""}${product.item_id ? `<span class="chip">Item ${e(product.item_id)}</span>` : ""}${product.cf_categoria || product.categoria ? `<span class="chip o">${e(relatedText(product.cf_categoria || product.categoria))}</span>` : ""}</div>
+<h1>${e(productDisplayName(product))}</h1>${lead ? `<p class="lead">${e(lead)}</p>` : ""}</div>
+<div class="photo">${img ? `<img src="${e(img)}" alt="">` : ""}</div></div>
+${meta.kpis.length ? `<div class="kpis" style="grid-template-columns:repeat(${(() => { const n = Math.min(meta.kpis.length, 6); return n <= 4 ? n : n === 5 ? 5 : 3; })()},1fr)">${meta.kpis.slice(0, 6).map((k) => `<div class="kpi"><b>${e(k.value)}</b><small>${e(k.label)}</small></div>`).join("")}</div>` : ""}
+<div class="body">
+${specs.length ? `${head(L.specs)}<div class="grid2">${[...groups.entries()]
+    .map(([t, items]) => `<div class="card"><h3>${e(t)}</h3><table class="kv">${items.map((s) => `<tr><td>${e(s.label)}</td><td>${e(s.value)}</td></tr>`).join("")}</table></div>`)
+    .join("")}</div>` : ""}
+${pkGroups.length ? `${head(L.pk + (pkVariant ? ` · ${pkVariant.name}` : ""))}<div class="grid2 pk">${pkGroups
+    .map((g) => `<div class="card">${g.title ? `<h3>${e(g.title)}</h3>` : ""}<ul>${g.items.map((it) => `<li class="${it.type === "opcion" ? "o" : ""}">${e(it.text)}${it.type === "opcion" ? `<em>${e(it.label || L.opt)}</em>` : ""}</li>`).join("")}</ul></div>`)
+    .join("")}</div>` : ""}
+${tRows.length ? `${head(tTitle || L.models)}<table class="models"><thead><tr>${tCols.map((i) => `<th>${e(cell(table.columnas[i]))}</th>`).join("")}</tr></thead><tbody>${tRows
+    .map((r) => `<tr>${r.map((c) => `<td>${e(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>${table.filas.length > tRows.length ? `<div class="more">${e(L.more(table.filas.length - tRows.length))}</div>` : ""}` : ""}
+${docs.length ? `${head(L.docs)}<div class="docs">${docs.map((d) => `<div class="doc"><b>${e(d.t)}</b>${d.n ? `<span>${e(d.n)}</span><br>` : ""}<small>${e(d.u)}</small></div>`).join("")}</div>` : ""}
+${relatedText(dcfg.nota) || meta.nota ? `<div class="note">${e(relatedText(dcfg.nota) || meta.nota)}</div>` : ""}
+</div>
+<div class="cta"><div><b>${e(L.contact)}</b><br><span>sales@ingprosuppliers.com · +1 (484) 263-4627 · WhatsApp</span></div><span>${e(pageUrl)}</span></div>
+<div class="foot"><span>INGPRO Suppliers LLC · 30 N Gould St, Sheridan, WY 82801 · ingprosuppliers.com</span><span>${e(L.legal)}</span></div>
+</div></body></html>`;
+}
+
+/* ---------- Manuales y guías ---------- */
+
+function goToTablePane(paneId) {
+  const tabBtn = document.querySelector('.tab-button[data-target="tablas"]');
+  if (tabBtn && typeof openTab === "function") openTab({ currentTarget: tabBtn }, "tablas");
+  if (paneId && typeof window.__ipSelectTablePane === "function") window.__ipSelectTablePane(paneId);
+  const target = document.getElementById("tablas");
+  if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function renderManualsSectionV3(product) {
+  const container = document.getElementById("manualsContainer");
+  if (!container) return;
+  ensureRelatedStyles();
+  const EN = COMPRAS_IS_ENGLISH;
+  const payload = readTablasPayloadObject(product);
+  const { tablas, repuestos } = parseProductTablasPayload(product && product.tablas);
+  const cards = [];
+  const card = (o) => cards.push(o);
+
+  // 1) Datasheet
+  const hasCfg = productHasConfigurator(product);
+  const dsUrl = String(product.datasheet_url || "").trim();
+  if (hasCfg) {
+    card({ icon: "fa-gear", title: EN ? "Datasheet of your configuration" : "Datasheet de su configuración",
+      status: EN ? "Generated as PDF in the configurator" : "Se genera en PDF desde el configurador", tone: "cfg", href: configuratorPageUrl(), cfg: true });
+  }
+  if (dsUrl) {
+    card({ icon: "fa-file-pdf", title: EN ? "Data sheet" : "Hoja de datos", status: EN ? "Available · PDF" : "Disponible · PDF", tone: "ok", href: dsUrl, external: true });
+  } else if (!hasCfg) {
+    card({ icon: "fa-file-pdf", title: EN ? "Product datasheet" : "Datasheet del producto",
+      status: EN ? "Generate PDF now" : "Generar PDF ahora", tone: "ok", action: "datasheet" });
+  }
+
+  // 2) Manuales y guía rápida (solo los que existen)
+  const extraManuals = parseDocUrls(product.manuales_url);
+  const primaryManual = String(product.user_manual || extraManuals[0] || "").trim();
+  if (primaryManual) card({ icon: "fa-book", title: EN ? "User manual" : "Manual de usuario", status: EN ? "Available" : "Disponible", tone: "ok", href: primaryManual, external: true });
+  extraManuals.filter((u) => u !== primaryManual).forEach((u, i) =>
+    card({ icon: "fa-book", title: `${EN ? "Manual" : "Manual"} ${i + 2}`, status: EN ? "Available" : "Disponible", tone: "ok", href: u, external: true }));
+  const qs = String(product.quickstart_url || product.quick_start_url || "").trim();
+  if (qs) card({ icon: "fa-bolt", title: EN ? "Quick start guide" : "Guía de inicio rápido", status: EN ? "Available" : "Disponible", tone: "ok", href: qs, external: true });
+
+  // 3) Tablas: fichas por modelo y despiece
+  // Modelos = valores únicos de la 1.ª columna cuando es "Modelo" (sin listas "A, B, C").
+  const modelTables = (tablas || []).filter((t) => isModelColumn((t.columnas || [])[0]));
+  const models = new Set();
+  modelTables.forEach((t) => {
+    (t.filas || []).forEach((r) => {
+      const v = String(r[0] == null ? "" : r[0]).trim();
+      if (v && !/[,;]/.test(v)) models.add(v);
+    });
+  });
+  if (models.size) {
+    card({ icon: "fa-table-list", title: EN ? "Technical data by model" : "Fichas técnicas por modelo",
+      status: `${EN ? "Available" : "Disponible"} · ${models.size} ${EN ? "models" : "modelos"}`, tone: "ok", pane: "" });
+  }
+  const breakdown = (tablas || []).find((t) => /despiece|breakdown|repuesto|spare/i.test(relatedText(t.grupo || "") + " " + (t.titulo || "")));
+  const desp = payload.despiece;
+  if (desp && typeof desp === "object") {
+    card({ icon: "fa-screwdriver-wrench", title: EN ? "Interactive parts breakdown" : "Despiece interactivo",
+      status: Array.isArray(desp.motores) && desp.motores.length
+        ? `${EN ? "Cummins catalog" : "Catálogo Cummins"} · ${desp.motores.map((m) => m.motor).join(", ")}`
+        : EN ? `Figures, part numbers and quote${desp.motor ? ` · ${desp.motor}` : ""}` : `Figuras, números de parte y cotización${desp.motor ? ` · ${desp.motor}` : ""}`,
+      tone: "ok", href: "#ip-despiece" });
+  }
+  if ((repuestos || breakdown) && !(desp && typeof desp === "object")) {
+    const paneTitle = repuestos ? repuestos.titulo : relatedText(breakdown.pestana || "") || breakdown.titulo;
+    card({ icon: "fa-screwdriver-wrench", title: EN ? "Breakdown and spare parts" : "Despiece y repuestos",
+      status: repuestos ? `${repuestos.parts.length} ${EN ? "parts" : "repuestos"}` : relatedText(breakdown.grupo || "") || (EN ? "Available" : "Disponible"),
+      tone: "ok", pane: `tabla-${slugify(paneTitle || "")}` });
+  }
+
+  // 4) Documentos extra (enlaces oficiales, guías…)
+  (Array.isArray(payload.documentos) ? payload.documentos : []).forEach((d) => {
+    if (!d || !d.url) return;
+    card({ icon: String(d.icono || d.icon || "fa-file-lines"), title: relatedText(d.titulo || d.title || d.url),
+      status: relatedText(d.nota || d.note || "") || (EN ? "Available" : "Disponible"), tone: "ok",
+      href: String(d.url), external: /^https?:\/\//i.test(String(d.url)) && !/ingprosuppliers\.com/i.test(String(d.url)) });
+  });
+
+  container.classList.add("ip-docs");
+  container.innerHTML = cards
+    .map((c, i) => {
+      const tag = c.href ? "a" : "button";
+      const attrs = c.href
+        ? `href="${escapeHtml(c.href)}"${c.external ? ' target="_blank" rel="noopener noreferrer"' : ""}`
+        : 'type="button"';
+      return `<${tag} class="ip-doc" data-i="${i}" ${attrs}><span class="ip-doc__i" aria-hidden="true"><i class="fa-solid ${escapeHtml(c.icon)}"></i></span>` +
+        `<span class="ip-doc__b"><b>${escapeHtml(c.title)}</b><small class="ip-doc__s ip-doc__s--${c.tone}">${escapeHtml(c.status)}</small></span></${tag}>`;
+    })
+    .join("");
+
+  container.querySelectorAll(".ip-doc").forEach((el) => {
+    const c = cards[Number(el.dataset.i)];
+    el.addEventListener("click", (ev) => {
+      if (c.action === "datasheet") {
+        ev.preventDefault();
+        openGeneratedDatasheet(product);
+      } else if (c.pane != null && !c.href) {
+        ev.preventDefault();
+        goToTablePane(c.pane);
+      } else if (c.cfg) {
+        try {
+          localStorage.setItem("productoSeleccionado", JSON.stringify({ nombre: product.name || "" }));
+        } catch (_) {}
       }
+    });
+  });
+}
 
-      maxItems.forEach(prod => {
-        const imageUrl = getImageUrl(prod);
-        const row = document.createElement("tr");
-        row.innerHTML = `
-          <td>
-            <div class="series-product-cell">
-              <img src="${imageUrl}" alt="${prod.name}" class="series-product-image">
-              <a class="series-product-title" href="#" data-product='${JSON.stringify(prod)}'>
-                ${prod.name}
-              </a>
-            </div>
-          </td>
-          <td><span class="series-brand">${prod.brand ?? 'N/A'}</span></td>
-        `;
-        tbody.appendChild(row);
+/* ---------- Preguntas frecuentes ---------- */
 
-        row.querySelector('.series-product-title').addEventListener('click', (e) => {
-          e.preventDefault();
-          const product = JSON.parse(e.currentTarget.getAttribute('data-product'));
-          localStorage.setItem('selectedProduct', JSON.stringify(product));
-          window.location.href = buildProductUrl(product);
-        });
+function renderProductFaq(product) {
+  const faq = readTablasPayloadObject(product).faq;
+  const old = document.getElementById("ip-faq");
+  if (old) old.remove();
+  if (!Array.isArray(faq) || !faq.length) return;
+  const items = faq
+    .map((f) => (f && typeof f === "object" ? { q: relatedText(f.p || f.pregunta || f.q || "").trim(), a: relatedText(f.r || f.respuesta || f.a || "").trim() } : null))
+    .filter((f) => f && f.q && f.a);
+  if (!items.length) return;
+  ensureRelatedStyles();
+  const anchor = document.querySelector(".series-section");
+  if (!anchor || !anchor.parentNode) return;
+  const sec = document.createElement("section");
+  sec.id = "ip-faq";
+  sec.className = "ip-faq section";
+  sec.innerHTML =
+    `<h2>${COMPRAS_IS_ENGLISH ? "Frequently asked questions" : "Preguntas frecuentes"}</h2>` +
+    `<div class="ip-faq__list">${items
+      .map((f, i) => `<details class="ip-faq__item"${i === 0 ? " open" : ""}><summary><span class="ip-faq__n">${String(i + 1).padStart(2, "0")}</span>${escapeHtml(f.q)}</summary><p>${escapeHtml(f.a)}</p></details>`)
+      .join("")}</div>`;
+  anchor.parentNode.insertBefore(sec, anchor.nextSibling);
+}
+
+/* =========================================================
+   PRODUCTOS RELACIONADOS (v1 · 2026-11-24)
+   ---------------------------------------------------------
+   Se configuran en el campo `tablas` del producto (Strapi), junto a
+   "tablas" y "repuestos":
+
+   "relacionados": {
+     "titulo": { "es": "Páginas y productos relacionados", "en": "Related pages and products" },
+     "subtitulo": { "es": "Los componentes de este grupo electrógeno.", "en": "..." },
+     "auto": false,              // true = completa con productos de la misma marca / categoría
+     "grupos": [
+       { "tipo": "componentes",  // componentes | usado_en | alternativas | repuestos | accesorios | paginas
+         "titulo": { "es": "Componentes", "en": "Components" },   // opcional
+         "items": [
+           { "ref": "6CTA8.3-G2", "etiqueta": { "es": "Motor", "en": "Engine" },
+             "nota": { "es": "6 cil. · 8,3 L", "en": "6 cyl · 8.3 L" } },
+           "DSE6120",            // también vale solo la referencia
+           { "url": "/producto/...", "titulo": "Página de motores", "imagen": "https://...",
+             "etiqueta": "Página" }  // enlace libre (página o externo)
+         ] }
+     ]
+   }
+
+   "ref" se busca en el catálogo por item_id, SKU, código, modelo o nombre.
+   Sin "relacionados" se muestran automáticamente productos de la misma marca
+   y subcategoría (como antes, pero en tarjetas).
+
+   Enlaces a productos dentro de tablas y repuestos:
+   - Celda de tabla: "[CT-0220D](ref:CT-0220D) · [CL-0220D](ref:CL-0220D)"
+     (prefijos válidos: ref: producto: product: sku: item:)
+   - Repuesto: añadir "producto": "<item_id o SKU>" a la parte.
+========================================================= */
+
+const RELATED_STYLES_HREF = "/css/ficha-producto.css?v=20261126c";
+const RELATED_GROUP_VISIBLE = 8;
+const RELATED_AUTO_MAX = 8;
+const PRODUCT_REF_PREFIX = "(?:ref|producto|product|sku|item)";
+const PRODUCT_CELL_LINKS = new Map();
+
+function ensureRelatedStyles() {
+  if (typeof document === "undefined") return;
+  if (document.querySelector("link[data-relacionados]")) return;
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  link.href = RELATED_STYLES_HREF;
+  link.setAttribute("data-relacionados", "1");
+  document.head.appendChild(link);
+}
+
+let _relatedCatalogPromise = null;
+function getCatalogProducts() {
+  if (!_relatedCatalogPromise) {
+    _relatedCatalogPromise = fetch("/api/products")
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) =>
+        Array.isArray(data) ? data : data && Array.isArray(data.data) ? data.data : []
+      )
+      .catch((error) => {
+        console.warn("No se pudo leer el catálogo para relacionados:", error);
+        return [];
       });
-    } catch (error) {
-      console.error("Error al cargar los productos relacionados:", error);
+  }
+  return _relatedCatalogPromise;
+}
+
+function normalizeProductRef(value) {
+  return normalizar(value).replace(/[^a-z0-9]/g, "");
+}
+
+let _relatedCatalogIndex = null;
+let _relatedCatalogIndexSource = null;
+function getCatalogIndex(products) {
+  if (_relatedCatalogIndex && _relatedCatalogIndexSource === products) return _relatedCatalogIndex;
+  const exact = new Map();
+  const add = (key, product) => {
+    const k = normalizeProductRef(key);
+    if (k && !exact.has(k)) exact.set(k, product);
+  };
+  // Prioridad: códigos únicos primero, luego modelo y nombre.
+  products.forEach((p) => {
+    add(p.item_id, p);
+    add(p.sku, p);
+    add(p.cf_codigo, p);
+  });
+  products.forEach((p) => {
+    try {
+      add(extractProductModel(p), p);
+    } catch (_) {}
+    add(p.name, p);
+  });
+  _relatedCatalogIndex = exact;
+  _relatedCatalogIndexSource = products;
+  return exact;
+}
+
+function findCatalogProduct(products, ref) {
+  const key = normalizeProductRef(ref);
+  if (!key) return null;
+  const index = getCatalogIndex(products);
+  if (index.has(key)) return index.get(key);
+  // Último recurso: el nombre del producto contiene la referencia (ej. "Motor Cummins 6CTA8.3-G2").
+  if (key.length >= 5) {
+    const hits = products.filter((p) => normalizeProductRef(p.name).includes(key));
+    if (hits.length === 1) return hits[0];
+  }
+  return null;
+}
+
+function relatedText(value) {
+  if (value == null) return "";
+  if (typeof value === "object") return resolveLocalizedText(value, COMPRAS_IS_ENGLISH) || "";
+  const text = String(value);
+  return typeof splitBilingualText === "function" ? splitBilingualText(text) : text;
+}
+
+const RELATED_GROUP_DEFAULTS = {
+  componentes: { es: "Componentes de este equipo", en: "Components of this unit", kicker: { es: "Componente", en: "Component" } },
+  usado_en: { es: "Equipos que lo usan", en: "Used in", kicker: { es: "Equipo", en: "Unit" } },
+  alternativas: { es: "Alternativas y otras versiones", en: "Alternatives and other versions", kicker: { es: "Alternativa", en: "Alternative" } },
+  repuestos: { es: "Repuestos y consumibles", en: "Spare parts and consumables", kicker: { es: "Repuesto", en: "Spare part" } },
+  accesorios: { es: "Accesorios y opciones", en: "Accessories and options", kicker: { es: "Accesorio", en: "Accessory" } },
+  paginas: { es: "Páginas relacionadas", en: "Related pages", kicker: { es: "Página", en: "Page" } },
+  marca: { es: "Más productos de la marca", en: "More from this brand", kicker: { es: "Misma marca", en: "Same brand" } },
+  categoria: { es: "Otros productos de esta categoría", en: "More in this category", kicker: { es: "Misma categoría", en: "Same category" } },
+  relacionados: { es: "Productos relacionados", en: "Related products", kicker: { es: "Relacionado", en: "Related" } },
+};
+
+function normalizeGroupType(tipo) {
+  const t = normalizar(tipo).replace(/\s+/g, "_");
+  if (/^comp/.test(t)) return "componentes";
+  if (/usad|used|aplica|grupos/.test(t)) return "usado_en";
+  if (/altern|version|equival/.test(t)) return "alternativas";
+  if (/repuest|spare|part|consum/.test(t)) return "repuestos";
+  if (/acces|opcion|option/.test(t)) return "accesorios";
+  if (/pagin|page/.test(t)) return "paginas";
+  return "relacionados";
+}
+
+function parseRelatedConfig(product) {
+  let raw = product && product.tablas;
+  if (typeof raw === "string") {
+    try {
+      raw = JSON.parse(raw);
+    } catch (_) {
+      raw = null;
+    }
+  }
+  let rel = raw && typeof raw === "object" && !Array.isArray(raw) ? raw.relacionados || raw.related : null;
+  if (!rel && product && product.relacionados) {
+    rel = product.relacionados;
+    if (typeof rel === "string") {
+      try {
+        rel = JSON.parse(rel);
+      } catch (_) {
+        rel = null;
+      }
+    }
+  }
+  if (!rel) return null;
+  if (Array.isArray(rel)) rel = { grupos: [{ tipo: "relacionados", items: rel }] };
+  if (!Array.isArray(rel.grupos) && Array.isArray(rel.items)) {
+    rel = { ...rel, grupos: [{ tipo: rel.tipo || "relacionados", items: rel.items }] };
+  }
+  return rel;
+}
+
+function sameProduct(a, b) {
+  if (!a || !b) return false;
+  if (a.item_id != null && b.item_id != null) return String(a.item_id) === String(b.item_id);
+  return normalizeProductRef(a.name) === normalizeProductRef(b.name);
+}
+
+function productBrand(p) {
+  return String((p && (p.cf_marca || p.brand)) || "").trim();
+}
+
+function buildAutoRelatedGroups(current, products) {
+  const brand = normalizar(productBrand(current));
+  const sub = normalizar(current.cf_subcategoria || "");
+  const cat = normalizar(current.cf_categoria || current.cf_category || current.categoria || "");
+  const others = products.filter((p) => !sameProduct(p, current));
+
+  const sameBrand = brand ? others.filter((p) => normalizar(productBrand(p)) === brand) : [];
+  // Primero los de la misma subcategoría dentro de la marca.
+  sameBrand.sort((a, b) => {
+    const as = sub && normalizar(a.cf_subcategoria || "") === sub ? 0 : 1;
+    const bs = sub && normalizar(b.cf_subcategoria || "") === sub ? 0 : 1;
+    return as - bs;
+  });
+
+  const used = new Set(sameBrand.slice(0, RELATED_AUTO_MAX).map((p) => String(p.item_id)));
+  const sameCategory = (sub || cat)
+    ? others.filter((p) => {
+        if (used.has(String(p.item_id))) return false;
+        if (sub && normalizar(p.cf_subcategoria || "") === sub) return true;
+        return !sub && cat && normalizar(p.cf_categoria || p.cf_category || p.categoria || "") === cat;
+      })
+    : [];
+
+  const groups = [];
+  if (sameBrand.length) {
+    groups.push({
+      tipo: "marca",
+      titulo: COMPRAS_IS_ENGLISH ? `More from ${productBrand(current)}` : `Más productos de ${productBrand(current)}`,
+      items: sameBrand.slice(0, RELATED_AUTO_MAX).map((p) => ({ product: p })),
+      total: sameBrand.length,
+    });
+  }
+  if (sameCategory.length) {
+    groups.push({
+      tipo: "categoria",
+      items: sameCategory.slice(0, RELATED_AUTO_MAX).map((p) => ({ product: p })),
+      total: sameCategory.length,
+    });
+  }
+  return groups;
+}
+
+function resolveRelatedItem(item, products, current) {
+  if (item == null) return null;
+  if (typeof item === "string" || typeof item === "number") item = { ref: String(item) };
+  if (typeof item !== "object") return null;
+
+  const label = relatedText(item.etiqueta || item.label || item.rol || item.tipo);
+  const note = relatedText(item.nota || item.note || item.descripcion || item.description);
+  const title = relatedText(item.titulo || item.title || item.nombre);
+  const url = String(item.url || item.href || "").trim();
+  const image = String(item.imagen || item.image || "").trim();
+
+  if (url) {
+    return {
+      kind: "page",
+      label,
+      note,
+      title: title || url,
+      brand: relatedText(item.marca || item.brand),
+      image,
+      href: url,
+      external: /^https?:\/\//i.test(url) && !/ingprosuppliers\.com/i.test(url),
+    };
+  }
+
+  const fullRef = String(item.ref || item.sku || item.item_id || item.producto || item.codigo || "");
+  const [ref, refHash] = fullRef.split("#");
+  const product = item.product || (ref ? findCatalogProduct(products, ref) : null);
+  if (!product) {
+    if (ref) console.warn(`Relacionados: no se encontró el producto "${ref}" en el catálogo.`);
+    if (!title) return null;
+    return { kind: "text", label, note, title, brand: relatedText(item.marca || item.brand), image };
+  }
+  if (current && sameProduct(product, current)) return null;
+
+  return {
+    kind: "product",
+    label,
+    note,
+    title: title || productDisplayName(product) || "",
+    brand: productBrand(product),
+    image: image || getImageUrl(product),
+    href: buildProductUrl(product) + (refHash ? `#${refHash}` : ""),
+    product,
+  };
+}
+
+function buildRelatedCard(entry, groupType) {
+  const kickerDefault = (RELATED_GROUP_DEFAULTS[groupType] || RELATED_GROUP_DEFAULTS.relacionados).kicker;
+  const kicker = entry.label || (COMPRAS_IS_ENGLISH ? kickerDefault.en : kickerDefault.es);
+  const country = entry.brand ? resolveCountryFromBrand(entry.brand) : null;
+  const ctaText =
+    entry.kind === "page"
+      ? COMPRAS_IS_ENGLISH ? "View page" : "Ver página"
+      : COMPRAS_IS_ENGLISH ? "View product" : "Ver producto";
+
+  const tag = entry.href ? "a" : "div";
+  const card = document.createElement(tag);
+  card.className = `ip-rel-card ip-rel-card--${entry.kind}`;
+  if (entry.href) {
+    card.href = entry.href;
+    if (entry.external) {
+      card.target = "_blank";
+      card.rel = "noopener noreferrer";
     }
   }
 
-  loadProducts();
+  const img = entry.image && entry.image !== "/img/no-image.png" ? entry.image : "";
+  card.innerHTML =
+    `<div class="ip-rel-card__img">${
+      img
+        ? `<img src="${escapeHtml(img)}" alt="${escapeHtml(entry.title)}" loading="lazy">`
+        : `<span class="ip-rel-card__noimg" aria-hidden="true">⚙</span>`
+    }</div>` +
+    `<div class="ip-rel-card__body">` +
+    `<span class="ip-rel-card__kicker">${escapeHtml(kicker)}</span>` +
+    (entry.brand
+      ? `<span class="ip-rel-card__brand">${country ? `<span aria-hidden="true">${country.flag}</span> ` : ""}${escapeHtml(entry.brand)}</span>`
+      : "") +
+    `<strong class="ip-rel-card__title">${escapeHtml(entry.title)}</strong>` +
+    (entry.note ? `<p class="ip-rel-card__note">${escapeHtml(entry.note)}</p>` : "") +
+    (entry.href ? `<span class="ip-rel-card__cta">${ctaText} →</span>` : "") +
+    `</div>`;
+
+  if (entry.product) {
+    card.addEventListener("click", () => {
+      try {
+        localStorage.setItem("selectedProduct", JSON.stringify(entry.product));
+      } catch (_) {}
+    });
+  }
+  const imgEl = card.querySelector("img");
+  if (imgEl) {
+    imgEl.addEventListener("error", () => {
+      imgEl.replaceWith(Object.assign(document.createElement("span"), { className: "ip-rel-card__noimg", textContent: "⚙" }));
+    });
+  }
+  return card;
+}
+
+function buildRelatedGroup(group, entries) {
+  const type = group.tipo;
+  const defaults = RELATED_GROUP_DEFAULTS[type] || RELATED_GROUP_DEFAULTS.relacionados;
+  const title = relatedText(group.titulo) || (COMPRAS_IS_ENGLISH ? defaults.en : defaults.es);
+
+  const wrap = document.createElement("div");
+  wrap.className = `ip-related__group ip-related__group--${type}`;
+  wrap.innerHTML =
+    `<div class="ip-related__group-head">` +
+    `<h3 class="ip-related__group-title">${escapeHtml(title)}</h3>` +
+    `<span class="ip-related__count">${entries.length}</span>` +
+    `</div>` +
+    (relatedText(group.descripcion || group.subtitulo)
+      ? `<p class="ip-related__group-intro">${escapeHtml(relatedText(group.descripcion || group.subtitulo))}</p>`
+      : "");
+
+  const grid = document.createElement("div");
+  grid.className = "ip-related__grid";
+  entries.forEach((entry, i) => {
+    const card = buildRelatedCard(entry, type);
+    if (i >= RELATED_GROUP_VISIBLE) card.hidden = true;
+    grid.appendChild(card);
+  });
+  wrap.appendChild(grid);
+
+  if (entries.length > RELATED_GROUP_VISIBLE) {
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "ip-related__more";
+    const showAll = COMPRAS_IS_ENGLISH ? `Show all (${entries.length})` : `Ver todos (${entries.length})`;
+    const showLess = COMPRAS_IS_ENGLISH ? "Show less" : "Ver menos";
+    more.textContent = showAll;
+    more.addEventListener("click", () => {
+      const expanded = more.getAttribute("aria-expanded") === "true";
+      grid.querySelectorAll(".ip-rel-card").forEach((c, i) => {
+        if (i >= RELATED_GROUP_VISIBLE) c.hidden = expanded;
+      });
+      more.setAttribute("aria-expanded", expanded ? "false" : "true");
+      more.textContent = expanded ? showAll : showLess;
+    });
+    wrap.appendChild(more);
+  }
+  return wrap;
+}
+
+async function loadRelatedProducts() {
+  let current = null;
+  try {
+    current = JSON.parse(localStorage.getItem("selectedProduct") || "null");
+  } catch (_) {}
+  const section = document.querySelector(".series-section");
+  if (!section) return;
+  if (!current) {
+    section.hidden = true;
+    return;
+  }
+
+  ensureRelatedStyles();
+  const products = await getCatalogProducts();
+  const config = parseRelatedConfig(current);
+
+  let groups = [];
+  if (config && Array.isArray(config.grupos)) {
+    groups = config.grupos
+      .filter((g) => g && typeof g === "object")
+      .map((g) => ({ ...g, tipo: normalizeGroupType(g.tipo || g.type || "") }));
+  }
+  const wantsAuto = config ? isTruthyFlag(config.auto) : true;
+  if (wantsAuto) groups = groups.concat(buildAutoRelatedGroups(current, products));
+
+  const shown = new Set();
+  const rendered = [];
+  groups.forEach((group) => {
+    const entries = (Array.isArray(group.items) ? group.items : [])
+      .map((item) => resolveRelatedItem(item, products, current))
+      .filter((entry) => {
+        if (!entry) return false;
+        // Un producto aparece una sola vez (en el primer grupo que lo nombre).
+        const key = entry.product ? `p:${entry.product.item_id}` : `u:${entry.href || entry.title}`;
+        if (shown.has(key)) return false;
+        shown.add(key);
+        return true;
+      });
+    if (entries.length) rendered.push(buildRelatedGroup(group, entries));
+  });
+
+  if (!rendered.length) {
+    section.hidden = true;
+    return;
+  }
+
+  const title =
+    relatedText(config && config.titulo) ||
+    (COMPRAS_IS_ENGLISH ? "Related pages and products" : "Páginas y productos relacionados");
+  const subtitle = relatedText(config && (config.subtitulo || config.descripcion));
+
+  section.hidden = false;
+  section.classList.add("ip-related");
+  section.id = section.id || "relacionados";
+  section.innerHTML =
+    `<header class="ip-related__head">` +
+    `<h2>${escapeHtml(title)}</h2>` +
+    (subtitle ? `<p class="ip-related__intro">${escapeHtml(subtitle)}</p>` : "") +
+    `</header>`;
+  rendered.forEach((node) => section.appendChild(node));
+}
+
+/* ---------- Enlaces a productos dentro de tablas y repuestos ---------- */
+
+function productRefLinkRegex() {
+  return new RegExp(`\\[([^\\]]+)\\]\\(\\s*${PRODUCT_REF_PREFIX}\\s*:\\s*([^)]+?)\\s*\\)`, "gi");
+}
+
+/** Quita la sintaxis [texto](ref:X) para filtros/búsqueda y recuerda la celda original. */
+function stripProductRefLinks(cell) {
+  if (typeof cell !== "string" || cell.indexOf("](") === -1) return cell;
+  if (!productRefLinkRegex().test(cell)) return cell;
+  const display = cell.replace(productRefLinkRegex(), "$1");
+  PRODUCT_CELL_LINKS.set(display.trim(), cell);
+  return display;
+}
+
+/** Pinta texto + enlaces de producto dentro de un elemento. */
+function renderProductRefLinksInto(target, original, extraClass) {
+  const re = productRefLinkRegex();
+  let last = 0;
+  let match;
+  target.textContent = "";
+  while ((match = re.exec(original))) {
+    if (match.index > last) target.appendChild(document.createTextNode(original.slice(last, match.index)));
+    const a = document.createElement("a");
+    a.className = `ip-ref-link${extraClass ? ` ${extraClass}` : ""}`;
+    a.href = "#";
+    a.textContent = match[1];
+    a.setAttribute("data-product-ref", match[2]);
+    target.appendChild(a);
+    last = re.lastIndex;
+  }
+  if (last < original.length) target.appendChild(document.createTextNode(original.slice(last)));
+}
+
+/** HTML escapado; si la celda tenía [texto](ref:X), devuelve los enlaces. */
+function productRefHtml(value) {
+  const text = String(value == null ? "" : value);
+  const original = PRODUCT_CELL_LINKS.get(text.trim());
+  if (!original) return escapeHtml(text);
+  const holder = document.createElement("span");
+  renderProductRefLinksInto(holder, original);
+  return holder.innerHTML;
+}
+
+/** Busca en el catálogo cada [data-product-ref] y le pone su URL real. */
+async function hydrateProductRefLinks(root) {
+  const scope = root || document;
+  const links = scope.querySelectorAll("a[data-product-ref]:not([data-ref-ready])");
+  if (!links.length) return;
+  const products = await getCatalogProducts();
+  links.forEach((a) => {
+    a.setAttribute("data-ref-ready", "1");
+    const [refCode, refHash] = String(a.getAttribute("data-product-ref") || "").split("#");
+    const product = findCatalogProduct(products, refCode);
+    if (!product) {
+      const span = document.createElement("span");
+      span.className = "ip-ref-link ip-ref-link--missing";
+      span.textContent = a.textContent;
+      span.title = COMPRAS_IS_ENGLISH ? "Available on request" : "Disponible bajo pedido";
+      a.replaceWith(span);
+      return;
+    }
+    a.href = buildProductUrl(product) + (refHash ? `#${refHash}` : "");
+    a.title = product.name || "";
+    a.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      try {
+        localStorage.setItem("selectedProduct", JSON.stringify(product));
+      } catch (_) {}
+    });
+  });
 }
 
 function setupDatasheetLinks() {
@@ -1572,9 +2628,9 @@ function setupSearch() {
       div.classList.add("result-item");
 
       div.innerHTML = `
-        <img src="${imagenPrincipal}" alt="${p.name || ""}">
+        <img src="${imagenPrincipal}" alt="${escapeHtml(productDisplayName(p) || "")}">
         <div class="result-info">
-          <strong>${p.name || "Producto"}</strong>
+          <strong>${escapeHtml(productDisplayName(p) || (COMPRAS_IS_ENGLISH ? "Product" : "Producto"))}</strong>
           <span>${p.cf_marca || p.brand || "Sin marca"}</span>
         </div>
       `;
@@ -1758,6 +2814,9 @@ function toggleTable(element) {
     element.classList.remove('expanded');
     element.classList.add('collapsed');
   }
+  // Si la tabla tiene panel de filtros, se esconde / muestra junto con ella
+  const section = element.closest('.catalog-table-section');
+  if (section && section._filterBoard) syncFilterBoardVisibility(section._filterBoard);
 }
 
 function findCatalogColumnIndex(columns, pattern) {
@@ -1771,7 +2830,7 @@ function isGeneratorCatalogTable(tabla) {
   const rows = Array.isArray(tabla?.filas) ? tabla.filas : [];
   if (columns.length < 5 || rows.length < 6) return false;
   const joined = columns.map((column) => normalizar(column)).join(" ");
-  const hasModel = /genset|modelo/.test(joined);
+  const hasModel = /genset|modelo/.test(joined) && isModelColumn(columns[0]);
   const hasPower = /esp|standby|prp|prime|\bkva\b/.test(joined);
   return hasModel && hasPower;
 }
@@ -2225,81 +3284,6 @@ function bindTableFilters(tableSection, tabla) {
   run();
 }
 
-function uniqueCatalogValues(sections, attr) {
-  const values = new Set();
-  sections.forEach((section) => {
-    const index = Number(section.dataset[attr]);
-    if (Number.isNaN(index) || index < 0) return;
-    section.querySelectorAll(`tbody td[data-col-index="${index}"]`).forEach((cell) => {
-      const text = String(cell.textContent || "").trim();
-      if (text) values.add(text);
-    });
-  });
-  return Array.from(values).sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" }));
-}
-
-function buildCatalogFilterBoard(sections) {
-  const board = document.createElement("div");
-  board.className = "catalog-filters";
-  const counts = { all: 0 };
-  sections.forEach((section) => {
-    const hz = section.dataset.hz || "";
-    const rows = section.querySelectorAll("tbody tr").length;
-    counts.all += rows;
-    if (hz) counts[hz] = (counts[hz] || 0) + rows;
-  });
-  const motors = uniqueCatalogValues(sections, "engineCol");
-  const hzKeys = Object.keys(counts).filter((key) => key !== "all").sort((a, b) => Number(a) - Number(b));
-  const modelsWord = COMPRAS_IS_ENGLISH ? "models" : "modelos";
-  const allLabel = COMPRAS_IS_ENGLISH ? `All · ${counts.all}` : `Todas · ${counts.all}`;
-  const tabs = [
-    `<button type="button" class="catalog-freq-tab is-active" data-hz="all" aria-pressed="true">${escapeHtml(allLabel)}</button>`,
-    ...hzKeys.map(
-      (hz) =>
-        `<button type="button" class="catalog-freq-tab" data-hz="${escapeHtml(hz)}" aria-pressed="false">${escapeHtml(hz)} Hz · ${counts[hz]} ${modelsWord}</button>`
-    ),
-  ];
-  const motorOptions =
-    `<option value="">${COMPRAS_IS_ENGLISH ? "All engines" : "Todos los motores"}</option>` +
-    motors.map((motor) => `<option value="${escapeHtml(motor)}">${escapeHtml(motor)}</option>`).join("");
-  board.innerHTML =
-    `<div class="catalog-filters-head">` +
-    `<div class="catalog-filters-heading">` +
-    `<span class="catalog-filters-kicker">${COMPRAS_IS_ENGLISH ? "Compare and quote" : "Comparar y cotizar"}</span>` +
-    `<h3 class="catalog-filters-title">${COMPRAS_IS_ENGLISH ? "Filters" : "Filtros"}</h3>` +
-    `</div>` +
-    `<button type="button" class="catalog-export-btn">` +
-    `<i class="fa-solid fa-download" aria-hidden="true"></i>` +
-    `${COMPRAS_IS_ENGLISH ? "Export results" : "Exportar resultados"}` +
-    `</button>` +
-    `</div>` +
-    `<div class="catalog-filters-body">` +
-    `<div class="catalog-freq-tabs">${tabs.join("")}</div>` +
-    `<div class="catalog-filter-grid">` +
-    `<label class="catalog-filter-field catalog-filter-search-field"><span>${COMPRAS_IS_ENGLISH ? "Search" : "Buscar"}</span>` +
-    `<input type="search" class="catalog-filter-search" placeholder="${COMPRAS_IS_ENGLISH ? "Model, engine, origin" : "Modelo, motor, origen"}"></label>` +
-    `<label class="catalog-filter-field"><span>${COMPRAS_IS_ENGLISH ? "Engine" : "Motor"}</span>` +
-    `<select class="catalog-filter-motor">${motorOptions}</select></label>` +
-    `<label class="catalog-filter-field"><span>${COMPRAS_IS_ENGLISH ? "Power" : "Potencia"}</span>` +
-    `<select class="catalog-filter-power">` +
-    `<option value="esp" selected>ESP / Standby · kVA</option>` +
-    `<option value="prp">PRP / Prime · kVA</option>` +
-    `</select></label>` +
-    `<label class="catalog-filter-field"><span>${COMPRAS_IS_ENGLISH ? "From · kVA" : "Desde · kVA"}</span>` +
-    `<input type="number" class="catalog-filter-min" min="0" step="1" placeholder="${COMPRAS_IS_ENGLISH ? "No minimum" : "Sin mínimo"}"></label>` +
-    `<label class="catalog-filter-field"><span>${COMPRAS_IS_ENGLISH ? "To · kVA" : "Hasta · kVA"}</span>` +
-    `<input type="number" class="catalog-filter-max" min="0" step="1" placeholder="${COMPRAS_IS_ENGLISH ? "No maximum" : "Sin máximo"}"></label>` +
-    `</div>` +
-    `<div class="catalog-filter-actions">` +
-    `<button type="button" class="catalog-compare-btn" disabled>${COMPRAS_IS_ENGLISH ? "Compare selected (0)" : "Comparar seleccionados (0)"}</button>` +
-    `<button type="button" class="catalog-filters-clear">${COMPRAS_IS_ENGLISH ? "Clear filters" : "Limpiar filtros"}</button>` +
-    `<span class="catalog-filter-count"><strong>${counts.all}</strong> ${COMPRAS_IS_ENGLISH ? "results" : "resultados"}</span>` +
-    `</div>` +
-    `<p class="catalog-table-hint">${COMPRAS_IS_ENGLISH ? "Swipe the table to review dimensions and configuration. Codes and values stay as in the original datasheet." : "Desliza la tabla para consultar dimensiones y configuración. Los códigos y valores se mantienen como en la ficha original."}</p>` +
-    `</div>`;
-  return board;
-}
-
 function csvEscapeCell(value) {
   const text = String(value == null ? "" : value).replace(/"/g, '""').trim();
   return /[",\n\r]/.test(text) ? `"${text}"` : text;
@@ -2367,128 +3351,22 @@ function exportCatalogFilterResults(sections) {
   return count;
 }
 
-function applyCatalogFilters(board, sections) {
-  const hzBtn = board.querySelector(".catalog-freq-tab.is-active");
-  const hz = hzBtn ? hzBtn.dataset.hz : "all";
-  const search = normalizeFilterText(board.querySelector(".catalog-filter-search")?.value);
-  const motor = String(board.querySelector(".catalog-filter-motor")?.value || "").trim();
-  const powerMode = board.querySelector(".catalog-filter-power")?.value || "esp";
-  const min = parseFloat(board.querySelector(".catalog-filter-min")?.value);
-  const max = parseFloat(board.querySelector(".catalog-filter-max")?.value);
-  const compareOnly = board.classList.contains("is-compare-mode");
-  let visible = 0;
-  let selected = 0;
-  sections.forEach((section) => {
-    const sectionHz = section.dataset.hz || "";
-    const hzOk = hz === "all" || !sectionHz || sectionHz === hz;
-    section.hidden = !hzOk;
-    if (!hzOk) return;
-    const content = section.querySelector(".table-content");
-    if (content) content.style.display = "block";
-    const title = section.querySelector(".table-title");
-    if (title) {
-      title.classList.add("expanded");
-      title.classList.remove("collapsed");
-      const icon = title.querySelector(".toggle-icon");
-      if (icon) icon.textContent = "▼";
-    }
-    const engineIdx = Number(section.dataset.engineCol);
-    const powerIdx = Number(powerMode === "prp" ? section.dataset.prpCol : section.dataset.espCol);
-    section.querySelectorAll("tbody tr").forEach((row) => {
-      let show = true;
-      if (search && !normalizeFilterText(row.textContent).includes(search)) show = false;
-      if (motor && !Number.isNaN(engineIdx) && engineIdx >= 0) {
-        const cell = row.querySelector(`td[data-col-index="${engineIdx}"]`);
-        if (String(cell?.textContent || "").trim() !== motor) show = false;
-      }
-      if ((!Number.isNaN(min) || !Number.isNaN(max)) && !Number.isNaN(powerIdx) && powerIdx >= 0) {
-        const numeric = parseNumericCell(row.querySelector(`td[data-col-index="${powerIdx}"]`)?.textContent);
-        if (Number.isNaN(numeric)) show = false;
-        if (!Number.isNaN(min) && numeric < min) show = false;
-        if (!Number.isNaN(max) && numeric > max) show = false;
-      }
-      const checked = !!row.querySelector(".catalog-row-check")?.checked;
-      if (checked) selected += 1;
-      if (compareOnly && !checked) show = false;
-      row.hidden = !show;
-      if (show) visible += 1;
-    });
-  });
-  const countEl = board.querySelector(".catalog-filter-count");
-  if (countEl) {
-    countEl.innerHTML = `<strong>${visible}</strong> ${COMPRAS_IS_ENGLISH ? "results" : "resultados"}`;
-  }
-  const compareBtn = board.querySelector(".catalog-compare-btn");
-  if (compareBtn) {
-    compareBtn.textContent = COMPRAS_IS_ENGLISH
-      ? `Compare selected (${selected})`
-      : `Comparar seleccionados (${selected})`;
-    compareBtn.classList.toggle("is-active", compareOnly);
-    compareBtn.disabled = selected === 0 && !compareOnly;
-  }
-}
-
-function bindCatalogFilters(board, sections) {
-  const run = () => applyCatalogFilters(board, sections);
-  board.querySelectorAll(".catalog-freq-tab").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      board.querySelectorAll(".catalog-freq-tab").forEach((tab) => {
-        tab.classList.remove("is-active");
-        tab.setAttribute("aria-pressed", "false");
-      });
-      btn.classList.add("is-active");
-      btn.setAttribute("aria-pressed", "true");
-      run();
-    });
-  });
-  board.querySelectorAll("input, select").forEach((control) => {
-    control.addEventListener(control.tagName === "SELECT" || control.type === "radio" ? "change" : "input", run);
-  });
-  board.querySelector(".catalog-filters-clear")?.addEventListener("click", () => {
-    board.classList.remove("is-compare-mode");
-    board.querySelectorAll(".catalog-freq-tab").forEach((tab) => {
-      const active = tab.dataset.hz === "all";
-      tab.classList.toggle("is-active", active);
-      tab.setAttribute("aria-pressed", active ? "true" : "false");
-    });
-    const search = board.querySelector(".catalog-filter-search");
-    if (search) search.value = "";
-    const motor = board.querySelector(".catalog-filter-motor");
-    if (motor) motor.selectedIndex = 0;
-    const power = board.querySelector(".catalog-filter-power");
-    if (power) power.value = "esp";
-    board.querySelectorAll(".catalog-filter-min, .catalog-filter-max").forEach((input) => {
-      input.value = "";
-    });
-    sections.forEach((section) => {
-      section.querySelectorAll(".catalog-row-check").forEach((box) => {
-        box.checked = false;
-      });
-    });
-    run();
-  });
-  board.querySelector(".catalog-compare-btn")?.addEventListener("click", () => {
-    board.classList.toggle("is-compare-mode");
-    run();
-  });
-  board.querySelector(".catalog-export-btn")?.addEventListener("click", () => {
-    exportCatalogFilterResults(sections);
-  });
-  sections.forEach((section) => {
-    section.addEventListener("change", (event) => {
-      if (event.target.closest(".catalog-row-check")) run();
-    });
-  });
-  run();
-}
-
 function localizeProductTabla(tabla) {
+  const localized = localizeProductTablaBase(tabla);
+  if (!localized || typeof localized !== "object" || !Array.isArray(localized.filas)) return localized;
+  return {
+    ...localized,
+    filas: localized.filas.map((row) => (Array.isArray(row) ? row.map(stripProductRefLinks) : row)),
+  };
+}
+
+function localizeProductTablaBase(tabla) {
   if (!tabla || typeof tabla !== "object") return tabla;
 
   const lang = COMPRAS_IS_ENGLISH;
   const localizeCell = (cell) => resolveLocalizedText(cell, lang);
 
-  return {
+  const localized = {
     ...tabla,
     titulo: localizeCell(tabla.titulo),
     columnas: Array.isArray(tabla.columnas)
@@ -2500,6 +3378,49 @@ function localizeProductTabla(tabla) {
         )
       : [],
   };
+
+  // Tablas escritas como "Texto ES / Text EN": mostrar solo el idioma activo.
+  if (!isBilingualSlashTable(localized)) return localized;
+  const pick = (cell) => (typeof cell === "string" ? splitBilingualText(cell) : cell);
+  return {
+    ...localized,
+    titulo: pick(localized.titulo),
+    columnas: localized.columnas.map(pick),
+    filas: localized.filas.map((row) => (Array.isArray(row) ? row.map(pick) : row)),
+  };
+}
+
+// "Texto ES / Text EN" -> parte del idioma activo. Solo separa si ambas partes son
+// palabras (no corta códigos como "CO / H2S", "AT-8000-R / AT-8000-T" ni "1 / 2").
+function splitBilingualText(text) {
+  const s = String(text == null ? "" : text).trim();
+  const parts = s.split(" / ");
+  if (parts.length < 2) return s;
+  const isWords = (p) => /[a-záéíóúñü]/.test(p) && !/^[A-Z][a-z]?\d/.test(p.trim());
+  // Con más de un " / " (p. ej. "6.25 / 32.768 kHz" dentro del texto) se elige el corte
+  // más equilibrado entre ambas mitades.
+  let best = null;
+  for (let k = 1; k < parts.length; k += 1) {
+    const es = parts.slice(0, k).join(" / ").trim();
+    const en = parts.slice(k).join(" / ").trim();
+    if (!isWords(es) || !isWords(en)) continue;
+    const diff = Math.abs(es.length - en.length);
+    if (!best || diff < best.diff) best = { es, en, diff };
+  }
+  if (!best) return s;
+  return COMPRAS_IS_ENGLISH ? best.en : best.es;
+}
+
+// La tabla se considera bilingüe si al menos la mitad de sus encabezados (o el título)
+// siguen el formato "Texto ES / Text EN". Así no se tocan tablas antiguas en un solo idioma.
+function isBilingualSlashTable(tabla) {
+  const columns = Array.isArray(tabla && tabla.columnas) ? tabla.columnas : [];
+  const textHeaders = columns.filter((c) => typeof c === "string" && /[a-záéíóúñü]{3,}/i.test(c));
+  const bilingual = textHeaders.filter((c) => splitBilingualText(c) !== String(c).trim());
+  const titleBilingual =
+    typeof (tabla && tabla.titulo) === "string" && splitBilingualText(tabla.titulo) !== tabla.titulo.trim();
+  if (!textHeaders.length) return titleBilingual;
+  return bilingual.length / textHeaders.length >= 0.5;
 }
 
 /** Parsea el JSON `tablas` del producto: tablas genéricas + repuestos opcionales. */
@@ -2570,6 +3491,7 @@ function normalizeRepuestosModule(data) {
         partNo,
         partName,
         system: String(p.system || p.sistema || p.figure_title || p.figureTitle || "").trim(),
+        productRef: String(p.producto || p.product || p.producto_ref || p.product_ref || "").trim(),
       };
     })
     .filter(Boolean);
@@ -2744,11 +3666,16 @@ function buildRepuestosModule(repuestos) {
         (p) => `<tr data-part-id="${escapeHtml(p.id)}" tabindex="0">
           <td>${escapeHtml(p.findNo || "—")}</td>
           <td><code>${escapeHtml(p.partNo || "—")}</code></td>
-          <td>${escapeHtml(p.partName || "—")}</td>
+          <td>${escapeHtml(p.partName || "—")}${
+            p.productRef
+              ? ` <a class="ip-ref-link ip-ref-link--part" href="#" data-product-ref="${escapeHtml(p.productRef)}">${COMPRAS_IS_ENGLISH ? "View product" : "Ver producto"} →</a>`
+              : ""
+          }</td>
         </tr>`
       )
       .join("");
 
+    hydrateProductRefLinks(tbody);
     countEl.textContent = labels.count(filtered.length);
     emptyEl.hidden = filtered.length > 0;
     root.querySelector(".ip-parts__table").hidden = filtered.length === 0;
@@ -2979,7 +3906,7 @@ function addTableModelToCart(model, qty = 1) {
   const selectedProduct = JSON.parse(localStorage.getItem("selectedProduct") || "null");
   if (!selectedProduct) return;
 
-  const baseName = selectedProduct.name || (COMPRAS_IS_ENGLISH ? "Product" : "Producto");
+  const baseName = productDisplayName(selectedProduct) || (COMPRAS_IS_ENGLISH ? "Product" : "Producto");
   const item = {
     id: `${selectedProduct.item_id || selectedProduct.id || "item"}::${code}`,
     name: `${baseName} — ${code}`,
@@ -3190,13 +4117,13 @@ function buildModelSelectorModule(tabla) {
       .map(
         (s) =>
           `<div class="ip-model-metric"><span>${escapeHtml(shortMetricLabel(s.label))}</span>` +
-          `<strong>${escapeHtml(s.value || "—")}</strong></div>`
+          `<strong>${productRefHtml(s.value || "—")}</strong></div>`
       )
       .join("");
     const fits = (model.secondary || [])
       .map(
         (s) =>
-          `<div class="ip-model-fit"><b>${escapeHtml(s.label || "")}</b>${escapeHtml(s.value || "—")}</div>`
+          `<div class="ip-model-fit"><b>${escapeHtml(s.label || "")}</b>${productRefHtml(s.value || "—")}</div>`
       )
       .join("");
 
@@ -3210,6 +4137,7 @@ function buildModelSelectorModule(tabla) {
       `<button type="button" class="table-add-model-btn table-add-model-btn--panel" data-model="${escapeHtml(model.name)}">${
         COMPRAS_IS_ENGLISH ? "Add this model" : "Añadir este modelo"
       }</button>`;
+    hydrateProductRefLinks(panel);
   }
 
   root.querySelectorAll("[data-model-id]").forEach((btn) => {
@@ -3245,13 +4173,31 @@ function buildProductTableSection(tabla, index) {
   tableDiv.dataset.hz = meta.hz || "";
   tableDiv.dataset.catalog = isCatalog ? "1" : "0";
   tableDiv.dataset.engineCol = String(
-    findCatalogColumnIndex(columns, /engine model|modelo (del )?motor|^motor$|engine/)
+    findCatalogColumnIndex(columns, /engine model|modelo (del )?motor|^motor\b|\bengine\b/)
   );
   tableDiv.dataset.originCol = String(
     findCatalogColumnIndex(columns, /country of origin|pais de origen|origen|origin/)
   );
   tableDiv.dataset.espCol = String(findCatalogColumnIndex(columns, /esp.*kva|standby.*kva/));
   tableDiv.dataset.prpCol = String(findCatalogColumnIndex(columns, /prp.*kva|prime.*kva/));
+  // Panel de generadores solo si la tabla tiene columnas de motor o potencia kVA;
+  // cualquier otra tabla con "filtros" usa el panel general (filtros según sus columnas).
+  tableDiv.dataset.generator =
+    isCatalog &&
+    !hasExplicitFilterConfig(tabla) &&
+    isGeneratorCatalogTable(tabla) &&
+    (Number(tableDiv.dataset.engineCol) >= 0 ||
+      Number(tableDiv.dataset.espCol) >= 0 ||
+      Number(tableDiv.dataset.prpCol) >= 0)
+      ? "1"
+      : "0";
+  tableDiv._tabla = tabla;
+  // Tabla de ficha técnica (parámetro → valor, contenido del kit…): sin columna de modelo,
+  // sin filtros y con pocas columnas. Se muestra a ancho completo y con texto ajustado.
+  const isSpecTable = !isCatalog && findModelColumnIndex(columns) < 0 && columns.length <= 4;
+  if (isSpecTable) {
+    tableDiv.classList.add("catalog-table-section--spec");
+  }
 
   const isFirst = index === 0;
   const title = document.createElement("button");
@@ -3260,9 +4206,13 @@ function buildProductTableSection(tabla, index) {
   const hzLabel = meta.hz
     ? `${escapeHtml(meta.hz)}<small>Hz${meta.isThree ? " · T" : ""}</small>`
     : "";
-  const modelsLabel = COMPRAS_IS_ENGLISH
-    ? `${meta.rows} MODELS`
-    : `${meta.rows} MODELOS`;
+  const modelsLabel = isSpecTable
+    ? COMPRAS_IS_ENGLISH
+      ? `${meta.rows} ROWS`
+      : `${meta.rows} DATOS`
+    : COMPRAS_IS_ENGLISH
+      ? `${meta.rows} MODELS`
+      : `${meta.rows} MODELOS`;
   title.innerHTML =
     `<span class="catalog-table-banner__main">` +
     (hzLabel ? `<span class="catalog-hz-badge">${hzLabel}</span>` : "") +
@@ -3291,6 +4241,14 @@ function buildProductTableSection(tabla, index) {
   contentDiv.classList.add("table-content");
   contentDiv.style.display = isFirst ? "block" : "none";
 
+  const tableNote = relatedText(tabla.nota || tabla.descripcion || tabla.note || "");
+  if (tableNote) {
+    const noteEl = document.createElement("p");
+    noteEl.className = "catalog-table-note";
+    noteEl.textContent = tableNote;
+    contentDiv.appendChild(noteEl);
+  }
+
   const filtersEnabled = shouldEnableTableFilters(tabla);
   const columnAnalysis = filtersEnabled ? analyzeTableColumns(tabla) : [];
   if (filtersEnabled) {
@@ -3305,6 +4263,8 @@ function buildProductTableSection(tabla, index) {
   const isCompare = isComparisonSpecTable(tabla);
   table.classList.add("spec-data-table", "product-table", "catalog-data-table");
   if (isCompare) table.classList.add("spec-data-table--compare");
+  if (isSpecTable) table.classList.add("catalog-data-table--spec");
+  if (isSpecTable && columns.length === 2) table.classList.add("catalog-data-table--spec2");
 
   const groups = groupCatalogColumns(columns);
   const hasGroups = groups.some((group) => group.type === "group");
@@ -3388,9 +4348,17 @@ function buildProductTableSection(tabla, index) {
             `<input type="checkbox" class="catalog-row-check" aria-label="${selectLabel}">` +
             `<span class="table-model-chip">${escapeHtml(value)}</span>` +
             `</label>`;
+        } else if (PRODUCT_CELL_LINKS.has(value.trim())) {
+          const chip = document.createElement("span");
+          chip.className = "table-model-chip";
+          renderProductRefLinksInto(chip, PRODUCT_CELL_LINKS.get(value.trim()));
+          td.appendChild(chip);
         } else {
           td.innerHTML = `<span class="table-model-chip">${escapeHtml(value)}</span>`;
         }
+      } else if (PRODUCT_CELL_LINKS.has(value.trim())) {
+        td.classList.add("table-product-links-cell");
+        renderProductRefLinksInto(td, PRODUCT_CELL_LINKS.get(value.trim()));
       } else if (cellIndex === 0 && (isCompare || columns.length <= 2)) {
         td.innerHTML = `<b>${escapeHtml(value)}</b>`;
       } else {
@@ -3417,7 +4385,7 @@ function buildProductTableSection(tabla, index) {
   hint.textContent = COMPRAS_IS_ENGLISH
     ? "Scroll the table to see dimensions and configuration."
     : "Desliza la tabla para consultar dimensiones y configuración.";
-  contentDiv.appendChild(hint);
+  if (!isSpecTable) contentDiv.appendChild(hint);
   contentDiv.appendChild(tableWrap);
   tableDiv.appendChild(contentDiv);
 
@@ -3453,13 +4421,51 @@ function renderProductTables(selectedProduct) {
     return;
   }
 
+  ensureRelatedStyles();
   tablasContainer.innerHTML = "";
+
+  // Cada tabla (o el despiece) va en su "panel"; con 2 o más paneles aparece el selector
+  // "Encuentra tu tabla". "grupo" en la tabla agrupa varios paneles bajo un mismo botón.
+  const panes = [];
+  const makePane = (title, group, count, unit) => {
+    const pane = document.createElement("div");
+    pane.className = "ip-tbl-pane";
+    pane.id = `tabla-${slugify(title || `tabla-${panes.length + 1}`)}`;
+    tablasContainer.appendChild(pane);
+    panes.push({ pane, title, group, count, unit });
+    return panes[panes.length - 1];
+  };
+
   if (repuestos) {
-    tablasContainer.appendChild(buildRepuestosModule(repuestos));
+    makePane(
+      repuestos.titulo,
+      relatedText(repuestos.grupo || ""),
+      repuestos.parts.length,
+      COMPRAS_IS_ENGLISH ? "parts" : "repuestos"
+    ).pane.appendChild(buildRepuestosModule(repuestos));
   }
+  setTimeout(() => hydrateProductRefLinks(tablasContainer), 0);
+
+  let generatorPane = null;
   (tablasArray || []).forEach((tabla, index) => {
     try {
-      tablasContainer.appendChild(buildProductTableSection(tabla, index));
+      const node = buildProductTableSection(tabla, index);
+      const rows = Array.isArray(tabla.filas) ? tabla.filas.length : 0;
+      const isGenerator = node && node.dataset && node.dataset.generator === "1";
+      if (isGenerator && generatorPane) {
+        // Las tablas de generadores (por Hz) comparten un solo panel y su panel de filtros.
+        generatorPane.pane.appendChild(node);
+        generatorPane.count += rows;
+        return;
+      }
+      const entry = makePane(
+        relatedText(tabla.pestana || tabla.tab || "") || tabla.titulo || "",
+        relatedText(tabla.grupo || tabla.group || ""),
+        rows,
+        relatedText(tabla.unidad || tabla.unit || "") || (COMPRAS_IS_ENGLISH ? "rows" : "filas")
+      );
+      entry.pane.appendChild(node);
+      if (isGenerator) generatorPane = entry;
     } catch (error) {
       console.warn("No se pudo pintar una tabla del producto:", error);
     }
@@ -3467,11 +4473,957 @@ function renderProductTables(selectedProduct) {
   const catalogSections = Array.from(
     tablasContainer.querySelectorAll(".catalog-table-section[data-catalog='1']")
   );
-  if (catalogSections.length) {
-    const board = buildCatalogFilterBoard(catalogSections);
-    tablasContainer.insertBefore(board, catalogSections[0]);
-    bindCatalogFilters(board, catalogSections);
+  // 1) Tablas de generadores (ej. producto 127): panel original Motor / ESP-PRP kVA / Hz
+  const generatorSections = catalogSections.filter((section) => section.dataset.generator === "1");
+  if (generatorSections.length) {
+    const board = buildCatalogFilterBoard(generatorSections);
+    generatorSections[0].parentNode.insertBefore(board, generatorSections[0]);
+    bindCatalogFilters(board, generatorSections);
   }
+  // 2) Cualquier otra tabla con "filtros": panel general armado con sus propias columnas
+  catalogSections
+    .filter((section) => section.dataset.generator !== "1")
+    .forEach((section) => {
+      try {
+        const board = buildGenericFilterBoard(section, section._tabla);
+        if (!board) return;
+        section.parentNode.insertBefore(board, section);
+        bindGenericFilterBoard(board, section);
+      } catch (error) {
+        console.warn("No se pudieron crear los filtros de la tabla:", error);
+      }
+    });
+
+  const payload = parseProductJsonField(selectedProduct && selectedProduct.tablas);
+  const pickerWanted =
+    !(payload && typeof payload === "object" && (payload.selector === false || payload.selector_tablas === false));
+  if (panes.length >= 2 && pickerWanted) {
+    tablasContainer.insertBefore(buildTablePicker(panes), tablasContainer.firstChild);
+  }
+}
+
+/** Selector "Encuentra tu tabla": un botón por tabla o por grupo de tablas. */
+function buildTablePicker(panes) {
+  const picker = document.createElement("div");
+  picker.className = "ip-tbl-picker";
+  const L = COMPRAS_IS_ENGLISH
+    ? { kicker: "Find your table", help: "Tap a table to open it. Tap it again to close it.", tables: "tables", empty: "Choose a table above to see models, filters and the quote button." }
+    : { kicker: "Encuentra tu tabla", help: "Toca una tabla para abrirla. Tócala de nuevo para cerrarla.", tables: "tablas", empty: "Elige una tabla arriba para ver los modelos, los filtros y el botón de cotizar." };
+
+  // Entradas de primer nivel en el orden en que aparecen.
+  const entries = [];
+  panes.forEach((p, index) => {
+    if (p.group) {
+      let entry = entries.find((e) => e.group === p.group);
+      if (!entry) {
+        entry = { group: p.group, indexes: [] };
+        entries.push(entry);
+      }
+      entry.indexes.push(index);
+    } else {
+      entries.push({ group: "", indexes: [index] });
+    }
+  });
+
+  picker.innerHTML =
+    `<div class="ip-tbl-picker__head"><span class="ip-tbl-picker__kicker">${escapeHtml(L.kicker)}</span>` +
+    `<p>${escapeHtml(L.help)}</p></div>` +
+    `<div class="ip-tbl-picker__tabs" role="tablist">${entries
+      .map((e, i) => {
+        const first = panes[e.indexes[0]];
+        const label = e.group || first.title;
+        const small =
+          e.group && e.indexes.length > 1
+            ? `${e.indexes.length} ${L.tables}`
+            : `${first.count} ${first.unit}`;
+        return `<button type="button" role="tab" class="ip-tbl-picker__tab" data-entry="${i}">${escapeHtml(label)} <small>· ${escapeHtml(small)}</small></button>`;
+      })
+      .join("")}</div>` +
+    `<div class="ip-tbl-picker__sub" hidden></div>` +
+    `<p class="ip-tbl-picker__empty"><i class="fa-solid fa-hand-pointer" aria-hidden="true"></i> ${escapeHtml(L.empty)}</p>`;
+
+  const subEl = picker.querySelector(".ip-tbl-picker__sub");
+  const emptyEl = picker.querySelector(".ip-tbl-picker__empty");
+  let currentEntry = -1;
+
+  // Todo cerrado: ninguna tabla visible hasta que el usuario elija una.
+  function closeAll() {
+    currentEntry = -1;
+    panes.forEach((p) => {
+      p.pane.hidden = true;
+    });
+    picker.querySelectorAll(".ip-tbl-picker__tab").forEach((b) => {
+      b.classList.remove("on");
+      b.setAttribute("aria-selected", "false");
+    });
+    subEl.hidden = true;
+    subEl.innerHTML = "";
+    if (emptyEl) emptyEl.hidden = false;
+    picker.classList.remove("has-open");
+  }
+
+  function showPane(index) {
+    panes.forEach((p, i) => {
+      p.pane.hidden = i !== index;
+    });
+    const pane = panes[index].pane;
+    // Abre la primera tabla del panel si estaba plegada.
+    const banner = pane.querySelector(".catalog-table-banner");
+    if (banner && banner.nextElementSibling && banner.nextElementSibling.style.display === "none") {
+      toggleTable(banner);
+    }
+    subEl.querySelectorAll("button").forEach((b) => b.classList.toggle("on", Number(b.dataset.pane) === index));
+  }
+
+  function selectEntry(i, paneIndex) {
+    const entry = entries[i];
+    if (!entry) return;
+    currentEntry = i;
+    if (emptyEl) emptyEl.hidden = true;
+    picker.classList.add("has-open");
+    picker.querySelectorAll(".ip-tbl-picker__tab").forEach((b) => {
+      const on = Number(b.dataset.entry) === i;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    if (entry.group && entry.indexes.length > 1) {
+      subEl.hidden = false;
+      subEl.innerHTML = entry.indexes
+        .map(
+          (pi) =>
+            `<button type="button" data-pane="${pi}">${escapeHtml(panes[pi].title)} <small>· ${escapeHtml(`${panes[pi].count} ${panes[pi].unit}`)}</small></button>`
+        )
+        .join("");
+      subEl.querySelectorAll("button").forEach((b) =>
+        b.addEventListener("click", () => showPane(Number(b.dataset.pane)))
+      );
+    } else {
+      subEl.hidden = true;
+      subEl.innerHTML = "";
+    }
+    showPane(paneIndex != null && entry.indexes.includes(paneIndex) ? paneIndex : entry.indexes[0]);
+  }
+
+  picker.querySelectorAll(".ip-tbl-picker__tab").forEach((b) =>
+    b.addEventListener("click", () => {
+      const i = Number(b.dataset.entry);
+      if (i === currentEntry) {
+        closeAll();
+        return;
+      }
+      selectEntry(i);
+      setTimeout(() => {
+        const rect = picker.getBoundingClientRect();
+        if (rect.top < 0 || rect.top > window.innerHeight * 0.5) {
+          picker.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }, 50);
+    })
+  );
+
+  window.__ipSelectTablePane = (paneId) => {
+    const index = paneId ? panes.findIndex((p) => p.pane.id === paneId) : -1;
+    if (index < 0) return;
+    selectEntry(entries.findIndex((e) => e.indexes.includes(index)), index);
+  };
+
+  // Enlace directo: /producto/...#tabla-motor abre esa tabla.
+  const hash = String(window.location.hash || "").replace(/^#/, "");
+  const fromHash = hash ? panes.findIndex((p) => p.pane.id === hash) : -1;
+  if (fromHash >= 0) {
+    selectEntry(entries.findIndex((e) => e.indexes.includes(fromHash)), fromHash);
+    setTimeout(() => {
+      const target = document.getElementById("tablas");
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 600);
+  } else {
+    closeAll();
+  }
+  return picker;
+}
+
+// --- FILTROS GENERALES DE TABLA (mismo diseño que el panel de catálogo) ---
+//
+// Se activan con "filtros": true en la tabla de Strapi y se arman solos a partir de las columnas.
+// Opcionalmente se puede indicar qué usar (índice empezando en 0 o nombre exacto de la columna):
+//   "filtros": {
+//     "activo": true,
+//     "pestanas": 0,                 // columna para las pestañas (como Hz en generadores)
+//     "selectores": [3, "Sensor"],   // columnas con desplegable (como Motor)
+//     "rangos": [5],                 // columnas numéricas con Desde / Hasta (como kVA)
+//     "busqueda": "Modelo, sensor / Model, sensor"   // texto de ayuda del buscador
+//   }
+
+function genericLocalize(text) {
+  // "Texto ES / Text EN" -> parte del idioma activo (no corta códigos tipo "CO / H2S")
+  const s = String(text == null ? "" : text).trim();
+  const parts = s.split(" / ");
+  const isWords = (p) => /[a-záéíóúñü]/.test(p) && !/^[A-Z][a-z]?\d/.test(p.trim());
+  if (parts.length === 2 && isWords(parts[0]) && isWords(parts[1])) {
+    return (COMPRAS_IS_ENGLISH ? parts[1] : parts[0]).trim();
+  }
+  return s;
+}
+
+function genericCellText(row, index) {
+  const cell = row.querySelector(`td[data-col-index="${index}"]`);
+  if (!cell) return "";
+  const chip = cell.querySelector(".table-model-chip");
+  return String((chip ? chip.textContent : cell.textContent) || "").replace(/\s+/g, " ").trim();
+}
+
+function genericResolveColumn(ref, columns) {
+  if (Number.isInteger(ref)) return ref >= 0 && ref < columns.length ? ref : -1;
+  if (typeof ref === "string" && ref.trim()) {
+    const target = normalizar(splitBilingualText(ref));
+    const exact = columns.findIndex((c) => normalizar(c) === target);
+    if (exact >= 0) return exact;
+    return columns.findIndex((c) => normalizar(c).includes(target));
+  }
+  return -1;
+}
+
+// --- PANEL DE FILTROS DE TABLAS (v2, 2026-11-18) ---
+//
+// Un solo panel para todas las tablas con filtros (generadores y tablas generales).
+// Cada filtro se arma según el TIPO DE DATO de su columna:
+//   · números (12, 1880 kVA, 12–27, 1.131 / 1.496) -> rango "Desde / Hasta"
+//   · pocos valores distintos (Voltaje, Cilindros…)   -> desplegable con conteo
+//   · muchos valores de texto (códigos, referencias)  -> campo de texto con sugerencias
+// Siempre muestra: "X de Y", chips de filtros aplicados (con ✕), campo activo resaltado,
+// botón "Limpiar filtros (n)" y un aviso claro cuando ningún resultado coincide.
+//
+// Configuración opcional en Strapi (se respeta tal cual; índice desde 0 o nombre de columna):
+//   "filtros": {
+//     "activo": true,
+//     "pestanas": 0,                 // columna para botones-pestaña (como Hz)
+//     "selectores": [3, "Sensor"],   // columnas con desplegable
+//     "rangos": [5],                 // columnas numéricas con Desde / Hasta
+//     "busqueda": "Modelo, sensor / Model, sensor"   // texto de ayuda del buscador
+//   }
+
+const FILTER_STYLES_HREF = "/css/filtros-tablas.css?v=20261118b";
+const FILTER_SELECT_MAX_OPTIONS = 25;
+const FILTER_TABS_MAX = 8;
+
+function ensureFilterStyles() {
+  if (typeof document === "undefined") return;
+  if (document.querySelector('link[data-filtros-tablas]')) return;
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  link.href = FILTER_STYLES_HREF;
+  link.setAttribute("data-filtros-tablas", "1");
+  document.head.appendChild(link);
+}
+
+function hasExplicitFilterConfig(tabla) {
+  const config = getTableFilterConfig(tabla);
+  return [config.pestanas, config.tabs, config.selectores, config.selects, config.rangos, config.ranges].some(
+    (value) => value != null && !(Array.isArray(value) && value.length === 0)
+  );
+}
+
+function isEmptyFilterValue(value) {
+  const text = String(value == null ? "" : value).trim();
+  return !text || /^(na|n\/a|-|—|–)$/i.test(text);
+}
+
+/** ¿El texto de la celda es numérico? (número, número + unidad, rango "12–27", lista "1.1 / 1.4") */
+function looksNumericFilterValue(value) {
+  const text = String(value == null ? "" : value).trim();
+  if (!text) return false;
+  const num = String.raw`-?\d+(?:[.,]\d+)*`;
+  const unit = String.raw`(?:\s*[a-zA-Z%°µ²³Ω]{1,6}(?:\/[a-zA-Z]{1,4})?)?`;
+  // "-" solo separa si va entre espacios o entre dígitos ("12-27"), así "403D-11G" no cuenta como número
+  const sep = String.raw`(?:\s*(?:–|—|~|\/|a|to|hasta)\s*|\s+-\s+|(?<=\d)-(?=\d))`;
+  const re = new RegExp(`^[~≈<>≤≥±Ø]?\\s*${num}${unit}(?:${sep}${num}${unit})*\\s*$`, "i");
+  return re.test(text);
+}
+
+/** Números contenidos en una celda numérica: "12–27" -> [12, 27]; "1,500 kVA" -> [1500]. */
+function extractFilterNumbers(value) {
+  const text = String(value == null ? "" : value)
+    .replace(/(\d),(\d{3})(?!\d)/g, "$1$2")
+    .replace(/(\d)\s(\d{3})(?!\d)/g, "$1$2");
+  // Signo negativo solo al inicio o tras un espacio (en "12-27" el guion es separador)
+  const matches = text.match(/(?:^|(?<=[\s(]))-?\d+(?:[.,]\d+)?|\d+(?:[.,]\d+)?/g) || [];
+  return matches
+    .map((m) => parseFloat(m.replace(",", ".")))
+    .filter((n) => !Number.isNaN(n));
+}
+
+function formatFilterNumber(value) {
+  if (!Number.isFinite(value)) return "";
+  const rounded = Math.round(value * 100) / 100;
+  return String(rounded);
+}
+
+function extractColumnUnit(columnName) {
+  const match = String(columnName || "").match(/\(([^)]{1,16})\)\s*$/);
+  return match ? match[1].trim() : "";
+}
+
+function filterColumnStats(rows, index) {
+  const values = rows
+    .map((row) => (Array.isArray(row) ? row[index] : genericCellText(row, index)))
+    .map((v) => String(v == null ? "" : v).replace(/\s+/g, " ").trim())
+    .filter((v) => !isEmptyFilterValue(v));
+  const counts = new Map();
+  values.forEach((v) => counts.set(v, (counts.get(v) || 0) + 1));
+  const numeric = values.filter(looksNumericFilterValue);
+  const numbers = numeric.flatMap(extractFilterNumbers);
+  return {
+    total: values.length,
+    distinct: counts.size,
+    counts,
+    numericRatio: values.length ? numeric.length / values.length : 0,
+    min: numbers.length ? Math.min(...numbers) : NaN,
+    max: numbers.length ? Math.max(...numbers) : NaN,
+  };
+}
+
+function sortFilterOptions(entries) {
+  return entries.sort((a, b) => String(a[0]).localeCompare(String(b[0]), undefined, { numeric: true, sensitivity: "base" }));
+}
+
+/**
+ * Decide el tipo de control según los datos de la columna.
+ * preferred: "range" | "select" | "tabs" | null (lo que pidió la configuración)
+ */
+function decideFilterKind(stats, preferred, rowCount) {
+  const isNumeric = stats.numericRatio >= 0.7 && Number.isFinite(stats.min);
+  if (preferred === "tabs") {
+    if (stats.distinct >= 2 && stats.distinct <= FILTER_TABS_MAX) return "tabs";
+    return stats.distinct <= FILTER_SELECT_MAX_OPTIONS ? "select" : "text";
+  }
+  if (preferred === "range") {
+    if (isNumeric && stats.distinct >= 2) return "range";
+    if (stats.distinct < 2) return null;
+    return stats.distinct <= FILTER_SELECT_MAX_OPTIONS ? "select" : "text";
+  }
+  if (preferred === "select") {
+    if (stats.distinct < 2) return null;
+    if (stats.distinct <= FILTER_SELECT_MAX_OPTIONS) return "select";
+    return isNumeric ? "range" : "text";
+  }
+  // Automático
+  if (stats.distinct < 2) return null;
+  if (isNumeric && stats.distinct >= 5) return "range";
+  if (stats.distinct <= 12 && stats.distinct < rowCount) return "select";
+  return null;
+}
+
+function filterIconFor(kind, label) {
+  const key = normalizar(label || "");
+  if (/hz|frecuencia|frequency/.test(key)) return "fa-wave-square";
+  if (/motor|engine/.test(key)) return "fa-gears";
+  if (/kva|kw|potencia|power|standby|prime|esp|prp/.test(key)) return "fa-bolt";
+  if (/voltaje|voltage|tension/.test(key)) return "fa-plug";
+  if (/presion|pressure|psi|bar/.test(key)) return "fa-gauge-simple-high";
+  if (/caudal|flow/.test(key)) return "fa-water";
+  if (/peso|weight/.test(key)) return "fa-weight-scale";
+  if (/origen|origin|pais|country/.test(key)) return "fa-earth-americas";
+  if (kind === "range") return "fa-sliders";
+  if (kind === "text") return "fa-font";
+  return "fa-list-ul";
+}
+
+function makeColumnFilter(kind, key, label, sections, colOf, stats) {
+  const def = { kind, key, label, colOf, unit: extractColumnUnit(label) };
+  if (kind === "range") {
+    def.min = stats.min;
+    def.max = stats.max;
+  } else {
+    def.options = sortFilterOptions(Array.from(stats.counts.entries())).map(([value, count]) => ({ value, count }));
+  }
+  def.rowValue = (row, section) => genericCellText(row, colOf(section));
+  return def;
+}
+
+/** Filtros para una tabla general (una sola sección). */
+function buildTableFilterDefs(section, tabla) {
+  const columns = Array.isArray(tabla?.columnas) ? tabla.columnas : [];
+  const rawRows = Array.isArray(tabla?.filas) ? tabla.filas : [];
+  const config = getTableFilterConfig(tabla);
+  const explicit = hasExplicitFilterConfig(tabla);
+  const toList = (value) => (Array.isArray(value) ? value : value == null ? [] : [value]);
+  const resolve = (ref) => genericResolveColumn(ref, columns);
+  const usable = (i) => i >= 0 && !isDatasheetColumn(columns[i]);
+  const used = new Set();
+  const defs = [];
+  const add = (index, preferred) => {
+    if (!usable(index) || used.has(index)) return;
+    const stats = filterColumnStats(rawRows, index);
+    const kind = decideFilterKind(stats, preferred, rawRows.length);
+    if (!kind) return;
+    used.add(index);
+    defs.push(makeColumnFilter(kind, `c${index}`, columns[index], [section], () => index, stats));
+  };
+
+  if (explicit) {
+    const tabRef = config.pestanas != null ? config.pestanas : config.tabs;
+    if (tabRef != null) add(resolve(tabRef), "tabs");
+    toList(config.selectores != null ? config.selectores : config.selects).forEach((ref) => add(resolve(ref), "select"));
+    toList(config.rangos != null ? config.rangos : config.ranges).forEach((ref) => add(resolve(ref), "range"));
+  } else {
+    // Sin configuración: la columna 0 como pestañas si tiene pocos valores, y el resto por tipo de dato.
+    const first = filterColumnStats(rawRows, 0);
+    if (!isModelColumn(columns[0]) && first.distinct >= 2 && first.distinct <= 6 && first.distinct < rawRows.length) {
+      add(0, "tabs");
+    }
+    const auto = columns
+      .map((_, i) => i)
+      .filter((i) => !used.has(i) && usable(i) && !isModelColumn(columns[i]))
+      .map((i) => ({ i, stats: filterColumnStats(rawRows, i) }));
+    // Columnas de categoría (polos, voltaje, carcasa…) van como desplegable aunque sean números
+    const autoKind = ({ i, stats }) =>
+      looksLikeCategoryColumn(columns[i]) && stats.distinct >= 2 && stats.distinct <= FILTER_SELECT_MAX_OPTIONS
+        ? "select"
+        : decideFilterKind(stats, null, rawRows.length);
+    auto
+      .filter((col) => autoKind(col) === "select")
+      .slice(0, 4)
+      .forEach(({ i }) => add(i, "select"));
+    auto
+      .filter((col) => autoKind(col) === "range")
+      .slice(0, 3)
+      .forEach(({ i }) => add(i, "range"));
+  }
+  return defs;
+}
+
+/** Filtros para tablas de generadores (pueden ser varias secciones, una por Hz). */
+function buildGeneratorFilterDefs(sections) {
+  const EN = COMPRAS_IS_ENGLISH;
+  const defs = [];
+  const hzValues = new Map();
+  sections.forEach((section) => {
+    const hz = section.dataset.hz || "";
+    if (!hz) return;
+    hzValues.set(hz, (hzValues.get(hz) || 0) + section.querySelectorAll("tbody tr").length);
+  });
+  if (hzValues.size >= 2) {
+    defs.push({
+      kind: "tabs",
+      key: "hz",
+      label: EN ? "Frequency" : "Frecuencia",
+      unit: "Hz",
+      options: sortFilterOptions(Array.from(hzValues.entries())).map(([value, count]) => ({ value, count })),
+      rowValue: (row, section) => section.dataset.hz || "",
+      sectionLevel: true,
+    });
+  }
+
+  const columnDef = (attr, key, preferred, labelOverride) => {
+    const withCol = sections.filter((s) => Number(s.dataset[attr]) >= 0);
+    if (!withCol.length) return;
+    const colOf = (section) => Number(section.dataset[attr]);
+    const rows = withCol.flatMap((s) => Array.from(s.querySelectorAll("tbody tr")).map((row) => genericCellText(row, colOf(s))));
+    const stats = filterColumnStats(rows.map((v) => [v]), 0);
+    const kind = decideFilterKind(stats, preferred, rows.length);
+    if (!kind) return;
+    const label = labelOverride || withCol[0]._tabla?.columnas?.[colOf(withCol[0])] || key;
+    const def = makeColumnFilter(kind === "tabs" ? "select" : kind, key, label, withCol, colOf, stats);
+    def.rowValue = (row, section) => (Number(section.dataset[attr]) >= 0 ? genericCellText(row, colOf(section)) : "");
+    defs.push(def);
+  };
+
+  columnDef("engineCol", "engine", "select", EN ? "Engine" : "Motor");
+  columnDef("espCol", "esp", "range", EN ? "ESP · Standby power (kVA)" : "Potencia ESP · Standby (kVA)");
+  columnDef("prpCol", "prp", "range", EN ? "PRP · Prime power (kVA)" : "Potencia PRP · Prime (kVA)");
+  columnDef("originCol", "origin", "select", EN ? "Country of origin" : "País de origen");
+  return defs;
+}
+
+function filterFieldHtml(def, boardId) {
+  const EN = COMPRAS_IS_ENGLISH;
+  const label = escapeHtml(def.label);
+  const icon = filterIconFor(def.kind, def.label);
+  const head =
+    `<span class="catalog-filter-label"><i class="fa-solid ${icon}" aria-hidden="true"></i>${label}` +
+    `<span class="catalog-filter-dot" aria-hidden="true"></span></span>`;
+
+  if (def.kind === "tabs") {
+    const total = def.options.reduce((acc, o) => acc + o.count, 0);
+    const unit = def.key === "hz" ? " Hz" : "";
+    return (
+      `<div class="catalog-filter-group" data-filter-key="${def.key}">` +
+      `<span class="catalog-filter-group-label"><i class="fa-solid ${icon}" aria-hidden="true"></i>${label}` +
+      `<span class="catalog-filter-dot" aria-hidden="true"></span></span>` +
+      `<div class="catalog-freq-tabs" role="group" aria-label="${label}">` +
+      `<button type="button" class="catalog-freq-tab is-active" data-filter-key="${def.key}" data-value="" aria-pressed="true">${EN ? "All" : "Todos"} · ${label} <span class="catalog-tab-count">${total}</span></button>` +
+      def.options
+        .map(
+          (o) =>
+            `<button type="button" class="catalog-freq-tab" data-filter-key="${def.key}" data-value="${escapeHtml(o.value)}" aria-pressed="false">` +
+            `${escapeHtml(o.value)}${unit} <span class="catalog-tab-count">${o.count}</span></button>`
+        )
+        .join("") +
+      `</div></div>`
+    );
+  }
+
+  if (def.kind === "select") {
+    return (
+      `<label class="catalog-filter-field" data-filter-key="${def.key}">${head}` +
+      `<select class="catalog-filter-control" data-filter-key="${def.key}">` +
+      `<option value="">${EN ? "All" : "Todos"} · ${label} (${def.options.length} ${EN ? "options" : "opciones"})</option>` +
+      def.options
+        .map((o) => `<option value="${escapeHtml(o.value)}">${escapeHtml(o.value)} · ${o.count}</option>`)
+        .join("") +
+      `</select></label>`
+    );
+  }
+
+  if (def.kind === "text") {
+    const listId = `${boardId}-${def.key}-list`;
+    return (
+      `<label class="catalog-filter-field" data-filter-key="${def.key}">${head}` +
+      `<input type="search" class="catalog-filter-control" data-filter-key="${def.key}" list="${listId}" autocomplete="off" ` +
+      `placeholder="${EN ? "Type to filter…" : "Escribe para filtrar…"}">` +
+      `<datalist id="${listId}">${def.options.map((o) => `<option value="${escapeHtml(o.value)}"></option>`).join("")}</datalist>` +
+      `</label>`
+    );
+  }
+
+  // range
+  const unit = def.unit ? ` ${escapeHtml(def.unit)}` : "";
+  const min = formatFilterNumber(def.min);
+  const max = formatFilterNumber(def.max);
+  return (
+    `<fieldset class="catalog-filter-field catalog-filter-range-group" data-filter-key="${def.key}">` +
+    `<legend class="catalog-filter-label"><i class="fa-solid ${icon}" aria-hidden="true"></i>${label}` +
+    `<span class="catalog-filter-dot" aria-hidden="true"></span></legend>` +
+    `<div class="catalog-range-row">` +
+    `<label class="catalog-range-sub"><span>${EN ? "From" : "Desde"}</span>` +
+    `<input type="number" step="any" inputmode="decimal" class="catalog-filter-control" data-filter-key="${def.key}" data-bound="min" placeholder="${EN ? "min." : "mín."} ${escapeHtml(min)}"></label>` +
+    `<label class="catalog-range-sub"><span>${EN ? "To" : "Hasta"}</span>` +
+    `<input type="number" step="any" inputmode="decimal" class="catalog-filter-control" data-filter-key="${def.key}" data-bound="max" placeholder="${EN ? "max." : "máx."} ${escapeHtml(max)}"></label>` +
+    `</div>` +
+    `<p class="catalog-range-hint">${EN ? "In table" : "En la tabla"}: ${escapeHtml(min)} – ${escapeHtml(max)}${unit}</p>` +
+    `<p class="catalog-range-warning" hidden>${EN ? "“From” is greater than “To”." : "“Desde” es mayor que “Hasta”."}</p>` +
+    `</fieldset>`
+  );
+}
+
+let FILTER_BOARD_SEQ = 0;
+
+/**
+ * Panel de filtros para una o varias secciones de tabla.
+ * options: { defs, sections, searchHint, itemWord: "modelos"|"filas", multiSection }
+ */
+function buildFilterBoard(options) {
+  ensureFilterStyles();
+  const EN = COMPRAS_IS_ENGLISH;
+  const { defs, sections, searchHint } = options;
+  FILTER_BOARD_SEQ += 1;
+  const boardId = `tblf${FILTER_BOARD_SEQ}`;
+  const total = sections.reduce((acc, s) => acc + s.querySelectorAll("tbody tr").length, 0);
+  if (!total) return null;
+  const hasModels = sections.some((s) => s.querySelector(".table-model-chip"));
+  const itemWord = hasModels ? (EN ? "models" : "modelos") : EN ? "results" : "resultados";
+  const canCompare = sections.some((s) => s.querySelector(".catalog-row-check"));
+
+  const board = document.createElement("div");
+  board.className = "catalog-filters catalog-filters--v2";
+  board.id = boardId;
+
+  const placeholder = searchHint
+    ? genericLocalize(searchHint)
+    : EN
+      ? "Model, code or any specification…"
+      : "Modelo, código o cualquier especificación…";
+  const tabsHtml = defs.filter((d) => d.kind === "tabs").map((d) => filterFieldHtml(d, boardId)).join("");
+  const fieldsHtml = defs.filter((d) => d.kind !== "tabs").map((d) => filterFieldHtml(d, boardId)).join("");
+  const extraCount = defs.filter((d) => d.kind !== "tabs").length;
+
+  board.innerHTML =
+    `<div class="catalog-filters-head">` +
+    `<div class="catalog-filters-heading">` +
+    `<span class="catalog-filters-kicker">${EN ? "Find your model" : "Encuentra tu modelo"}</span>` +
+    `<h3 class="catalog-filters-title"><i class="fa-solid fa-filter" aria-hidden="true"></i>${EN ? "Filter the table" : "Filtrar la tabla"}</h3>` +
+    `<p class="catalog-filters-intro">${EN
+      ? "Combine one or more filters: the table updates instantly and only shows rows that meet all of them."
+      : "Combina uno o varios filtros: la tabla se actualiza al instante y solo muestra las filas que cumplen todos."}</p>` +
+    `</div>` +
+    `<button type="button" class="catalog-export-btn"><i class="fa-solid fa-download" aria-hidden="true"></i>${EN ? "Export results" : "Exportar resultados"}</button>` +
+    `</div>` +
+    `<div class="catalog-filters-body">` +
+    `<div class="catalog-filters-summary" role="status" aria-live="polite">` +
+    `<span class="catalog-results-pill"><strong class="catalog-results-visible">${total}</strong> ${EN ? "of" : "de"} ` +
+    `<span class="catalog-results-total">${total}</span> ${itemWord}</span>` +
+    `<div class="catalog-active-filters"></div>` +
+    `</div>` +
+    tabsHtml +
+    `<div class="catalog-filter-grid">` +
+    `<label class="catalog-filter-field catalog-filter-search-field" data-filter-key="search">` +
+    `<span class="catalog-filter-label"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>${EN ? "Search in the table" : "Buscar en la tabla"}` +
+    `<span class="catalog-filter-dot" aria-hidden="true"></span></span>` +
+    `<input type="search" class="catalog-filter-control" data-filter-key="search" autocomplete="off" placeholder="${escapeHtml(placeholder)}">` +
+    `<small class="catalog-search-help">${EN
+      ? "Several words are combined: e.g. “400 3L”."
+      : "Puedes combinar palabras: ej. “400 3L”."}</small>` +
+    `</label>` +
+    fieldsHtml +
+    `</div>` +
+    `<div class="catalog-filter-actions">` +
+    (extraCount
+      ? `<button type="button" class="catalog-more-filters" aria-expanded="false"><i class="fa-solid fa-sliders" aria-hidden="true"></i>` +
+        `<span>${EN ? "More filters" : "Más filtros"} (${extraCount})</span></button>`
+      : "") +
+    (canCompare
+      ? `<button type="button" class="catalog-compare-btn" disabled>${EN ? "Compare selected (0)" : "Comparar seleccionados (0)"}</button>`
+      : "") +
+    `<button type="button" class="catalog-filters-clear" disabled><i class="fa-solid fa-xmark" aria-hidden="true"></i>` +
+    `<span class="catalog-filters-clear-text">${EN ? "Clear filters" : "Limpiar filtros"}</span></button>` +
+    `</div>` +
+    `<div class="catalog-filters-empty" hidden>` +
+    `<i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>` +
+    `<div><strong>${EN ? "No results match these filters." : "Ningún resultado cumple estos filtros."}</strong>` +
+    `<span>${EN ? "Remove one of the filters above or clear them all." : "Quita alguno de los filtros de arriba o límpialos todos."}</span></div>` +
+    `<button type="button" class="catalog-filters-empty-clear">${EN ? "Clear filters" : "Limpiar filtros"}</button>` +
+    `</div>` +
+    `</div>`;
+
+  // Vista compacta: solo buscador (y pestañas); "Más filtros" despliega el resto.
+  board.classList.add("catalog-filters--compact");
+  const moreBtn = board.querySelector(".catalog-more-filters");
+  if (moreBtn) {
+    moreBtn.addEventListener("click", () => {
+      const open = board.classList.toggle("is-open");
+      moreBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+  }
+  board._defs = defs;
+  board._sections = sections;
+  board._multiSection = !!options.multiSection;
+  sections.forEach((s) => {
+    s.dataset.totalRows = String(s.querySelectorAll("tbody tr").length);
+    s._filterBoard = board;
+  });
+  return board;
+}
+
+function isTableSectionExpanded(section) {
+  const content = section.querySelector(".table-content");
+  return !!content && content.style.display !== "none" && content.style.display !== "";
+}
+
+/**
+ * El panel se ve solo si alguna de sus tablas está desplegada.
+ * Excepción: si los filtros dejaron todas las tablas en 0, el panel sigue visible
+ * para que se pueda ver el aviso y limpiar los filtros.
+ */
+function syncFilterBoardVisibility(board) {
+  const sections = board._sections || [];
+  const allHiddenByFilters = sections.length > 0 && sections.every((s) => s.hidden);
+  const anyExpanded = sections.some((s) => !s.hidden && isTableSectionExpanded(s));
+  board.hidden = !anyExpanded && !allHiddenByFilters;
+}
+
+function readFilterBoardState(board) {
+  const state = { search: "", searchRaw: "", values: {}, ranges: {} };
+  const searchEl = board.querySelector('.catalog-filter-control[data-filter-key="search"]');
+  state.searchRaw = String(searchEl?.value || "").trim();
+  state.search = normalizeFilterText(state.searchRaw);
+  board.querySelectorAll(".catalog-freq-tab.is-active").forEach((tab) => {
+    if (tab.dataset.value) state.values[tab.dataset.filterKey] = tab.dataset.value;
+  });
+  board.querySelectorAll("select.catalog-filter-control").forEach((select) => {
+    if (select.value) state.values[select.dataset.filterKey] = select.value;
+  });
+  board.querySelectorAll('input.catalog-filter-control[list]').forEach((input) => {
+    const term = String(input.value || "").trim();
+    if (term) state.values[input.dataset.filterKey] = term;
+  });
+  board.querySelectorAll('input.catalog-filter-control[data-bound]').forEach((input) => {
+    const raw = String(input.value || "").trim().replace(",", ".");
+    const value = raw === "" ? NaN : parseFloat(raw);
+    if (Number.isNaN(value)) return;
+    const key = input.dataset.filterKey;
+    if (!state.ranges[key]) state.ranges[key] = {};
+    state.ranges[key][input.dataset.bound] = value;
+  });
+  return state;
+}
+
+function rowMatchesFilters(row, section, defs, state) {
+  if (state.search) {
+    const text = normalizeFilterText(
+      Array.from(row.querySelectorAll("td[data-col-index]"))
+        .map((cell) => cell.textContent)
+        .join(" ")
+    );
+    const words = state.search.split(/\s+/).filter(Boolean);
+    if (!words.every((word) => text.includes(word))) return false;
+  }
+  for (const def of defs) {
+    if (def.kind === "range") {
+      const bounds = state.ranges[def.key];
+      if (!bounds) continue;
+      const cellText = def.rowValue(row, section);
+      if (!looksNumericFilterValue(cellText)) return false;
+      const nums = extractFilterNumbers(cellText);
+      if (!nums.length) return false;
+      const lo = Math.min(...nums);
+      const hi = Math.max(...nums);
+      // Celdas con rango ("12–27"): se muestran si se cruzan con el rango buscado
+      if (bounds.min != null && hi < bounds.min) return false;
+      if (bounds.max != null && lo > bounds.max) return false;
+      continue;
+    }
+    const wanted = state.values[def.key];
+    if (!wanted) continue;
+    const cellValue = String(def.rowValue(row, section) || "").replace(/\s+/g, " ").trim();
+    if (def.kind === "text") {
+      if (!normalizeFilterText(cellValue).includes(normalizeFilterText(wanted))) return false;
+    } else if (cellValue !== wanted) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function describeActiveFilters(board, state) {
+  const EN = COMPRAS_IS_ENGLISH;
+  const active = [];
+  board._defs.forEach((def) => {
+    const label = def.label;
+    if (def.kind === "range") {
+      const b = state.ranges[def.key];
+      if (!b) return;
+      const unit = def.unit ? ` ${def.unit}` : "";
+      let value;
+      if (b.min != null && b.max != null) value = `${formatFilterNumber(b.min)} – ${formatFilterNumber(b.max)}${unit}`;
+      else if (b.min != null) value = `${EN ? "from" : "desde"} ${formatFilterNumber(b.min)}${unit}`;
+      else value = `${EN ? "up to" : "hasta"} ${formatFilterNumber(b.max)}${unit}`;
+      active.push({ key: def.key, label, value });
+      return;
+    }
+    const wanted = state.values[def.key];
+    if (!wanted) return;
+    const shown = wanted + (def.key === "hz" ? " Hz" : "");
+    active.push({
+      key: def.key,
+      label,
+      value: def.kind === "text" ? `${EN ? "contains" : "contiene"} “${wanted}”` : shown,
+    });
+  });
+  if (state.searchRaw) {
+    active.unshift({ key: "search", label: EN ? "Search" : "Búsqueda", value: `“${state.searchRaw}”` });
+  }
+  if (board.classList.contains("is-compare-mode")) {
+    active.push({ key: "compare", label: EN ? "Showing" : "Mostrando", value: EN ? "only selected" : "solo seleccionados" });
+  }
+  return active;
+}
+
+function applyFilterBoard(board) {
+  const EN = COMPRAS_IS_ENGLISH;
+  const defs = board._defs || [];
+  const sections = board._sections || [];
+  const state = readFilterBoardState(board);
+  const compareOnly = board.classList.contains("is-compare-mode");
+  const active = describeActiveFilters(board, state);
+  const anyFilter = active.length > 0;
+  let visible = 0;
+  let total = 0;
+  let selected = 0;
+
+  sections.forEach((section) => {
+    const rows = Array.from(section.querySelectorAll("tbody tr"));
+    total += rows.length;
+    let sectionVisible = 0;
+    rows.forEach((row) => {
+      const checked = !!row.querySelector(".catalog-row-check")?.checked;
+      if (checked) selected += 1;
+      let show = rowMatchesFilters(row, section, defs, state);
+      if (compareOnly && !checked) show = false;
+      row.hidden = !show;
+      if (show) sectionVisible += 1;
+    });
+    visible += sectionVisible;
+
+    // Con varias tablas (generadores por Hz) se ocultan las que quedan sin resultados.
+    if (board._multiSection) section.hidden = anyFilter && sectionVisible === 0;
+    if (!section.hidden) {
+      const content = section.querySelector(".table-content");
+      if (content) content.style.display = "block";
+      const title = section.querySelector(".table-title");
+      if (title) {
+        title.classList.add("expanded");
+        title.classList.remove("collapsed");
+        const icon = title.querySelector(".toggle-icon");
+        if (icon) icon.textContent = "▼";
+      }
+    }
+    section.classList.toggle("is-filtered", anyFilter);
+    const pill = section.querySelector(".catalog-models-pill");
+    if (pill) {
+      if (!pill.dataset.original) pill.dataset.original = pill.textContent;
+      const sectionTotal = Number(section.dataset.totalRows || rows.length);
+      pill.textContent = anyFilter
+        ? `${sectionVisible} ${EN ? "OF" : "DE"} ${sectionTotal}`
+        : pill.dataset.original;
+      pill.classList.toggle("is-filtered", anyFilter);
+    }
+  });
+
+  const visibleEl = board.querySelector(".catalog-results-visible");
+  const totalEl = board.querySelector(".catalog-results-total");
+  if (visibleEl) visibleEl.textContent = String(visible);
+  if (totalEl) totalEl.textContent = String(total);
+  const pill = board.querySelector(".catalog-results-pill");
+  if (pill) {
+    pill.classList.toggle("is-filtered", anyFilter && visible > 0);
+    pill.classList.toggle("is-empty", visible === 0);
+  }
+
+  const chips = board.querySelector(".catalog-active-filters");
+  if (chips) {
+    chips.innerHTML = anyFilter
+      ? `<span class="catalog-active-filters-label">${EN ? "Applied filters:" : "Filtros aplicados:"}</span>` +
+        active
+          .map(
+            (item) =>
+              `<button type="button" class="catalog-active-chip" data-chip-key="${escapeHtml(item.key)}" title="${EN ? "Remove this filter" : "Quitar este filtro"}">` +
+              `<span class="catalog-active-chip__label">${escapeHtml(item.label)}:</span> ` +
+              `<span class="catalog-active-chip__value">${escapeHtml(item.value)}</span>` +
+              `<span class="catalog-active-chip__x" aria-hidden="true">✕</span>` +
+              `<span class="catalog-sr-only">${EN ? "Remove filter" : "Quitar filtro"}</span>` +
+              `</button>`
+          )
+          .join("")
+      : `<span class="catalog-active-filters-none">${EN ? "No filters applied: showing everything." : "Sin filtros aplicados: se muestra todo."}</span>`;
+  }
+
+  const activeKeys = new Set(active.map((a) => a.key));
+  board.querySelectorAll(".catalog-filter-field[data-filter-key], .catalog-filter-group[data-filter-key]").forEach((el) => {
+    el.classList.toggle("is-active", activeKeys.has(el.dataset.filterKey));
+  });
+
+  board.querySelectorAll(".catalog-filter-range-group").forEach((group) => {
+    const b = state.ranges[group.dataset.filterKey] || {};
+    const bad = b.min != null && b.max != null && b.min > b.max;
+    const warning = group.querySelector(".catalog-range-warning");
+    if (warning) warning.hidden = !bad;
+    group.classList.toggle("is-invalid", bad);
+  });
+
+  const clearBtn = board.querySelector(".catalog-filters-clear");
+  if (clearBtn) {
+    clearBtn.disabled = !anyFilter;
+    clearBtn.classList.toggle("is-ready", anyFilter);
+    const text = clearBtn.querySelector(".catalog-filters-clear-text");
+    const base = EN ? "Clear filters" : "Limpiar filtros";
+    if (text) text.textContent = anyFilter ? `${base} (${active.length})` : base;
+  }
+
+  const empty = board.querySelector(".catalog-filters-empty");
+  if (empty) empty.hidden = visible !== 0;
+
+  syncFilterBoardVisibility(board);
+
+  const compareBtn = board.querySelector(".catalog-compare-btn");
+  if (compareBtn) {
+    compareBtn.textContent = compareOnly
+      ? EN ? `Show all (${selected} selected)` : `Ver todos (${selected} seleccionados)`
+      : EN ? `Compare selected (${selected})` : `Comparar seleccionados (${selected})`;
+    compareBtn.classList.toggle("is-active", compareOnly);
+    compareBtn.disabled = selected === 0 && !compareOnly;
+  }
+}
+
+function resetFilterBoardKey(board, key) {
+  if (key === "compare") {
+    board.classList.remove("is-compare-mode");
+    return;
+  }
+  board.querySelectorAll(`.catalog-freq-tab[data-filter-key="${key}"]`).forEach((tab) => {
+    const isAll = !tab.dataset.value;
+    tab.classList.toggle("is-active", isAll);
+    tab.setAttribute("aria-pressed", isAll ? "true" : "false");
+  });
+  board.querySelectorAll(`.catalog-filter-control[data-filter-key="${key}"]`).forEach((control) => {
+    if (control.tagName === "SELECT") control.selectedIndex = 0;
+    else control.value = "";
+  });
+}
+
+function bindFilterBoard(board) {
+  const sections = board._sections || [];
+  const run = () => applyFilterBoard(board);
+
+  board.querySelectorAll(".catalog-freq-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      board.querySelectorAll(`.catalog-freq-tab[data-filter-key="${btn.dataset.filterKey}"]`).forEach((tab) => {
+        tab.classList.remove("is-active");
+        tab.setAttribute("aria-pressed", "false");
+      });
+      btn.classList.add("is-active");
+      btn.setAttribute("aria-pressed", "true");
+      run();
+    });
+  });
+  board.querySelectorAll(".catalog-filter-control").forEach((control) => {
+    control.addEventListener(control.tagName === "SELECT" ? "change" : "input", run);
+  });
+  board.querySelector(".catalog-active-filters")?.addEventListener("click", (event) => {
+    const chip = event.target.closest(".catalog-active-chip");
+    if (!chip) return;
+    resetFilterBoardKey(board, chip.dataset.chipKey);
+    run();
+  });
+  const clearAll = () => {
+    board.classList.remove("is-compare-mode");
+    ["search", ...(board._defs || []).map((d) => d.key)].forEach((key) => resetFilterBoardKey(board, key));
+    sections.forEach((section) => {
+      section.querySelectorAll(".catalog-row-check").forEach((box) => {
+        box.checked = false;
+      });
+    });
+    run();
+  };
+  board.querySelector(".catalog-filters-clear")?.addEventListener("click", clearAll);
+  board.querySelector(".catalog-filters-empty-clear")?.addEventListener("click", clearAll);
+  board.querySelector(".catalog-compare-btn")?.addEventListener("click", () => {
+    board.classList.toggle("is-compare-mode");
+    run();
+  });
+  board.querySelector(".catalog-export-btn")?.addEventListener("click", () => {
+    exportCatalogFilterResults(sections);
+  });
+  sections.forEach((section) => {
+    section.addEventListener("change", (event) => {
+      if (event.target.closest(".catalog-row-check")) run();
+    });
+  });
+  run();
+}
+
+// Compatibilidad: nombres anteriores usados en otras partes del código.
+function buildCatalogFilterBoard(sections) {
+  return buildFilterBoard({ defs: buildGeneratorFilterDefs(sections), sections, multiSection: true });
+}
+
+function bindCatalogFilters(board) {
+  bindFilterBoard(board);
+}
+
+function buildGenericFilterBoard(section, tabla) {
+  if (!section || !tabla) return null;
+  const config = getTableFilterConfig(tabla);
+  const hint = config.busqueda || config.search;
+  return buildFilterBoard({
+    defs: buildTableFilterDefs(section, tabla),
+    sections: [section],
+    searchHint: hint && typeof hint === "object" ? resolveLocalizedText(hint) : typeof hint === "string" ? hint : "",
+    multiSection: false,
+  });
+}
+
+function bindGenericFilterBoard(board) {
+  bindFilterBoard(board);
 }
 
 // --- SECCIONES CMS (Strapi) ---
@@ -3574,6 +5526,41 @@ function looksLikeCmsHtml(text) {
   return /<(section|div|article|ul|ol|table|h[1-6]|p|style|header|aside)\b/i.test(raw);
 }
 
+// Los <style> que vienen dentro de una sección CMS se anteponen con el contenedor de la
+// sección para que sus colores/tamaños ganen a las reglas generales de compras.css
+// (p. ej. un título blanco sobre fondo oscuro no se vuelve azul oscuro).
+const CMS_STYLE_SCOPE = '.compras-page-content .cms-seccion-card .cms-seccion-html';
+
+function scopeCmsStyle(cssText) {
+  if (typeof CSSStyleSheet === 'undefined') return cssText;
+  try {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(cssText);
+    const prefix = (selector) =>
+      selector
+        .split(',')
+        .map((part) => {
+          const sel = part.trim();
+          if (!sel) return sel;
+          if (/^(:root|html|body)\b/i.test(sel)) return sel.replace(/^(:root|html|body)/i, CMS_STYLE_SCOPE);
+          return `${CMS_STYLE_SCOPE} ${sel}`;
+        })
+        .join(', ');
+    const walk = (rules) =>
+      Array.from(rules)
+        .map((rule) => {
+          if (rule.selectorText) return `${prefix(rule.selectorText)} { ${rule.style.cssText} }`;
+          if (rule.media && rule.cssRules) return `@media ${rule.media.mediaText} { ${walk(rule.cssRules)} }`;
+          if (rule.conditionText && rule.cssRules) return `@supports ${rule.conditionText} { ${walk(rule.cssRules)} }`;
+          return rule.cssText;
+        })
+        .join('\n');
+    return walk(sheet.cssRules);
+  } catch (_) {
+    return cssText;
+  }
+}
+
 function sanitizeCmsHtml(html) {
   if (typeof document === 'undefined') return String(html || '');
   const template = document.createElement('template');
@@ -3599,9 +5586,11 @@ function sanitizeCmsHtml(html) {
         }
       });
       if (child.tagName === 'STYLE') {
-        child.textContent = String(child.textContent || '')
-          .replace(/@import[^;]+;/gi, '')
-          .replace(/expression\s*\(/gi, '');
+        child.textContent = scopeCmsStyle(
+          String(child.textContent || '')
+            .replace(/@import[^;]+;/gi, '')
+            .replace(/expression\s*\(/gi, '')
+        );
       }
       walk(child);
     });
@@ -3955,8 +5944,13 @@ function renderCmsSecciones(secciones) {
     return;
   }
 
+  ensureFilterStyles();
   container.innerHTML = secciones.map(renderCmsSeccionesCard).join('');
   toggleCmsSeccionesTabVisibility(true);
+  // Enlaces a otros productos dentro del HTML: <a data-product-ref="1598#m-4B3.9-G11">
+  try {
+    hydrateProductRefLinks(container);
+  } catch (_) {}
 }
 
 async function loadProductSecciones() {
@@ -4393,7 +6387,7 @@ function initProductBreadcrumb() {
   }
 
   let initialName = '';
-  if (selectedProduct && selectedProduct.name) initialName = selectedProduct.name;
+  if (selectedProduct && selectedProduct.name) initialName = productDisplayName(selectedProduct);
   render(initialName);
 
   const nameEl = document.getElementById('product-name');
@@ -4418,3 +6412,374 @@ function initProductBreadcrumb() {
 }
 
 window.initProductBreadcrumb = initProductBreadcrumb;
+
+/* =========================================================
+   FICHA v4 (2026-11-25): despiece interactivo, enlaces a una fila exacta
+   y guía "¿Qué grupo necesito?". Se configuran en el campo `tablas`:
+
+   "despiece": { "src": "/data/despiece-doosan-p126ti.json", "motor": "Doosan P126TI",
+                 "manual": "Manual P126TI", "referencia": true,
+                 "titulo": {es,en}, "lead": {es,en}, "fuente": {es,en}, "fuente_nota": {es,en} }
+   "guia": { "tabla": 2, "col": { "modelo": 0, "tipo": 1, "esp": 2, "prp": 4, "tension": 10, "motor": 7 },
+             "titulo": {es,en}, "intro": {es,en} }
+
+   Enlace a una fila: /producto/...#m-CT-0250D (busca la fila cuya 1.ª columna es CT-0250D,
+   abre su tabla, la resalta y hace scroll). En celdas: [CT-0250D](ref:1125#m-CT-0250D).
+========================================================= */
+
+const DESPIECE_JS = "/js/despiece.js?v=20261126a";
+const DESPIECE_CSS = "/css/despiece.css?v=20261126a";
+
+function loadScriptOnce(src, attr) {
+  return new Promise((resolve, reject) => {
+    if (document.querySelector(`script[${attr}]`)) return resolve();
+    const s = document.createElement("script");
+    s.src = src;
+    s.setAttribute(attr, "1");
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error(`No se pudo cargar ${src}`));
+    document.head.appendChild(s);
+  });
+}
+
+function loadStyleOnce(href, attr) {
+  if (document.querySelector(`link[${attr}]`)) return;
+  const l = document.createElement("link");
+  l.rel = "stylesheet";
+  l.href = href;
+  l.setAttribute(attr, "1");
+  document.head.appendChild(l);
+}
+
+/** Añade un repuesto del despiece a la cotización (carrito). */
+window.ingproAddPartToCart = function (part, qty, cfg) {
+  if (!part) return;
+  const amount = Math.max(1, Number(qty) || 1);
+  const selectedProduct = JSON.parse(localStorage.getItem("selectedProduct") || "null") || {};
+  const code = String(part.part_no || `Fig ${part.fig}-${part.find_no}`).trim();
+  const ref = cfg && cfg.__cum
+    ? ` Cummins ${cfg.motor || ""}`
+    : cfg && cfg.referencia
+      ? ` (ref. ${cfg.motor || ""})`
+      : "";
+  const figLabel = cfg && cfg.__cum ? (COMPRAS_IS_ENGLISH ? "Option" : "Opción") : "Fig";
+  const item = {
+    id: `${selectedProduct.item_id || "item"}::parte::${code}`,
+    name: `${COMPRAS_IS_ENGLISH ? "Spare part" : "Repuesto"}${ref} · ${part.part_name || code} · ${figLabel} ${part.fig}`,
+    partNumber: code,
+    brand: selectedProduct.cf_marca || selectedProduct.brand || "",
+    image: getImageUrl(selectedProduct) || "/img/no-image.png",
+    quantity: amount,
+    categoria: selectedProduct.cf_categoria || selectedProduct.categoria || "",
+    modelo: code,
+  };
+  const cart = JSON.parse(sessionStorage.getItem("cartItems") || "[]");
+  const existing = cart.find((e) => String(e.id) === String(item.id));
+  if (existing) existing.quantity += amount;
+  else cart.push(item);
+  sessionStorage.setItem("cartItems", JSON.stringify(cart));
+  updateCartCount();
+  showCartAddedDock();
+};
+
+async function renderProductDespiece(product) {
+  const cfg = readTablasPayloadObject(product).despiece;
+  const old = document.getElementById("ip-despiece");
+  if (old) old.remove();
+  if (!cfg || typeof cfg !== "object") return;
+  // Origen de los datos (en este orden):
+  //  1) "src": archivo JSON del sitio (/data/...)
+  //  2) "parts" / "figuras" escritos dentro del propio despiece en Strapi
+  //  3) la lista "repuestos" del producto (Strapi) — basta con poner "despiece": {}
+  if (Array.isArray(cfg.motores) && cfg.motores.length) return renderDespieceMotores(product, cfg);
+  let inline = null;
+  if (!cfg.src) {
+    const own = Array.isArray(cfg.parts) ? cfg.parts : Array.isArray(cfg.repuestos) ? cfg.repuestos : null;
+    const rep = parseProductTablasPayload(product && product.tablas).repuestos;
+    const parts = own || (rep && Array.isArray(rep.parts) ? rep.parts : null);
+    if (!parts || !parts.length) return;
+    const fix = (u) => (/^\/uploads\//.test(String(u || "")) ? STRAPI_SECTIONS_BASE + u : u);
+    inline = {
+      parts: parts.map((x) => ({ ...x, image: fix(x.image) })),
+      figures: (cfg.figuras || cfg.figures || []).map((f) => ({ ...f, image: fix(f.image) })),
+    };
+  }
+  const anchor = document.getElementById("tablas");
+  if (!anchor || !anchor.parentNode) return;
+  const sec = document.createElement("section");
+  sec.id = "ip-despiece";
+  sec.className = "ip-despiece-section section";
+  sec.innerHTML = `<p class="ip-despiece-loading">${COMPRAS_IS_ENGLISH ? "Loading breakdown…" : "Cargando despiece…"}</p>`;
+  anchor.parentNode.insertBefore(sec, anchor.nextSibling);
+  try {
+    loadStyleOnce(DESPIECE_CSS, "data-despiece-css");
+    const [data] = await Promise.all([
+      inline
+        ? Promise.resolve(inline)
+        : fetch(cfg.src).then((r) => {
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            return r.json();
+          }),
+      loadScriptOnce(DESPIECE_JS, "data-despiece-js"),
+    ]);
+    if (!window.ingproDespiece) throw new Error("despiece.js no cargó");
+    const eqMap1 = await resolveDespieceEquivalencias(cfg);
+    window.ingproDespiece.mount(sec, data, { ...cfg, en: COMPRAS_IS_ENGLISH, __eq: eqMap1 });
+  } catch (error) {
+    console.warn("No se pudo cargar el despiece:", error);
+    sec.remove();
+  }
+}
+
+
+/* Equivalencias del despiece (p. ej. filtros Baldwin): "equivalencias": { "3930942": { "codigo": "BF1280", "ref": "1605" } } */
+async function resolveDespieceEquivalencias(cfg) {
+  const eq = cfg && cfg.equivalencias;
+  if (!eq || typeof eq !== "object") return null;
+  let products = [];
+  try { products = await getCatalogProducts(); } catch (_) {}
+  const out = {};
+  Object.entries(eq).forEach(([pn, v]) => {
+    if (!v || !v.codigo) return;
+    const prod = v.ref ? findCatalogProduct(products, String(v.ref)) : null;
+    const url = v.url || (prod ? `${buildProductUrl(prod)}#m-${encodeURIComponent(v.codigo)}` : "");
+    out[String(pn).trim()] = { codigo: v.codigo, url };
+  });
+  return out;
+}
+
+/* Varios motores con su catálogo: "despiece": { "motores": [{ "motor": "4BT3.9-G2", "src": "/data/....json", "nota": {es,en} }], "inicial": "6BTA5.9-G2", "otros": {es,en} } */
+async function renderDespieceMotores(product, cfg) {
+  const EN = COMPRAS_IS_ENGLISH;
+  const anchor = document.getElementById("tablas");
+  if (!anchor || !anchor.parentNode) return;
+  const list = cfg.motores.filter((m) => m && m.motor && m.src);
+  const sec = document.createElement("section");
+  sec.id = "ip-despiece";
+  sec.className = "ip-despiece-section section";
+  const otros = relatedText(cfg.otros) || (EN
+    ? "Real Cummins catalogs available for these engines. For any other engine, send us its ESN (engine serial number) and we quote the exact part."
+    : "Catálogos reales de Cummins disponibles para estos motores. Para cualquier otro motor, envíenos el ESN (número de serie del motor) y le cotizamos la pieza exacta.");
+  sec.innerHTML = `<div class="ip-desp-pick"><b>${EN ? "Engine breakdown" : "Despiece por motor"}</b>` +
+    `<div class="ip-desp-pick__chips">${list.map((m, i) => `<button type="button" data-i="${i}">Cummins ${escapeHtml(m.motor)}</button>`).join("")}</div>` +
+    `<small>${escapeHtml(otros)} <a href="#" data-adv-desp>${EN ? "Talk to an advisor" : "Hablar con un asesor"}</a></small></div><div class="ip-desp-body"><p class="ip-despiece-loading">${EN ? "Loading breakdown…" : "Cargando despiece…"}</p></div>`;
+  anchor.parentNode.insertBefore(sec, anchor.nextSibling);
+  ensureRelatedStyles();
+  loadStyleOnce(DESPIECE_CSS, "data-despiece-css");
+  const body = sec.querySelector(".ip-desp-body");
+  const cache = {};
+  let eqMap;
+  sec.querySelector("[data-adv-desp]").addEventListener("click", (e) => {
+    e.preventDefault();
+    const c = document.querySelector(".contact-section");
+    if (c) c.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  async function show(i) {
+    const m = list[i];
+    if (!m) return;
+    sec.querySelectorAll(".ip-desp-pick__chips button").forEach((b) => b.classList.toggle("on", Number(b.dataset.i) === i));
+    try {
+      await loadScriptOnce(DESPIECE_JS, "data-despiece-js");
+      if (!cache[m.src]) {
+        const r = await fetch(m.src);
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        cache[m.src] = await r.json();
+      }
+      if (eqMap === undefined) eqMap = await resolveDespieceEquivalencias(cfg);
+      window.ingproDespiece.mount(body, cache[m.src], { ...cfg, ...m, motores: undefined, en: EN, __eq: eqMap });
+    } catch (error) {
+      console.warn("No se pudo cargar el despiece:", error);
+      body.innerHTML = `<p class="ip-despiece-loading">${EN ? "Breakdown not available right now." : "El despiece no está disponible en este momento."}</p>`;
+    }
+  }
+  sec.querySelectorAll(".ip-desp-pick__chips button").forEach((b) => b.addEventListener("click", () => show(Number(b.dataset.i))));
+  const norm = (v) => normalizeProductRef(String(v || "").replace(/^cummins\s+/i, ""));
+  const fromHash = () => {
+    let h = "";
+    try { h = decodeURIComponent(String(location.hash || "").replace(/^#m-/i, "")); } catch (_) {}
+    return list.findIndex((m) => norm(m.motor) === norm(h));
+  };
+  window.__ipDespieceMotor = (motor) => {
+    const i = list.findIndex((m) => norm(m.motor) === norm(motor));
+    if (i >= 0) show(i);
+    return i >= 0;
+  };
+  window.addEventListener("hashchange", () => { const i = fromHash(); if (i >= 0) show(i); });
+  const h = fromHash();
+  const ini = list.findIndex((m) => norm(m.motor) === norm(cfg.inicial));
+  await show(h >= 0 ? h : ini >= 0 ? ini : 0);
+  if (/^#ip-despiece$/i.test(location.hash || "")) setTimeout(() => sec.scrollIntoView({ behavior: "smooth", block: "start" }), 300);
+}
+
+/* ---------- Enlace a una fila exacta (#m-VALOR) ---------- */
+
+function focusTableRowFromHash() {
+  let raw = "";
+  try {
+    raw = decodeURIComponent(String(window.location.hash || "").replace(/^#/, ""));
+  } catch (_) {
+    raw = String(window.location.hash || "").replace(/^#/, "");
+  }
+  if (!/^m-/i.test(raw)) return false;
+  const key = normalizeProductRef(raw.slice(2));
+  if (!key) return false;
+  const container = document.getElementById("tablasContainer");
+  if (!container) return false;
+  const rows = [...container.querySelectorAll("tbody tr")];
+  const row = rows.find((tr) => {
+    const first = tr.querySelector("td");
+    return first && normalizeProductRef(first.textContent) === key;
+  }) || rows.find((tr) => {
+    const first = tr.querySelector("td");
+    return first && normalizeProductRef(first.textContent).startsWith(key);
+  });
+  if (!row) return false;
+  const pane = row.closest(".ip-tbl-pane");
+  if (pane && pane.hidden && typeof window.__ipSelectTablePane === "function") window.__ipSelectTablePane(pane.id);
+  const section = row.closest(".catalog-table-section");
+  const banner = section && section.querySelector(".catalog-table-banner");
+  if (banner && banner.nextElementSibling && banner.nextElementSibling.style.display === "none") toggleTable(banner);
+  row.hidden = false;
+  row.style.display = "";
+  container.querySelectorAll(".ip-row-flash").forEach((r) => r.classList.remove("ip-row-flash"));
+  row.classList.add("ip-row-flash");
+  setTimeout(() => row.scrollIntoView({ behavior: "smooth", block: "center" }), 250);
+  return true;
+}
+
+window.addEventListener("hashchange", () => {
+  focusTableRowFromHash();
+});
+
+/* ---------- Guía "¿Qué grupo necesito?" ---------- */
+
+function cellPlain(v) {
+  const s = v && typeof v === "object" ? relatedText(v) : String(v == null ? "" : v);
+  return s.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1");
+}
+
+function renderProductGuide(product) {
+  const cfg = readTablasPayloadObject(product).guia;
+  const old = document.getElementById("ip-guia");
+  if (old) old.remove();
+  if (!cfg || typeof cfg !== "object") return;
+  const { tablas } = parseProductTablasPayload(product && product.tablas);
+  const t = (tablas || [])[Number(cfg.tabla) || 0];
+  if (!t || !Array.isArray(t.filas)) return;
+  const c = cfg.col || {};
+  const EN = COMPRAS_IS_ENGLISH;
+  const num = (v) => {
+    const n = parseFloat(String(v == null ? "" : v).replace(",", "."));
+    return isNaN(n) ? null : n;
+  };
+  const rows = t.filas.map((r) => ({
+    model: cellPlain(r[c.modelo ?? 0]).trim(),
+    types: cellPlain(r[c.tipo]).toLowerCase(),
+    typeText: cellPlain(r[c.tipo]),
+    esp: num(r[c.esp]),
+    prp: num(r[c.prp]),
+    volts: cellPlain(r[c.tension]).split(/\n|·|,/).map((x) => x.trim()).filter(Boolean),
+    motor: cellPlain(r[c.motor]),
+  })).filter((r) => r.model && (r.esp || r.prp));
+  if (!rows.length) return;
+  const allVolts = [...new Set(rows.flatMap((r) => r.volts))].sort((a, b) => (parseFloat(a) || 0) - (parseFloat(b) || 0));
+  const minEsp = Math.min(...rows.map((r) => r.esp || Infinity));
+  const maxEsp = Math.max(...rows.map((r) => r.esp || 0));
+  const L = EN
+    ? { title: "Which generator set do I need?", intro: "Answer 4 questions and we recommend the model.", p1: "Power you need", min: "Minimum", max: "Maximum (optional)",
+        range: `Range: ${minEsp} – ${maxEsp} kVA standby. kW at 0.8 PF.`, p2: "Use of the set", sb: "Backup (standby)", pr: "Continuous / prime", p3: "Set type", any: "No preference",
+        open: "Open", canopy: "Canopy", p4: "Installation voltage", undef: "Not defined", res: "Recommended models", none: "No model meets these answers. Adjust the power or talk to an advisor.",
+        see: "See in table", add: "Add to quote", kva: "kVA" }
+    : { title: "¿Qué grupo necesito?", intro: "Responda 4 preguntas y le recomendamos el modelo.", p1: "Potencia que necesita", min: "Mínima", max: "Máxima (opcional)",
+        range: `Rango: ${minEsp} – ${maxEsp} kVA standby. kW con FP 0,8.`, p2: "Uso del grupo", sb: "Respaldo (standby)", pr: "Continuo / principal (prime)", p3: "Tipo de grupo", any: "Sin preferencia",
+        open: "Abierto", canopy: "Cabinado", p4: "Tensión de la instalación", undef: "Sin definir", res: "Modelos recomendados", none: "Ningún modelo cumple estas respuestas. Ajuste la potencia o hable con un asesor.",
+        see: "Ver en la tabla", add: "Añadir a cotización", kva: "kVA" };
+  ensureRelatedStyles();
+  const sec = document.createElement("section");
+  sec.id = "ip-guia";
+  sec.className = "ip-guia section";
+  sec.innerHTML =
+    `<h2>${escapeHtml(relatedText(cfg.titulo) || L.title)}</h2><p class="ip-guia__intro">${escapeHtml(relatedText(cfg.intro) || L.intro)}</p>` +
+    `<div class="ip-guia__grid">` +
+    `<div class="ip-guia__step"><span class="ip-guia__n">1</span><b>${L.p1}</b><div class="ip-guia__row"><label>${L.min}<input type="number" min="0" data-g="min" placeholder="${minEsp}"></label><label>${L.max}<input type="number" min="0" data-g="max"></label><span class="ip-guia__u">kVA</span></div><small>${escapeHtml(L.range)}</small></div>` +
+    `<div class="ip-guia__step"><span class="ip-guia__n">2</span><b>${L.p2}</b><div class="ip-guia__seg" data-g="use"><button type="button" data-v="esp" class="on">${L.sb}</button><button type="button" data-v="prp">${L.pr}</button></div></div>` +
+    `<div class="ip-guia__step"><span class="ip-guia__n">3</span><b>${L.p3}</b><div class="ip-guia__seg" data-g="type"><button type="button" data-v="" class="on">${L.any}</button><button type="button" data-v="abiert|open">${L.open}</button><button type="button" data-v="cabin|canopy|contenedor|container">${L.canopy}</button></div></div>` +
+    `<div class="ip-guia__step"><span class="ip-guia__n">4</span><b>${L.p4}</b><select data-g="volt"><option value="">${L.undef}</option>${allVolts.map((v) => `<option>${escapeHtml(v)}</option>`).join("")}</select></div>` +
+    `</div><div class="ip-guia__res"></div>`;
+  const anchor = document.getElementById("tablas");
+  if (!anchor || !anchor.parentNode) return;
+  anchor.parentNode.insertBefore(sec, anchor);
+  const st = { use: "esp", type: "", volt: "", min: null, max: null };
+  const res = sec.querySelector(".ip-guia__res");
+  function paint() {
+    const key = st.use;
+    let list = rows.filter((r) => r[key] != null);
+    if (st.min != null) list = list.filter((r) => r[key] >= st.min);
+    if (st.max != null) list = list.filter((r) => r[key] <= st.max);
+    if (st.type) list = list.filter((r) => new RegExp(st.type, "i").test(r.types));
+    if (st.volt) list = list.filter((r) => r.volts.includes(st.volt));
+    list.sort((a, b) => a[key] - b[key]);
+    const top = st.min != null ? list.slice(0, 3) : [];
+    if (st.min == null) {
+      res.innerHTML = "";
+      return;
+    }
+    res.innerHTML = top.length
+      ? `<h3>${L.res}</h3><div class="ip-guia__cards">${top
+          .map((r, i) => `<div class="ip-guia__card${i === 0 ? " is-best" : ""}"><b>${escapeHtml(r.model)}</b>` +
+            `<span>${r.esp != null ? `Standby ${r.esp} ${L.kva}` : ""}${r.prp != null ? ` · Prime ${r.prp} ${L.kva}` : ""}</span>` +
+            `<small>${escapeHtml(r.motor)}${r.typeText ? ` · ${escapeHtml(r.typeText)}` : ""}</small>` +
+            `<div class="ip-guia__acts"><a href="#m-${encodeURIComponent(r.model)}">${L.see}</a><button type="button" data-add="${escapeHtml(r.model)}">${L.add}</button></div></div>`)
+          .join("")}</div>`
+      : `<p class="ip-guia__none">${L.none}</p>`;
+    res.querySelectorAll('a[href^="#m-"]').forEach((a) => a.addEventListener("click", () => setTimeout(focusTableRowFromHash, 30)));
+    res.querySelectorAll("[data-add]").forEach((b) => b.addEventListener("click", () => addTableModelToCart(b.dataset.add, 1)));
+  }
+  sec.querySelectorAll("input[data-g]").forEach((inp) =>
+    inp.addEventListener("input", () => {
+      const v = parseFloat(inp.value);
+      st[inp.dataset.g] = isNaN(v) ? null : v;
+      paint();
+    })
+  );
+  sec.querySelectorAll(".ip-guia__seg").forEach((seg) =>
+    seg.querySelectorAll("button").forEach((b) =>
+      b.addEventListener("click", () => {
+        seg.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+        st[seg.dataset.g] = b.dataset.v;
+        paint();
+      })
+    )
+  );
+  sec.querySelector("select[data-g]").addEventListener("change", (e) => {
+    st.volt = e.target.value;
+    paint();
+  });
+}
+
+// Ancla #contact para los botones "Hablar con un asesor" de las secciones.
+document.addEventListener("DOMContentLoaded", () => {
+  const c = document.querySelector(".contact-section");
+  if (c && !c.id && !document.getElementById("contact")) c.id = "contact";
+});
+
+// Pie de página y sección social en español (el HTML de la página ES los trae en inglés).
+document.addEventListener("DOMContentLoaded", () => {
+  if (COMPRAS_IS_ENGLISH) return;
+  const T = {
+    "Get Connected": "Manténgase conectado",
+    "Join the community and find out what we're up to, experience live product releases, webinars and more!": "Únase a la comunidad: lanzamientos de productos, demostraciones, webinars y más.",
+    "My Account": "Mi cuenta", "Shipping": "Envíos", "Returns": "Devoluciones", "International Orders": "Pedidos internacionales",
+    "FAQs": "Preguntas frecuentes", "Payment Options": "Formas de pago", "Promotions & Offers": "Promociones y ofertas",
+    "Clearance": "Liquidación", "Promotions": "Promociones", "Product Demos": "Demostraciones",
+    "Government / Educational Pricing": "Precios para gobierno y educación", "Resources": "Recursos",
+    "Save on Test Equipment": "Ahorre en equipos de prueba", "About Us": "Quiénes somos", "Credit Application": "Solicitud de crédito",
+    "RMA Form": "Formulario RMA", "Terms and Conditions": "Términos y condiciones", "Privacy Policy": "Política de privacidad",
+    "Company": "Empresa", "Contact Us": "Contáctenos",
+  };
+  document.querySelectorAll(".social-section h2, .social-section p, .footer h3, .footer a, .footer p").forEach((el) => {
+    if (el.children.length) return;
+    const k = el.textContent.trim();
+    if (T[k]) el.textContent = T[k];
+  });
+});

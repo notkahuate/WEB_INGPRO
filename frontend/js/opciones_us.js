@@ -253,6 +253,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     productTitleEl.textContent = enName || data.name || "Product";
     productTitleEl.dataset.nameEs = data.name || "";
 
+    // 🧩 Configurador HTML subido en Strapi (campo "configurador"): reemplaza los pasos
+    if (window.ingproConfigurador && window.ingproConfigurador.tieneConfigurador(data)) {
+      window.ingproConfigurador.montar({ data, itemId, lang: "en" });
+      return;
+    }
+
     // 🔥 NORMALIZAR config_options (CLAVE)
 let config = data.config_options;
 

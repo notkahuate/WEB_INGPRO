@@ -630,7 +630,8 @@ body {
   z-index: 6;
 }
 
-.hero-content h1 {
+.hero-content h1,
+.hero-content h2 {
   font-size: clamp(1.5rem, 3vw + 0.5rem, 2.75rem);
   color: var(--color-product-title);
   margin-bottom: 1rem;
@@ -1643,6 +1644,7 @@ table:not(.layout-table) tbody tr:last-child td {
   }
 
   .hero-content h1,
+  .hero-content h2,
   .hero-text h1,
   .slide-content h1 {
     font-size: clamp(1.35rem, 6vw, 1.85rem) !important;
@@ -1794,7 +1796,7 @@ table:not(.layout-table) tbody tr:last-child td {
 
   .nav-item { font-size: 0.72rem; padding: 0.45rem 0.65rem; }
 
-  .hero-content h1 { font-size: 1.3rem !important; }
+  .hero-content h1, .hero-content h2 { font-size: 1.3rem !important; }
   .hero-content p  { font-size: 0.85rem !important; }
   .hero-image img, .about-logo-slider { max-width: 160px !important; }
 
