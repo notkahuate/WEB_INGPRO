@@ -612,6 +612,21 @@ function normalizeImageUrl(src) {
   if (/^(https?:)?\/\//i.test(t)) return t.startsWith('//') ? `https:${t}` : t;
   return `https://ingprosuppliers.com/${t.replace(/^\/*/, '')}`;
 }
+/* Miniatura liviana (webp, máx. 520 px) de la foto del producto, generada por
+   .github/workflows/miniaturas-productos.yml en /frontend/thumbs/.
+   El nombre es FNV-1a de la URL original. Si la miniatura no existe,
+   la tarjeta carga la foto original (ver _productCardHTML). */
+function _thumbName(url) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < url.length; i++) {
+    h ^= url.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(16).padStart(8, '0');
+}
+function productThumbUrl(url) {
+  return url ? `/frontend/thumbs/${_thumbName(url)}.webp` : '';
+}
 function getProductImageUrl(p) {
   if (!p) return '';
   if (typeof p.image_url === 'string' && p.image_url.trim()) return normalizeImageUrl(p.image_url);
@@ -3389,7 +3404,7 @@ function _productCardHTML(product) {
   const priceLabel = formatPrice(product.rate);
   const productUrl = buildProductUrl(product);
   const imageHtml = product.image
-    ? `<img src="${product.image}" alt="${escapeHtml(product.name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.style.display='none';this.parentElement.classList.add('no-img');">`
+    ? `<img src="${productThumbUrl(product.image)}" data-orig="${escapeHtml(product.image)}" alt="${escapeHtml(product.name)}" loading="lazy" decoding="async" onerror="if(this.dataset.orig){this.src=this.dataset.orig;this.dataset.orig='';}else{this.onerror=null;this.style.display='none';this.parentElement.classList.add('no-img');}">`
     : `<div class="product-image-placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div>`;
   return `<a class="product-card" href="${escapeHtml(productUrl)}" data-pid="${escapeHtml(product.id || product.item_id || '')}">` +
     `<div class="product-image">${imageHtml}</div>` +

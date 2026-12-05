@@ -8,6 +8,11 @@ on:
     branches: [main]
     paths:
       - "frontend/**"
+  # Cuando el robot de miniaturas guarda fotos nuevas en main, también se publican
+  workflow_run:
+    workflows: ["Miniaturas de productos"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       prueba:
@@ -22,6 +27,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     steps:
       - name: Descargar código
         uses: actions/checkout@v4

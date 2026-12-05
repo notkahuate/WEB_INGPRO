@@ -1,0 +1,43 @@
+# Crea/actualiza las miniaturas livianas de las fotos de productos (frontend/thumbs/).
+# Corre todas las noches y también a mano desde la pestaña Actions.
+# Solo agrega las que faltan (productos nuevos) y borra las de productos que ya no existen.
+name: Miniaturas de productos
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 8 * * *" # 3:17 a. m. hora Colombia
+
+permissions:
+  contents: write
+
+concurrency:
+  group: miniaturas
+  cancel-in-progress: false
+
+jobs:
+  miniaturas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar Pillow
+        run: pip install -q pillow
+
+      - name: Generar miniaturas
+        run: python .github/scripts/miniaturas.py
+
+      - name: Guardar en el repo
+        run: |
+          git add frontend/thumbs
+          if git diff --cached --quiet; then
+            echo "Sin cambios en miniaturas."
+            exit 0
+          fi
+          git -c user.name="ingpro-bot" -c user.email="actions@users.noreply.github.com" \
+            commit -m "chore: actualizar miniaturas de productos"
+          git push
