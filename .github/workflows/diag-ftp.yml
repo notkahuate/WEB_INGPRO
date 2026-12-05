@@ -1,0 +1,15 @@
+name: Diagnostico conexion hosting
+on: workflow_dispatch
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probar puertos
+        env:
+          H: ${{ secrets.FTP_SERVER }}
+        run: |
+          echo "IP: $(getent hosts "$H" | awk '{print $1}')"
+          for p in 21 22 990 2083 443; do
+            if timeout 10 bash -c "</dev/tcp/$H/$p" 2>/dev/null; then echo "puerto $p ABIERTO"; else echo "puerto $p CERRADO/bloqueado"; fi
+          done
+          echo "Saludo FTP:"; timeout 10 bash -c "exec 3<>/dev/tcp/$H/21; head -c 200 <&3" || echo "sin saludo"
