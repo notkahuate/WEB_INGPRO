@@ -1,4 +1,6 @@
 .env
 .env.*
 !.env.example
-cache/
+node_modules/
+stderr.log
+src/cache/
