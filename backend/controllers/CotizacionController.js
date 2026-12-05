@@ -10,6 +10,14 @@ const {
 const Cotizacion = require("../models/CotizacionModel");
 const { obtenerUsuario } = require("../models/CotizacionModel");
 
+// 🔹 Convierte un correo en el nombre que se busca en Zoho
+//    kevin@accesoil.com → "accesoil"
+function dominioDesdeCorreo(email) {
+  const dominioParte = email.split("@")[1].toLowerCase().trim(); // accesoil.com
+  const baseDominio = dominioParte.replace(/\.[^/.]+$/, "");     // accesoil
+  return baseDominio.replace(/[^a-z0-9]/gi, "").toLowerCase();   // normalizado
+}
+
 const buscarEmpresaPorCorreo = async (req, res) => {
   try {
     const { email } = req.body;
@@ -18,16 +26,7 @@ const buscarEmpresaPorCorreo = async (req, res) => {
       return res.status(400).json({ mensaje: "Correo inválido" });
     }
 
-    // 🔹 Obtener dominio (ecopetrol.com)
-    const dominioParte = email.split("@")[1].toLowerCase().trim();
-
-    // 🔹 Quitar extensión (.com, .co, etc)
-    const baseDominio = dominioParte.replace(/\.[^/.]+$/, "");
-
-    // 🔹 Normalizar (clave para ECOPETROL S.A.)
-    const nombreEmpresa = baseDominio
-      .replace(/[^a-z0-9]/gi, "") // quitar símbolos
-      .toLowerCase();
+    const nombreEmpresa = dominioDesdeCorreo(email);
 
     console.log("🔍 Buscando empresa:", nombreEmpresa);
 
@@ -39,6 +38,66 @@ const buscarEmpresaPorCorreo = async (req, res) => {
     console.error("❌ Error:", error.message);
     res.status(500).json({ mensaje: "Error", error: error.message });
   }
+};
+
+/* ============================================================
+   🩺 GET /api/estado-busqueda-empresa
+   Revisión de salud: hace EXACTAMENTE la misma búsqueda que el
+   formulario de registro (correo → dominio → Zoho CRM) con un
+   correo fijo de prueba y responde si funcionó.
+   - Solo lectura, no crea nada.
+   - El correo es fijo (no se acepta uno externo) y la respuesta
+     solo trae nombres, para no exponer datos de clientes.
+   - Resultado en caché 60 s para no saturar Zoho.
+   ============================================================ */
+const CORREO_PRUEBA_EMPRESA =
+  process.env.MONITOR_CORREO_EMPRESA || "monitor@accesoil.com";
+let cacheEstadoEmpresa = null; // { at, status, body }
+
+const estadoBusquedaEmpresa = async (req, res) => {
+  res.set("Cache-Control", "no-store");
+
+  if (cacheEstadoEmpresa && Date.now() - cacheEstadoEmpresa.at < 60 * 1000) {
+    return res.status(cacheEstadoEmpresa.status).json(cacheEstadoEmpresa.body);
+  }
+
+  const inicio = Date.now();
+  const dominioBuscado = dominioDesdeCorreo(CORREO_PRUEBA_EMPRESA);
+  let body;
+  let status;
+
+  try {
+    const empresas = await buscarEmpresaZoho({ dominio: dominioBuscado });
+    const ok = Array.isArray(empresas) && empresas.length > 0;
+    status = ok ? 200 : 503;
+    body = {
+      ok,
+      correoProbado: CORREO_PRUEBA_EMPRESA,
+      dominioBuscado,
+      empresasEncontradas: ok ? empresas.length : 0,
+      nombres: ok ? empresas.slice(0, 5).map((e) => e.name) : [],
+      mensaje: ok
+        ? "La búsqueda de empresas en Zoho CRM funciona"
+        : "Zoho CRM no devolvió empresas (posible token de Zoho vencido/revocado o fallo de conexión). Revisa los logs del servidor.",
+      ms: Date.now() - inicio,
+      revisadoEn: new Date().toISOString(),
+    };
+  } catch (error) {
+    status = 503;
+    body = {
+      ok: false,
+      correoProbado: CORREO_PRUEBA_EMPRESA,
+      dominioBuscado,
+      empresasEncontradas: 0,
+      nombres: [],
+      mensaje: "Error buscando empresa en Zoho CRM: " + (error.message || String(error)),
+      ms: Date.now() - inicio,
+      revisadoEn: new Date().toISOString(),
+    };
+  }
+
+  cacheEstadoEmpresa = { at: Date.now(), status, body };
+  res.status(status).json(body);
 };
 
 // 🔁 mapear estados
@@ -196,4 +255,4 @@ const enviarCotizacion = async (req, res) => {
   }
 };
 
-module.exports = { enviarCotizacion, buscarEmpresaPorCorreo, sincronizarEstados };
+module.exports = { enviarCotizacion, buscarEmpresaPorCorreo, sincronizarEstados, estadoBusquedaEmpresa };

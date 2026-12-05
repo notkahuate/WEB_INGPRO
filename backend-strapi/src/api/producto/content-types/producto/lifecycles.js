@@ -23,6 +23,7 @@ async function syncMediaFieldsFromUploads(event) {
         datasheet: true,
         manuales: true,
         guia_rapida: true,
+        configurador: true,
       },
     }
   );
@@ -74,6 +75,11 @@ async function syncMediaFieldsFromUploads(event) {
   const quickstartUrl = extractSingleMediaUrl(product.guia_rapida);
   if (quickstartUrl && product.quickstart_url !== quickstartUrl) {
     data.quickstart_url = quickstartUrl;
+  }
+
+  const configuradorUrl = extractSingleMediaUrl(product.configurador);
+  if (configuradorUrl && product.configurador_url !== configuradorUrl) {
+    data.configurador_url = configuradorUrl;
   }
 
   if (!Object.keys(data).length) return;

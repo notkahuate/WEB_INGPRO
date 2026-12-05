@@ -82,7 +82,9 @@
       "type": "media",
       "multiple": true,
       "required": false,
-      "allowedTypes": ["images"],
+      "allowedTypes": [
+        "images"
+      ],
       "description": "Sube aquí las fotos del producto. Al guardar se copian a imagenes_url en JSON para la web."
     },
     "imagenes_url": {
@@ -93,11 +95,26 @@
       "type": "json",
       "description": "Configurador por pasos. Formato: { required: [{ title, description?, image?, options: [{ label, value, image? }] }], optional: [{ title, name, image?, options: [{ label, value, image? }] }] }. image/imagen = URL pública de la foto (paso u opción)."
     },
+    "configurador": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": [
+        "files"
+      ],
+      "description": "Sube aquí el configurador HTML (ej. York_4-14_ET_Configurator_V14.html). Si existe, la web lo muestra en lugar del configurador por pasos y entrega el SKU y el datasheet."
+    },
+    "configurador_url": {
+      "type": "string",
+      "description": "URL pública del configurador HTML. Se actualiza sola al subir el archivo Configurador."
+    },
     "datasheet": {
       "type": "media",
       "multiple": false,
       "required": false,
-      "allowedTypes": ["files"],
+      "allowedTypes": [
+        "files"
+      ],
       "description": "Sube el PDF de la hoja de datos. Al guardar se copia a datasheet_url para la web."
     },
     "datasheet_url": {
@@ -111,7 +128,9 @@
       "type": "media",
       "multiple": true,
       "required": false,
-      "allowedTypes": ["files"],
+      "allowedTypes": [
+        "files"
+      ],
       "description": "Sube los PDF del manual. Al guardar se copian a user_manual y manuales_url."
     },
     "user_manual": {
@@ -126,7 +145,9 @@
       "type": "media",
       "multiple": false,
       "required": false,
-      "allowedTypes": ["files"],
+      "allowedTypes": [
+        "files"
+      ],
       "description": "Sube el PDF de la guía de inicio rápido. Al guardar se copia a quickstart_url."
     },
     "quickstart_url": {

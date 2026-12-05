@@ -11,3 +11,6 @@ build/
 *.log
 
 backend-strapi.zip
+
+# copia comprimida de frontend/images (81 MB, supera el limite recomendado de GitHub)
+frontend/images.zip

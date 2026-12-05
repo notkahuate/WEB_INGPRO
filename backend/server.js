@@ -17,6 +17,19 @@ const authRoutes = require("./routes/AuthRoutes");
 const cotizacionRoutes2 = require("./routes/CrearCotizacionRoutes.js");
 const empresaRoutes = require("./routes/CotizacionRoutes.js");
 
+// 🗂️ Taxonomía (categorías/subcategorías/familias) desde Zoho Creator
+const taxonomyRoutes = require("./routes/TaxonomyRoutes.js");
+const { servirCategoriasJs } = require("./controllers/TaxonomyController");
+const { getCategoriasCompatSync, precargarTaxonomia } = require("./models/TaxonomyModel");
+// Compresión opcional: si falta el archivo, el sitio sigue funcionando sin comprimir
+let staticGzip = () => (req, res, next) => next();
+let setHeadersStatic = undefined;
+try {
+  ({ staticGzip, setHeadersStatic } = require("./configures/compresion"));
+} catch (e) {
+  console.warn("⚠️ compresion.js no disponible, se sirve sin gzip:", e.message);
+}
+
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -69,7 +82,7 @@ function renderSeoLanding({
   ctaHref,
   ctaLabel,
   breadcrumbItems,
-  redirectUrl,
+  noindex = false,
 }) {
 
   const canonicalUrl =
@@ -144,7 +157,7 @@ ${escapeHtml(b.name)}
 
 <meta
   name="robots"
-  content="index, follow"
+  content="${noindex ? "noindex, follow" : "index, follow, max-image-preview:large"}"
 />
 
 <link
@@ -157,6 +170,16 @@ ${escapeHtml(b.name)}
 <meta property="og:title" content="${escapeHtml(title)}" />
 <meta property="og:description" content="${escapeHtml(description)}" />
 <meta property="og:locale" content="es_ES" />
+<meta property="og:site_name" content="INGPRO Suppliers" />
+<link rel="icon" type="image/png" href="/img/image.png" />
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:960px;margin:0 auto;padding:24px 16px;color:#1f2937;line-height:1.6}
+header a,main a{color:#0057b8}
+h1{font-size:1.9rem;line-height:1.25;margin:.6em 0}
+ul{columns:2;gap:2rem}@media(max-width:640px){ul{columns:1}}
+li{margin:.25em 0}
+.cta{display:inline-block;background:#0057b8;color:#fff!important;padding:.75em 1.4em;border-radius:6px;text-decoration:none;font-weight:600}
+</style>
 
 <script type="application/ld+json">
 ${JSON.stringify(jsonLd)}
@@ -181,19 +204,18 @@ ${paras}
 ${bodyHtml || ""}
 
 <p>
-  <a href="${escapeHtml(ctaHref)}">
+  <a class="cta" href="${escapeHtml(ctaHref)}">
     ${escapeHtml(ctaLabel)}
   </a>
 </p>
 
-</main>
+<p>
+  <a href="/es">Inicio</a> · <a href="/productos">Catálogo de productos</a> ·
+  <a href="https://wa.me/14842634627">WhatsApp +1 (484) 263-4627</a> ·
+  <a href="mailto:sales@ingprosuppliers.com">sales@ingprosuppliers.com</a>
+</p>
 
-<script>
-setTimeout(() => {
-  window.location.href =
-    "${escapeHtml(redirectUrl || ctaHref)}";
-}, 1200);
-</script>
+</main>
 
 </body>
 </html>
@@ -210,6 +232,17 @@ const DATA_CACHE = {
 
 function loadCategoriasFromSubcategoriasJs() {
 
+  // 1) Taxonomía viva desde Zoho Creator (cache en memoria/disco)
+  try {
+    const desdeZoho = getCategoriasCompatSync("es");
+    if (Array.isArray(desdeZoho) && desdeZoho.length) {
+      return desdeZoho;
+    }
+  } catch (e) {
+    console.warn("⚠️ Taxonomía Zoho no disponible para SEO:", e.message);
+  }
+
+  // 2) Respaldo: archivo local antiguo
   if (DATA_CACHE.categorias) {
     return DATA_CACHE.categorias;
   }
@@ -276,14 +309,15 @@ function loadCategoriasFromSubcategoriasJs() {
 
 function parseItem(itemStr) {
 
-  const parts =
-    String(itemStr || "").split(" - ");
+  // "Nombre - con - guiones - E006a" → el código es siempre el último tramo
+  const text = String(itemStr || "").trim();
+  const m = text.match(/^(.*\S)\s+-\s+([A-Za-z]\d{3,4}[A-Za-z]{0,3}-?)$/);
 
   const nameVisible =
-    (parts[0] || "").trim();
+    (m ? m[1] : text).trim();
 
   const code =
-    (parts[1] || "").trim();
+    (m ? m[2] : "").trim();
 
   return {
     nameVisible,
@@ -420,8 +454,9 @@ function sendSubcategoriaSeo(req, res) {
         canonicalPath,
         h1: titulo,
 
+        noindex: true,
         bodyParagraphs: [
-          `Encuentra equipos relacionados con ${titulo}.`,
+          `No encontramos esta subcategoría. Explora el catálogo completo.`,
         ],
 
         ctaHref,
@@ -429,12 +464,10 @@ function sendSubcategoriaSeo(req, res) {
         ctaLabel:
           `Ver ${titulo}`,
 
-        redirectUrl: ctaHref,
-
         breadcrumbItems: [
           {
             name: "Inicio",
-            path: "/",
+            path: "/es",
           },
           {
             name: titulo,
@@ -443,7 +476,7 @@ function sendSubcategoriaSeo(req, res) {
         ],
       });
 
-      return res.type("html").send(html);
+      return res.status(404).type("html").send(html);
     }
 
     const { cat, sub } = found;
@@ -560,12 +593,10 @@ ${code}
       ctaLabel:
         `Ver catálogo de ${titulo}`,
 
-      redirectUrl: ctaHref,
-
       breadcrumbItems: [
         {
           name: "Inicio",
-          path: "/",
+          path: "/es",
         },
         {
           name: categoriaPadre,
@@ -628,8 +659,9 @@ function sendItemSeo(req, res) {
 
         h1: titulo,
 
+        noindex: true,
         bodyParagraphs: [
-          `Encuentra ${titulo} en Ingpro Suppliers.`,
+          `No encontramos este equipo. Explora el catálogo completo.`,
         ],
 
         ctaHref,
@@ -637,12 +669,10 @@ function sendItemSeo(req, res) {
         ctaLabel:
           `Ver ${titulo}`,
 
-        redirectUrl: ctaHref,
-
         breadcrumbItems: [
           {
             name: "Inicio",
-            path: "/",
+            path: "/es",
           },
           {
             name: titulo,
@@ -651,7 +681,7 @@ function sendItemSeo(req, res) {
         ],
       });
 
-      return res.type("html").send(html);
+      return res.status(404).type("html").send(html);
     }
 
     const {
@@ -676,7 +706,7 @@ function sendItemSeo(req, res) {
       `${nameVisible} | Ingpro Suppliers`;
 
     const description =
-      `${nameVisible} en Ingpro Suppliers. Subcategoría ${tituloSub}.`;
+      `${nameVisible}${code ? ` (${code})` : ""} – ${tituloSub}, ${categoriaPadre}. Cotiza con INGPRO Suppliers: marcas originales, soporte técnico y envíos internacionales.`;
 
     const ctaHref =
       `/pages_us/filtrado_us.html` +
@@ -709,12 +739,10 @@ function sendItemSeo(req, res) {
       ctaLabel:
         `Ver ${nameVisible}`,
 
-      redirectUrl: ctaHref,
-
       breadcrumbItems: [
         {
           name: "Inicio",
-          path: "/",
+          path: "/es",
         },
         {
           name: categoriaPadre,
@@ -745,59 +773,72 @@ function sendItemSeo(req, res) {
   }
 }
 
+function findCategoriaBySlug(slug) {
+  const categorias = loadCategoriasFromSubcategoriasJs();
+  return categorias.find((c) => slugify(c.titulo) === slug) || null;
+}
+
 function sendCategoriaSeo(req, res) {
 
   try {
 
-    const slug =
-      req.params.slug;
+    const slug = req.params.slug;
+    const cat = findCategoriaBySlug(slug);
+    const canonicalPath = `/pages/categoria/${slug}`;
 
-    const titulo =
-      slugToTitle(slug);
+    if (!cat) {
+      const titulo = slugToTitle(slug);
+      return res.status(404).type("html").send(
+        renderSeoLanding({
+          title: `${titulo} | Ingpro Suppliers`,
+          description: "Categoría no encontrada.",
+          canonicalPath,
+          h1: titulo,
+          noindex: true,
+          bodyParagraphs: ["No encontramos esta categoría. Explora el catálogo completo."],
+          ctaHref: "/productos",
+          ctaLabel: "Ver catálogo",
+          breadcrumbItems: [
+            { name: "Inicio", path: "/es" },
+            { name: titulo, path: null },
+          ],
+        })
+      );
+    }
 
-    const canonicalPath =
-      `/pages/categoria/${slug}`;
-
-    const title =
-      `${titulo} | Ingpro Suppliers`;
+    const titulo = cat.titulo;
+    const subs = cat.subcategorias || [];
+    const subNames = subs.map((x) => x.subtitulo).filter(Boolean);
 
     const description =
-      `Explora ${titulo} en Ingpro Suppliers.`;
+      `${titulo}: ${subNames.slice(0, 6).join(", ")}${subNames.length > 6 ? " y más" : ""}. Cotiza equipos industriales con INGPRO Suppliers.`;
 
-    const ctaHref =
-      `/pages/subcategorias.html` +
-      `?subcategoria=${encodeURIComponent(titulo)}`;
+    const bodyHtml = `
+<section>
+<h2>Subcategorías de ${escapeHtml(titulo)}</h2>
+<ul>
+${subs.map((sub) => {
+  const n = (sub.items || []).length;
+  return `<li><a href="/pages/subcategoria/${slugify(sub.subtitulo)}">${escapeHtml(sub.subtitulo)}</a>${n ? ` <small>(${n})</small>` : ""}</li>`;
+}).join("\n")}
+</ul>
+</section>
+`;
 
     const html = renderSeoLanding({
-
-      title,
-
+      title: `${titulo} | Ingpro Suppliers`,
       description,
-
       canonicalPath,
-
       h1: titulo,
-
       bodyParagraphs: [
-        `Explora la categoría ${titulo}.`,
+        `Equipos y soluciones industriales de ${titulo}. Elige una subcategoría para ver los productos disponibles.`,
       ],
-
-      ctaHref,
-
-      ctaLabel:
-        `Explorar ${titulo}`,
-
-      redirectUrl: ctaHref,
-
+      bodyHtml,
+      ctaHref: `/pages/subcategorias.html?subcategoria=${encodeURIComponent(titulo)}`,
+      ctaLabel: `Explorar ${titulo}`,
       breadcrumbItems: [
-        {
-          name: "Inicio",
-          path: "/",
-        },
-        {
-          name: titulo,
-          path: null,
-        },
+        { name: "Inicio", path: "/es" },
+        { name: titulo, path: null },
       ],
     });
 
@@ -893,10 +934,17 @@ function extractProductDescriptionText(product, lang) {
 function buildProductSeoHead(product, lang, canonicalPath) {
   const title = `${product.name} | Ingpro Suppliers`;
   const rawDescription = extractProductDescriptionText(product, lang);
-  const description = rawDescription
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 160);
+  const brandForDesc = product.brand || product.cf_marca || "";
+  let description = rawDescription.replace(/\s+/g, " ").trim();
+  if (!description || description.length < 80 || description === String(product.name || "").trim()) {
+    const extra = lang === "en"
+      ? `${brandForDesc ? brandForDesc + " " : ""}${product.sku ? "SKU " + product.sku + ". " : ""}Request a quote from INGPRO Suppliers: genuine brands, technical support and international shipping.`
+      : `${brandForDesc ? brandForDesc + " " : ""}${product.sku ? "SKU " + product.sku + ". " : ""}Cotiza con INGPRO Suppliers: marcas originales, soporte técnico y envíos internacionales.`;
+    description = `${product.name}. ${extra}`;
+  }
+  if (description.length > 160) {
+    description = description.slice(0, 157).replace(/\s+\S*$/, "") + "...";
+  }
   const canonicalUrl = `${SITE_ORIGIN}${canonicalPath}`;
   const imageUrl = getProductImageUrl(product);
   const price =
@@ -918,23 +966,13 @@ function buildProductSeoHead(product, lang, canonicalPath) {
     },
   ];
 
-  if (brandName) {
-    breadcrumbItems.push({
-      "@type": "ListItem",
-      position: breadcrumbItems.length + 1,
-      name: brandName,
-      item: canonicalUrl,
-    });
-  }
-
-  if (categoryName) {
-    breadcrumbItems.push({
-      "@type": "ListItem",
-      position: breadcrumbItems.length + 1,
-      name: categoryName,
-      item: canonicalUrl,
-    });
-  }
+  breadcrumbItems[0].item = lang === "en" ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}/es`;
+  breadcrumbItems.push({
+    "@type": "ListItem",
+    position: breadcrumbItems.length + 1,
+    name: lang === "en" ? "Products" : "Productos",
+    item: lang === "en" ? `${SITE_ORIGIN}/products` : `${SITE_ORIGIN}/productos`,
+  });
 
   breadcrumbItems.push({
     "@type": "ListItem",
@@ -961,7 +999,7 @@ function buildProductSeoHead(product, lang, canonicalPath) {
             }
           : undefined,
         offers:
-          price != null && !Number.isNaN(price)
+          price != null && !Number.isNaN(price) && price > 0
             ? {
                 "@type": "Offer",
                 priceCurrency: "USD",
@@ -1072,7 +1110,36 @@ async function sendProductPage(req, res, lang, slugParam) {
     );
 
     html = html.replace(/<title>[\s\S]*?<\/title>/i, "");
+    html = html.replace(/<meta\s+name="robots"[^>]*>/i, "");
     html = html.replace("</head>", `${seoHead}\n</head>`);
+
+    // Contenido visible en el HTML inicial (Google lo ve sin esperar al JS)
+    const brandTxt = product.brand || product.cf_marca || "";
+    const skuTxt = product.sku || product.cf_codigo || "";
+    const leadTxt = extractProductDescriptionText(product, lang)
+      .replace(/\s+/g, " ").trim().slice(0, 400);
+    html = html.replace(
+      /(<h1[^>]*id="product-name"[^>]*>)[\s\S]*?(<\/h1>)/i,
+      `$1${escapeHtml(product.name || "")}$2`
+    );
+    if (brandTxt) {
+      html = html.replace(
+        /(<span[^>]*id="product-brand"[^>]*>)[\s\S]*?(<\/span>)/i,
+        `$1${escapeHtml(brandTxt)}$2`
+      );
+    }
+    if (skuTxt) {
+      html = html.replace(
+        /(<span[^>]*id="product-sku"[^>]*>)[\s\S]*?(<\/span>)/i,
+        `$1${escapeHtml(skuTxt)}$2`
+      );
+    }
+    if (leadTxt && leadTxt !== String(product.name || "").trim()) {
+      html = html.replace(
+        /<p class="product-lead" id="product-lead" hidden><\/p>/i,
+        `<p class="product-lead" id="product-lead">${escapeHtml(leadTxt)}</p>`
+      );
+    }
 
     return res.type("html").send(html);
   } catch (error) {
@@ -1153,8 +1220,31 @@ async function sendSitemap(req, res) {
       );
     }
 
+    const taxonomyUrls = [];
+    try {
+      const seenTax = new Set();
+      const addTax = (loc, prio) => {
+        if (seenTax.has(loc)) return;
+        seenTax.add(loc);
+        taxonomyUrls.push(urlXml(loc, "weekly", prio, ""));
+      };
+      for (const cat of loadCategoriasFromSubcategoriasJs() || []) {
+        if (cat.titulo) addTax(`${SITE_ORIGIN}/pages/categoria/${slugify(cat.titulo)}`, "0.7");
+        for (const sub of cat.subcategorias || []) {
+          if (sub.subtitulo) addTax(`${SITE_ORIGIN}/pages/subcategoria/${slugify(sub.subtitulo)}`, "0.6");
+          for (const item of sub.items || []) {
+            const { nameVisible, code } = parseItem(item);
+            if (nameVisible) addTax(`${SITE_ORIGIN}/pages/item/${itemCanonicalSlug(nameVisible, code)}`, "0.5");
+          }
+        }
+      }
+    } catch (e) {
+      console.warn("Sitemap: taxonomía no disponible:", e.message);
+    }
+
     const body = [
       ...staticUrls.map((u) => urlXml(u.loc, "weekly", u.priority, "")),
+      ...taxonomyUrls,
       ...productUrls,
     ].join("\n");
 
@@ -1213,6 +1303,15 @@ app.use(
 app.use(
   "/api/products",
   productRoutes
+);
+
+app.use(
+  "/api/taxonomia",
+  taxonomyRoutes
+);
+
+console.log(
+  '✅ Rutas de taxonomía montadas en /api/taxonomia'
 );
 
 console.log(
@@ -1287,6 +1386,7 @@ Disallow: /pages_us/login
 Disallow: /pages_us/usuario
 Disallow: /pages_us/Opciones
 Disallow: /pages_us/busqueda
+Disallow: /api/
 
 Sitemap: ${SITE_ORIGIN}/sitemap.xml
 `);
@@ -1324,7 +1424,14 @@ app.get("/products", (req, res) => {
 // STATIC
 // ======================================================
 
-app.use(express.static(FRONTEND_DIR));
+// Categorías generadas desde Zoho Creator (reemplazan a los .js estáticos;
+// si Zoho falla se sirve el archivo estático como respaldo)
+app.get("/js/Categorias.js", servirCategoriasJs("es"));
+app.get("/js/Categorias_us.js", servirCategoriasJs("en"));
+
+// Archivos de texto comprimidos (gzip) + caché de navegador
+app.use(staticGzip(FRONTEND_DIR));
+app.use(express.static(FRONTEND_DIR, setHeadersStatic ? { setHeaders: setHeadersStatic } : {}));
 
 // ======================================================
 // TEST DB
@@ -1338,10 +1445,13 @@ testConnection();
 
 const httpServer = app.listen(PORT, () => {
   console.log(`✅ Servidor corriendo en puerto ${PORT}`);
+
+  // Carga la taxonomía del cache en disco (sólo consulta Zoho si hace falta)
+  precargarTaxonomia();
 });
 
 httpServer.keepAliveTimeout = 65000;
 httpServer.headersTimeout = 66000;
 httpServer.on("error", (err) => {
   console.error("❌ Error al arrancar el servidor:", err.message);
-});
+});
