@@ -1,0 +1,15 @@
+{
+  "titulo": {
+    "es": "Descripción del producto",
+    "en": "Product Description"
+  },
+  "secciones": [
+    {
+      "tipo": "texto",
+      "contenido": {
+        "es": "Grupos electrógenos diésel con motor Cummins® para respaldo y generación continua en industria, comercio e infraestructura, de 28–3438 kVA standby a 50 y 60 Hz. Versión abierta, cabinada (insonorizada) o en contenedor ISO, alternador con AVR y controlador AMF ComAp, Deep Sea o SmartGen.",
+        "en": "Cummins® diesel generator sets for standby and prime power in industry, commerce and infrastructure, from 28–3438 kVA standby at 50 and 60 Hz. Open, soundproof canopy or ISO container versions, alternator with AVR and ComAp, Deep Sea or SmartGen AMF controller."
+      }
+    }
+  ]
+}

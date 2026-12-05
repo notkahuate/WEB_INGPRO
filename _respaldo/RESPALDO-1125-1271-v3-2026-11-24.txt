@@ -1,0 +1,12 @@
+Cambios del 24-nov-2026 (tarde) en Strapi - todos ADITIVOS (no se borro ni cambio ninguna tabla):
+
+Cummins (Strapi id 127, item_id 1125): en el campo "tablas" se agregaron las claves
+  "paquete", "documentos" y "faq". Para volver atras: borrar esas 3 claves.
+  (El estado anterior completo esta en strapi-1125-RESPALDO-antes-2026-11-24.json + 1125-tablas.json)
+
+Perkins (Strapi id 273, item_id 1271):
+  - "especificaciones": antes era {"especificaciones":[]}  -> ahora bloques + kpis.
+  - "tablas": se agregaron las claves "paquete", "relacionados" y "faq", y en cada
+    una de las 3 tablas los campos "pestana" y "unidad". Filas y columnas intactas (33, 13 y 7 filas).
+  - Descripcion, nombre, marca, imagenes: sin cambios.
+  Para volver atras: especificaciones = {"especificaciones":[]} y borrar esas claves/campos.

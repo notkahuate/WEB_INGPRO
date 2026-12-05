@@ -1,0 +1,5478 @@
+{
+  "name": "Grupos electrógenos diésel INGPRO · Powered by Cummins",
+  "brand": "INGPRO",
+  "cf_marca": "INGPRO",
+  "sku": "V007ING-D-1",
+  "origen": "China",
+  "cf_garant_a": "12 meses",
+  "description": {
+    "titulo": {
+      "es": "Grupos electrógenos diésel INGPRO · Powered by Cummins",
+      "en": "INGPRO diesel generator sets · Powered by Cummins"
+    },
+    "secciones": [
+      {
+        "tipo": "texto",
+        "contenido": {
+          "es": "Grupos electrógenos INGPRO con motor diésel Cummins para respaldo y generación continua en industria, comercio e infraestructura: 35 modelos de 28–1575 kVA standby a 60 Hz. Versión abierta o cabinada (insonorizada), alternador Tide, Leroy Somer o tipo Stamford y controlador ComAp, Deep Sea o SmartGen.",
+          "en": "INGPRO generator sets with Cummins diesel engines for standby and continuous power in industry, commerce and infrastructure: 35 models from 28–1575 kVA standby at 60 Hz. Open or soundproof canopy version, Tide, Leroy Somer or Stamford-type alternator and ComAp, Deep Sea or SmartGen controller."
+        }
+      }
+    ]
+  },
+  "especificaciones": {
+    "intro": {
+      "es": "Características de la línea. Los datos de cada modelo están en Tablas técnicas y en el datasheet de su configuración.",
+      "en": "Line characteristics. Data for each model is in the Technical tables and in your configuration datasheet."
+    },
+    "kpis": [
+      {
+        "valor": "28–1575 kVA",
+        "etiqueta": {
+          "es": "Potencia standby (ESP)",
+          "en": "Standby power (ESP)"
+        },
+        "icono": "fa-gauge-high"
+      },
+      {
+        "valor": "60 Hz · 1800 rpm",
+        "etiqueta": {
+          "es": "Trifásico, 4 hilos",
+          "en": "Three-phase, 4-wire"
+        },
+        "icono": "fa-wave-square"
+      },
+      {
+        "valor": {
+          "es": "Abierto o cabinado",
+          "en": "Open or canopy"
+        },
+        "etiqueta": {
+          "es": "Cabina insonorizada · 65–85 dB(A)",
+          "en": "Soundproof canopy · 65–85 dB(A)"
+        },
+        "icono": "fa-volume-high"
+      },
+      {
+        "valor": {
+          "es": "208 a 600 V",
+          "en": "208 to 600 V"
+        },
+        "etiqueta": {
+          "es": "Tensión según modelo",
+          "en": "Voltage by model"
+        },
+        "icono": "fa-bolt"
+      },
+      {
+        "valor": "ComAp · DSE · SmartGen",
+        "etiqueta": {
+          "es": "Controlador AMF",
+          "en": "AMF controller"
+        },
+        "icono": "fa-sliders"
+      },
+      {
+        "valor": {
+          "es": "12 meses",
+          "en": "12 months"
+        },
+        "etiqueta": {
+          "es": "Garantía INGPRO",
+          "en": "INGPRO warranty"
+        },
+        "icono": "fa-award"
+      }
+    ],
+    "grupos": [
+      {
+        "titulo": {
+          "es": "General",
+          "en": "General"
+        },
+        "items": [
+          {
+            "nombre": {
+              "es": "Marca",
+              "en": "Brand"
+            },
+            "valor": {
+              "es": "INGPRO · Powered by Cummins",
+              "en": "INGPRO · Powered by Cummins"
+            }
+          },
+          {
+            "nombre": {
+              "es": "Línea",
+              "en": "Line"
+            },
+            "valor": {
+              "es": "35 modelos",
+              "en": "35 models"
+            }
+          },
+          {
+            "nombre": {
+              "es": "Potencia standby (ESP)",
+              "en": "Standby power (ESP)"
+            },
+            "valor": {
+              "es": "28–1575 kVA",
+              "en": "28–1575 kVA"
+            }
+          },
+          {
+            "nombre": {
+              "es": "Potencia prime (PRP)",
+              "en": "Prime power (PRP)"
+            },
+            "valor": {
+              "es": "25–1375 kVA",
+              "en": "25–1375 kVA"
+            }
+          },
+          {
+            "nombre": {
+              "es": "Frecuencia",
+              "en": "Frequency"
+            },
+            "valor": {
+              "es": "60 Hz · 1800 rpm",
+              "en": "60 Hz · 1800 rpm"
+            }
+          },
+          {
+            "nombre": {
+              "es": "Salida",
+              "en": "Output"
+            },
+            "valor": {
+              "es": "Trifásica, 4 hilos",
+              "en": "Three-phase, 4-wire"
+            }
+          },
+          {
+            "nombre": {
+              "es": "Tensiones",
+              "en": "Voltages"
+            },
+            "valor": {
+              "es": "208/120 · 220/127 · 230/132 · 380/220 · 400/230 · 440/254 · 480/277 · 600 V",
+              "en": "208/120 · 220/127 · 230/132 · 380/220 · 400/230 · 440/254 · 480/277 · 600 V"
+            }
+          },
+          {
+            "nombre": {
+              "es": "Tipo de grupo",
+              "en": "Set type"
+            },
+            "valor": {
+              "es": "Abierto (A) · Cabinado insonorizado (C) · Contenedor ISO 20/40 ft",
+              "en": "Open (A) · Soundproof canopy (C) · ISO container 20/40 ft"
+            }
+          }
+        ]
+      },
+      {
+        "titulo": {
+          "es": "Motor",
+          "en": "Engine"
+        },
+        "items": [
+          {
+            "nombre": {
+              "es": "Marca",
+              "en": "Brand"
+            },
+            "valor": {
+              "es": "Cummins (Dongfeng Cummins · Chongqing Cummins)",
+              "en": "Cummins (Dongfeng Cummins · Chongqing Cummins)"
+            }
+          },
+          {
+            "nombre": {
+              "es": "Familias",
+              "en": "Families"
+            },
+            "valor": {
+              "es": "4B, 6B, 6C, 6L, NT855, QSZ13, KTA19, KTA38, KTA50",
+              "en": "4B, 6B, 6C, 6L, NT855, QSZ13, KTA19, KTA38, KTA50"
+            }
+          },
+          {
+            "nombre": {
+              "es": "Cilindros",
+              "en": "Cylinders"
+            },
+            "valor": {
+              "es": "4 a 16, en línea o en V",
+              "en": "4 to 16, in-line or V"
+            }
+          },
+          {
+            "nombre": {
+              "es": "Cilindrada",
+              "en": "Displacement"
+            },
+            "valor": {
+              "es": "3,9 a 50,3 L",
+              "en": "3.9 to 50.3 L"
+            }
+          },
+          {
+            "nombre": {
+              "es": "Combustible",
+              "en": "Fuel"
+            },
+            "valor": {
+              "es": "Diésel",
+              "en": "Diesel"
+            }
+          },
+          {
+            "nombre": {
+              "es": "Arranque",
+              "en": "Starting"
+            },
+            "valor": {
+              "es": "Eléctrico 12/24 V",
+              "en": "Electric 12/24 V"
+            }
+          }
+        ]
+      },
+      {
+        "titulo": {
+          "es": "Alternador",
+          "en": "Alternator"
+        },
+        "items": [
+          {
+            "nombre": {
+              "es": "Marcas",
+              "en": "Brands"
+            },
+            "valor": {
+              "es": "Tide (T) · Leroy Somer (L) · INGPRO tipo Stamford (C)",
+              "en": "Tide (T) · Leroy Somer (L) · INGPRO Stamford type (C)"
+            }
+          },
+          {
+            "nombre": {
+              "es": "Origen",
+              "en": "Origin"
+            },
+            "valor": {
+              "es": "China o Francia según la marca",
+              "en": "China or France depending on brand"
+            }
+          },
+          {
+            "nombre": {
+              "es": "Construcción",
+              "en": "Construction"
+            },
+            "valor": {
+              "es": "Sin escobillas, 1 rodamiento, clase H, con AVR",
+              "en": "Brushless, single bearing, class H, with AVR"
+            }
+          }
+        ]
+      },
+      {
+        "titulo": {
+          "es": "Control y opciones",
+          "en": "Control and options"
+        },
+        "items": [
+          {
+            "nombre": {
+              "es": "Controlador",
+              "en": "Controller"
+            },
+            "valor": {
+              "es": "ComAp, Deep Sea o SmartGen (AMF)",
+              "en": "ComAp, Deep Sea or SmartGen (AMF)"
+            }
+          },
+          {
+            "nombre": {
+              "es": "Transferencia",
+              "en": "Transfer switch"
+            },
+            "valor": {
+              "es": "ATS 4 polos IP42 · opción OP-AT",
+              "en": "4-pole IP42 ATS · option OP-AT"
+            }
+          },
+          {
+            "nombre": {
+              "es": "Monitoreo remoto",
+              "en": "Remote monitoring"
+            },
+            "valor": {
+              "es": "DSEWebNet · opción OP-WN / OP-WE",
+              "en": "DSEWebNet · option OP-WN / OP-WE"
+            }
+          },
+          {
+            "nombre": {
+              "es": "Opciones de fábrica",
+              "en": "Factory options"
+            },
+            "valor": {
+              "es": "62 opciones OP-xx en el configurador",
+              "en": "62 OP-xx options in the configurator"
+            }
+          },
+          {
+            "nombre": {
+              "es": "Garantía",
+              "en": "Warranty"
+            },
+            "valor": {
+              "es": "12 meses desde la entrega",
+              "en": "12 months from delivery"
+            }
+          }
+        ]
+      }
+    ],
+    "nota": {
+      "es": "Importante: las especificaciones de cada modelo se confirman en el datasheet de su configuración y en la cotización.",
+      "en": "Important: each model's specifications are confirmed in your configuration datasheet and in the quotation."
+    }
+  },
+  "cf_en_el_paquete": "[\"Motor diésel Cummins con radiador / Cummins diesel engine with radiator\", \"Alternador con AVR / Alternator with AVR\", \"Controlador AMF / AMF controller\", \"Base con tanque de combustible / Base frame with fuel tank\", \"Batería y cables de arranque / Starting battery and cables\", \"Interruptor principal / Main circuit breaker\", \"Silenciador de escape / Exhaust silencer\", \"Manuales de operación y datasheet / Operation manuals and datasheet\"]",
+  "tablas": {
+    "tablas": [
+      {
+        "titulo": {
+          "es": "Comparativa de modelos",
+          "en": "Model comparison"
+        },
+        "pestana": {
+          "es": "Comparativa de modelos",
+          "en": "Model comparison"
+        },
+        "unidad": {
+          "es": "modelos",
+          "en": "models"
+        },
+        "nota": {
+          "es": "Standby (ESP): respaldo durante cortes de red. Prime (PRP): uso continuo con carga variable. kWe con FP 0,8. Haga clic en el motor o el controlador para abrir su página.",
+          "en": "Standby (ESP): backup during grid outages. Prime (PRP): continuous use with variable load. kWe at 0.8 PF. Click the engine or controller to open its page."
+        },
+        "columnas": [
+          {
+            "es": "Modelo",
+            "en": "Model"
+          },
+          {
+            "es": "Tipo",
+            "en": "Type"
+          },
+          "Standby (ESP) kVA",
+          "Standby (ESP) kWe",
+          "Prime (PRP) kVA",
+          "Prime (PRP) kWe",
+          {
+            "es": "Familia de motor",
+            "en": "Engine family"
+          },
+          {
+            "es": "Motor",
+            "en": "Engine"
+          },
+          {
+            "es": "Alternador",
+            "en": "Alternator"
+          },
+          {
+            "es": "Controlador estándar",
+            "en": "Standard controller"
+          },
+          {
+            "es": "Tensiones (V)",
+            "en": "Voltages (V)"
+          }
+        ],
+        "filas": [
+          [
+            "CT-0028D",
+            {
+              "es": "Abierto / Cabinado",
+              "en": "Open / Canopy"
+            },
+            "28",
+            "22",
+            "25",
+            "20",
+            "Serie 4B",
+            "[Cummins 4B3.9-G11](ref:4B3.9-G11)",
+            "Tide · FPA18-166",
+            "[ComAp InteliNano NT Plus](ref:InteliNano NT Plus)",
+            "380/220\n440/254\n220/127\n230/132"
+          ],
+          [
+            "CT-0033D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "33",
+            "26,4",
+            "30",
+            "24",
+            "Serie 4B",
+            "[Cummins 4B3.9-G2](ref:4B3.9-G2)",
+            "Tide · FPA18-208",
+            "[SmartGen HGM4020N](ref:HGM4020N)",
+            "208/120\n220/127\n380/220\n400/230\n440/254\n480/277\n600"
+          ],
+          [
+            "CT-0050D",
+            {
+              "es": "Abierto / Cabinado",
+              "en": "Open / Canopy"
+            },
+            "50",
+            "40",
+            "45",
+            "36",
+            "Serie 4B",
+            "[Cummins 4BT3.9-G2](ref:4BT3.9-G2)",
+            "Tide · FPA18-2811 / FPA18-3012",
+            "[ComAp InteliNano NT Plus](ref:InteliNano NT Plus)\n[SmartGen HGM4020N](ref:HGM4020N)",
+            "380/220\n440/254\n220/127\n230/132"
+          ],
+          [
+            "CT-0075D",
+            {
+              "es": "Abierto / Cabinado",
+              "en": "Open / Canopy"
+            },
+            "75",
+            "60",
+            "68",
+            "54",
+            "Serie 4B",
+            "[Cummins 4BTA3.9-G2](ref:4BTA3.9-G2)",
+            "Tide · FPA22-454 / FPA22-485",
+            "[ComAp InteliNano NT Plus](ref:InteliNano NT Plus)\n[SmartGen HGM4020N](ref:HGM4020N)",
+            "380/220\n440/254\n220/127\n230/132"
+          ],
+          [
+            "CT-0100D",
+            {
+              "es": "Abierto / Cabinado",
+              "en": "Open / Canopy"
+            },
+            "100",
+            "80",
+            "90",
+            "72",
+            "Serie 4B",
+            "[Cummins 4BTA3.9-G11](ref:4BTA3.9-G11)",
+            "Tide · FPA22-587",
+            "[ComAp InteliNano NT Plus](ref:InteliNano NT Plus)",
+            "380/220\n440/254\n220/127\n230/132"
+          ],
+          [
+            "CT-0125D",
+            {
+              "es": "Abierto / Cabinado",
+              "en": "Open / Canopy"
+            },
+            "125",
+            "100",
+            "113",
+            "90",
+            "Serie 6B",
+            "[Cummins 6BT5.9-G2](ref:6BT5.9-G2)",
+            "Tide · FPA22-7510 / FPA27-801",
+            "[ComAp AMF20](ref:InteliLite AMF20)\n[Deep Sea DSE6120 MKIII](ref:DSE6120)",
+            "380/220\n440/254\n220/127\n230/132"
+          ],
+          [
+            "CT-0145D",
+            {
+              "es": "Abierto / Cabinado",
+              "en": "Open / Canopy"
+            },
+            "145",
+            "116",
+            "135",
+            "108",
+            "Serie 6B",
+            "[Cummins 6BTA5.9-G2](ref:6BTA5.9-G2)",
+            "Tide · FPA27-902",
+            "[ComAp AMF20](ref:InteliLite AMF20)\n[Deep Sea DSE6120 MKIII](ref:DSE6120)",
+            "380/220\n440/254\n220/127\n230/132"
+          ],
+          [
+            "CT-0165D",
+            {
+              "es": "Abierto / Cabinado",
+              "en": "Open / Canopy"
+            },
+            "165",
+            "132",
+            "150",
+            "120",
+            "Serie 6B",
+            "[Cummins 6BTAA5.9-G2](ref:6BTAA5.9-G2)",
+            "Tide · FPA27-1003 / FPA27-1124",
+            "[ComAp AMF20](ref:InteliLite AMF20)\n[Deep Sea DSE6120 MKIII](ref:DSE6120)",
+            "380/220\n440/254\n220/127\n230/132"
+          ],
+          [
+            "CT-0188D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "188",
+            "150",
+            "170",
+            "136",
+            "Serie 6B",
+            "[Cummins 6BTAA5.9-G12](ref:6BTAA5.9-G12)",
+            "Tide · FPA27-1205",
+            "[Deep Sea DSE6120 MKIII](ref:DSE6120)",
+            "380/220\n440/254\n220/127\n230/132"
+          ],
+          [
+            "CT-0220D",
+            {
+              "es": "Abierto / Cabinado",
+              "en": "Open / Canopy"
+            },
+            "220",
+            "176",
+            "200",
+            "160",
+            "Serie 6C",
+            "[Cummins 6CTA8.3-G2](ref:6CTA8.3-G2)",
+            "Tide · FPA27-1286 / FPA27-1457",
+            "[ComAp AMF20](ref:InteliLite AMF20)\n[Deep Sea DSE6120 MKIII](ref:DSE6120)",
+            "380/220\n440/254\n220/127\n230/132"
+          ],
+          [
+            "CT-0250D",
+            {
+              "es": "Abierto / Cabinado",
+              "en": "Open / Canopy"
+            },
+            "250",
+            "200",
+            "225",
+            "180",
+            "Serie 6C",
+            "[Cummins 6CTAA8.3-G2](ref:6CTAA8.3-G2)",
+            "Tide · FPA27-1508 / FPA27-1609",
+            "[ComAp AMF20](ref:InteliLite AMF20)\n[Deep Sea DSE6120 MKIII](ref:DSE6120)",
+            "380/220\n440/254\n220/127\n230/132"
+          ],
+          [
+            "CT-0300D",
+            {
+              "es": "Abierto / Cabinado",
+              "en": "Open / Canopy"
+            },
+            "300",
+            "240",
+            "275",
+            "220",
+            "Serie 6L",
+            "[Cummins 6LTAA8.9-G3](ref:6LTAA8.9-G3)",
+            "Tide · FPA27-18010",
+            "[ComAp AMF20](ref:InteliLite AMF20)\n[Deep Sea DSE6120 MKIII](ref:DSE6120)",
+            "380/220\n440/254\n220/127\n230/132"
+          ],
+          [
+            "CT-0344D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "344",
+            "275",
+            "313",
+            "250",
+            "NT855",
+            "[Cummins NTA855-G1](ref:NTA855-G1)",
+            "Tide · FPA31-2202",
+            "[Deep Sea DSE6120 MKIII](ref:DSE6120)",
+            "220/127\n230/132\n380/220\n440/254"
+          ],
+          [
+            "CT-0375D",
+            {
+              "es": "Abierto / Cabinado",
+              "en": "Open / Canopy"
+            },
+            "375",
+            "300",
+            "344",
+            "275",
+            "NT855",
+            "[Cummins NTA855-G1B](ref:NTA855-G1B)",
+            "Tide · FPA31-2202",
+            "[ComAp AMF20](ref:InteliLite AMF20)",
+            "380/220\n440/254\n220/127\n230/132"
+          ],
+          [
+            "CT-0438D",
+            {
+              "es": "Abierto / Cabinado",
+              "en": "Open / Canopy"
+            },
+            "438",
+            "350",
+            "394",
+            "315",
+            "NT855",
+            "[Cummins NTA855-G3](ref:NTA855-G3)",
+            "Tide · FPA31-2605",
+            "[ComAp AMF20](ref:InteliLite AMF20)",
+            "380/220\n440/254\n220/127\n230/132"
+          ],
+          [
+            "CT-0525D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "525",
+            "420",
+            "475",
+            "380",
+            "QSZ13",
+            "[Cummins QSZ13-G5](ref:QSZ13-G5)",
+            "Tide · FPA31-3208",
+            "[Deep Sea DSE6120 MKIII](ref:DSE6120)",
+            "220/127\n230/132\n380/220\n440/254"
+          ],
+          [
+            "CT-0600D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "600",
+            "480",
+            "550",
+            "440",
+            "QSZ13",
+            "[Cummins QSZ13-G11](ref:QSZ13-G11)",
+            "Tide · FPA31-3641",
+            "[Deep Sea DSE6120 MKIII](ref:DSE6120)",
+            "220/127\n230/132\n380/220\n440/254"
+          ],
+          [
+            "CT-0625D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "625",
+            "500",
+            "563",
+            "450",
+            "KTA19",
+            "[Cummins KTA19-G3A](ref:KTA19-G3A)",
+            "Tide · FPA35-4042",
+            "[Deep Sea DSE6120 MKIII](ref:DSE6120)",
+            "220/127\n230/132\n380/220\n440/254"
+          ],
+          [
+            "CT-1250D",
+            {
+              "es": "Abierto / Cabinado",
+              "en": "Open / Canopy"
+            },
+            "1250",
+            "1000",
+            "1125",
+            "900",
+            "KTA38",
+            "[Cummins KTA38-G4](ref:KTA38-G4)",
+            "Tide · FPA40-8004",
+            "[Deep Sea DSE6120 MKIII](ref:DSE6120)",
+            "440/254"
+          ],
+          [
+            "CT-1575D",
+            {
+              "es": "Abierto / Contenedor 40 ft",
+              "en": "Open / 40 ft container"
+            },
+            "1575",
+            "1260",
+            "1375",
+            "1100",
+            "KTA50",
+            "[Cummins KTA50-G3](ref:KTA50-G3)",
+            "Tide · FPA40-10006",
+            "[ComAp AMF20](ref:InteliLite AMF20)",
+            "380/220\n440/254\n220/127\n230/132"
+          ],
+          [
+            "CL-0050D",
+            {
+              "es": "Abierto / Cabinado",
+              "en": "Open / Canopy"
+            },
+            "50",
+            "40",
+            "45",
+            "36",
+            "Serie 4B",
+            "[Cummins 4BT3.9-G2](ref:4BT3.9-G2)",
+            "Leroy Somer · TAL-A42-F",
+            "[ComAp InteliNano NT Plus](ref:InteliNano NT Plus)\n[SmartGen HGM4020N](ref:HGM4020N)",
+            "380/220\n440/254\n220/127\n230/132"
+          ],
+          [
+            "CL-0075D",
+            {
+              "es": "Abierto / Cabinado",
+              "en": "Open / Canopy"
+            },
+            "75",
+            "60",
+            "68",
+            "54",
+            "Serie 4B",
+            "[Cummins 4BTA3.9-G2](ref:4BTA3.9-G2)",
+            "Leroy Somer · TAL-A42-H",
+            "[ComAp InteliNano NT Plus](ref:InteliNano NT Plus)\n[SmartGen HGM4020N](ref:HGM4020N)",
+            "380/220\n440/254\n220/127\n230/132"
+          ],
+          [
+            "CL-0100D",
+            {
+              "es": "Abierto / Cabinado",
+              "en": "Open / Canopy"
+            },
+            "100",
+            "80",
+            "90",
+            "72",
+            "Serie 4B",
+            "[Cummins 4BTA3.9-G11](ref:4BTA3.9-G11)",
+            "Leroy Somer · TAL-A44-C",
+            "[ComAp InteliNano NT Plus](ref:InteliNano NT Plus)",
+            "380/220\n440/254\n220/127\n230/132"
+          ],
+          [
+            "CL-0125D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "125",
+            "100",
+            "113",
+            "90",
+            "Serie 6B",
+            "[Cummins 6BT5.9-G2](ref:6BT5.9-G2)",
+            "Leroy Somer · TAL-A44-E",
+            "[Deep Sea DSE6120 MKIII](ref:DSE6120)",
+            "380/220\n440/254\n220/127\n230/132"
+          ],
+          [
+            "CL-0138D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "138",
+            "110",
+            "125",
+            "100",
+            "Serie 6B",
+            "[Cummins 6BT5.9-G2](ref:6BT5.9-G2)",
+            "Leroy Somer · TAL-A44",
+            "[Deep Sea DSE6120 MKIII](ref:DSE6120)",
+            "220/127\n230/132\n380/220\n440/254"
+          ],
+          [
+            "CL-0165D",
+            {
+              "es": "Abierto / Cabinado",
+              "en": "Open / Canopy"
+            },
+            "165",
+            "132",
+            "150",
+            "120",
+            "Serie 6B",
+            "[Cummins 6BTAA5.9-G2](ref:6BTAA5.9-G2)",
+            "Leroy Somer · LSA44.3M8",
+            "[ComAp InteliNano NT Plus](ref:InteliNano NT Plus)",
+            "380/220\n440/254\n220/127\n230/132"
+          ],
+          [
+            "CL-0188D",
+            {
+              "es": "Abierto / Cabinado",
+              "en": "Open / Canopy"
+            },
+            "188",
+            "150",
+            "170",
+            "136",
+            "Serie 6B",
+            "[Cummins 6BTAA5.9-G12](ref:6BTAA5.9-G12)",
+            "Leroy Somer · TAL-A44-K",
+            "[ComAp AMF20](ref:InteliLite AMF20)",
+            "380/220\n440/254\n220/127\n230/132"
+          ],
+          [
+            "CL-0220D",
+            {
+              "es": "Abierto / Cabinado",
+              "en": "Open / Canopy"
+            },
+            "220",
+            "176",
+            "200",
+            "160",
+            "Serie 6C",
+            "[Cummins 6CTA8.3-G2](ref:6CTA8.3-G2)",
+            "Leroy Somer · TAL-A44-L",
+            "[ComAp AMF20](ref:InteliLite AMF20)",
+            "380/220\n440/254\n220/127\n230/132"
+          ],
+          [
+            "CL-0250D",
+            {
+              "es": "Abierto / Cabinado",
+              "en": "Open / Canopy"
+            },
+            "250",
+            "200",
+            "225",
+            "180",
+            "Serie 6C",
+            "[Cummins 6CTAA8.3-G2](ref:6CTAA8.3-G2)",
+            "Leroy Somer · TAL-A44-M",
+            "[ComAp AMF20](ref:InteliLite AMF20)",
+            "380/220\n440/254\n220/127\n230/132"
+          ],
+          [
+            "CL-0300D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "300",
+            "240",
+            "275",
+            "220",
+            "Serie 6L",
+            "[Cummins 6LTAA8.9-G3](ref:6LTAA8.9-G3)",
+            "Leroy Somer · TAL-A46-D",
+            "[Deep Sea DSE6120 MKIII](ref:DSE6120)",
+            "380/220\n440/254\n220/127\n230/132"
+          ],
+          [
+            "CL-0375D",
+            {
+              "es": "Abierto / Cabinado",
+              "en": "Open / Canopy"
+            },
+            "375",
+            "300",
+            "344",
+            "275",
+            "NT855",
+            "[Cummins NTA855-G1B](ref:NTA855-G1B)",
+            "Leroy Somer · TAL-A46-F",
+            "[ComAp AMF20](ref:InteliLite AMF20)",
+            "380/220\n440/254\n220/127\n230/132"
+          ],
+          [
+            "CL-0600D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "600",
+            "480",
+            "550",
+            "440",
+            "QSZ13",
+            "[Cummins QSZ13-G11](ref:QSZ13-G11)",
+            "Leroy Somer · TAL-A473-C",
+            "[Deep Sea DSE7320 MKII](ref:DSE7320)",
+            "220/127\n230/132\n380/220\n440/254"
+          ],
+          [
+            "CC-0033D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "33",
+            "26",
+            "30",
+            "24",
+            "Serie 4B",
+            "[Cummins 4B3.9-G2](ref:4B3.9-G2)",
+            {
+              "es": "tipo Stamford · ",
+              "en": "Stamford type · "
+            },
+            "[Deep Sea DSE6120 MKIII](ref:DSE6120)",
+            "220/127"
+          ],
+          [
+            "CC-0055D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "55",
+            "44",
+            "50",
+            "40",
+            "Serie 4B",
+            "[Cummins 4BT3.9-G2](ref:4BT3.9-G2)",
+            {
+              "es": "tipo Stamford · KI 224",
+              "en": "Stamford type · KI 224"
+            },
+            "[Deep Sea DSE6120 MKIII](ref:DSE6120)",
+            "208/120\n220/127\n380/220\n440/254\n480/277"
+          ],
+          [
+            "CC-0165D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "165",
+            "132",
+            "150",
+            "120",
+            "Serie 6B",
+            "[Cummins 6BTAA5.9-G2](ref:6BTAA5.9-G2)",
+            {
+              "es": "tipo Stamford · FG274F",
+              "en": "Stamford type · FG274F"
+            },
+            "[Deep Sea DSE6120 MKIII](ref:DSE6120)",
+            "220/127\n440/254"
+          ]
+        ],
+        "filtros": {
+          "activo": true,
+          "selectores": [
+            1,
+            6,
+            8
+          ],
+          "rangos": [
+            2,
+            4
+          ],
+          "busqueda": "Modelo, motor, alternador / Model, engine, alternator"
+        }
+      },
+      {
+        "titulo": {
+          "es": "Motor Cummins por modelo",
+          "en": "Cummins engine by model"
+        },
+        "pestana": {
+          "es": "Motor",
+          "en": "Engine"
+        },
+        "grupo": {
+          "es": "Despiece del grupo electrógeno",
+          "en": "Generator set breakdown"
+        },
+        "unidad": {
+          "es": "modelos",
+          "en": "models"
+        },
+        "nota": {
+          "es": "Datos de la ficha del motor. Para repuestos use el número de serie (ESN) de la placa del motor.",
+          "en": "Engine data sheet values. For spare parts use the engine serial number (ESN)."
+        },
+        "columnas": [
+          {
+            "es": "Modelo",
+            "en": "Model"
+          },
+          {
+            "es": "Motor",
+            "en": "Engine"
+          },
+          {
+            "es": "Familia",
+            "en": "Family"
+          },
+          {
+            "es": "Cilindros",
+            "en": "Cylinders"
+          },
+          {
+            "es": "Cilindrada",
+            "en": "Displacement"
+          },
+          {
+            "es": "Aspiración",
+            "en": "Aspiration"
+          },
+          {
+            "es": "Gobernador",
+            "en": "Governor"
+          },
+          {
+            "es": "Diám. × carrera",
+            "en": "Bore × stroke"
+          },
+          {
+            "es": "Potencia bruta (prime / standby)",
+            "en": "Gross power (prime / standby)"
+          },
+          {
+            "es": "Aceite",
+            "en": "Oil"
+          },
+          {
+            "es": "Arranque",
+            "en": "Starting"
+          }
+        ],
+        "filas": [
+          [
+            "CT-0028D",
+            "[Cummins 4B3.9-G11](ref:4B3.9-G11)",
+            "Serie 4B",
+            {
+              "es": "4 en línea",
+              "en": "4 in-line"
+            },
+            "3,9 L",
+            "Natural",
+            {
+              "es": "Electrónico",
+              "en": "Electronic"
+            },
+            "102 × 120 mm",
+            "20 / 22 kWm",
+            "10,9 L",
+            "24 V"
+          ],
+          [
+            "CT-0033D",
+            "[Cummins 4B3.9-G2](ref:4B3.9-G2)",
+            "Serie 4B",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—"
+          ],
+          [
+            "CT-0050D",
+            "[Cummins 4BT3.9-G2](ref:4BT3.9-G2)",
+            "Serie 4B",
+            {
+              "es": "4 en línea",
+              "en": "4 in-line"
+            },
+            "3,9 L",
+            {
+              "es": "Turboalimentado",
+              "en": "Turbocharged"
+            },
+            {
+              "es": "Electrónico",
+              "en": "Electronic"
+            },
+            "102 × 120 mm",
+            "40 / 44 kWm",
+            "10,9 L",
+            "24 V"
+          ],
+          [
+            "CT-0075D",
+            "[Cummins 4BTA3.9-G2](ref:4BTA3.9-G2)",
+            "Serie 4B",
+            {
+              "es": "4 en línea",
+              "en": "4 in-line"
+            },
+            "3,9 L",
+            {
+              "es": "Turboalimentado y posenfriado",
+              "en": "Turbocharged and aftercooled"
+            },
+            {
+              "es": "Electrónico",
+              "en": "Electronic"
+            },
+            "102 × 120 mm",
+            "60 / 66 kWm",
+            "10,9 L",
+            "24 V"
+          ],
+          [
+            "CT-0100D",
+            "[Cummins 4BTA3.9-G11](ref:4BTA3.9-G11)",
+            "Serie 4B",
+            {
+              "es": "4 en línea",
+              "en": "4 in-line"
+            },
+            "3,9 L",
+            {
+              "es": "Turboalimentado y posenfriado",
+              "en": "Turbocharged and aftercooled"
+            },
+            {
+              "es": "Electrónico",
+              "en": "Electronic"
+            },
+            "102 × 120 mm",
+            "80 / 90 kWm",
+            "10,9 L",
+            "24 V"
+          ],
+          [
+            "CT-0125D",
+            "[Cummins 6BT5.9-G2](ref:6BT5.9-G2)",
+            "Serie 6B",
+            {
+              "es": "6 en línea",
+              "en": "6 in-line"
+            },
+            "5,9 L",
+            {
+              "es": "Turboalimentado",
+              "en": "Turbocharged"
+            },
+            {
+              "es": "Electrónico",
+              "en": "Electronic"
+            },
+            "102 × 120 mm",
+            "100 / 110 kWm",
+            "16,4 L",
+            "24 V"
+          ],
+          [
+            "CT-0145D",
+            "[Cummins 6BTA5.9-G2](ref:6BTA5.9-G2)",
+            "Serie 6B",
+            {
+              "es": "6 en línea",
+              "en": "6 in-line"
+            },
+            "5,9 L",
+            {
+              "es": "Turboalimentado y posenfriado",
+              "en": "Turbocharged and aftercooled"
+            },
+            {
+              "es": "Electrónico",
+              "en": "Electronic"
+            },
+            "102 × 120 mm",
+            "120 / 132 kWm",
+            "16,4 L",
+            "24 V"
+          ],
+          [
+            "CT-0165D",
+            "[Cummins 6BTAA5.9-G2](ref:6BTAA5.9-G2)",
+            "Serie 6B",
+            {
+              "es": "6 en línea",
+              "en": "6 in-line"
+            },
+            "5,9 L",
+            {
+              "es": "Turboalimentado con enfriamiento del aire de carga",
+              "en": "Turbocharged and charge air cooled"
+            },
+            {
+              "es": "Electrónico",
+              "en": "Electronic"
+            },
+            "102 × 120 mm",
+            "132 / 145 kWm",
+            "16,4 L",
+            "24 V"
+          ],
+          [
+            "CT-0188D",
+            "[Cummins 6BTAA5.9-G12](ref:6BTAA5.9-G12)",
+            "Serie 6B",
+            {
+              "es": "6 en línea",
+              "en": "6 in-line"
+            },
+            "5,9 L",
+            {
+              "es": "Turboalimentado con enfriamiento del aire de carga",
+              "en": "Turbocharged and charge air cooled"
+            },
+            {
+              "es": "Electrónico",
+              "en": "Electronic"
+            },
+            "102 × 120 mm",
+            "150 / 165 kWm",
+            "16,4 L",
+            "24 V"
+          ],
+          [
+            "CT-0220D",
+            "[Cummins 6CTA8.3-G2](ref:6CTA8.3-G2)",
+            "Serie 6C",
+            {
+              "es": "6 en línea",
+              "en": "6 in-line"
+            },
+            "8,3 L",
+            {
+              "es": "Turboalimentado y posenfriado",
+              "en": "Turbocharged and aftercooled"
+            },
+            {
+              "es": "Electrónico",
+              "en": "Electronic"
+            },
+            "114 × 135 mm",
+            "170 / 187 kWm",
+            "27,6 L",
+            "24 V"
+          ],
+          [
+            "CT-0250D",
+            "[Cummins 6CTAA8.3-G2](ref:6CTAA8.3-G2)",
+            "Serie 6C",
+            {
+              "es": "6 en línea",
+              "en": "6 in-line"
+            },
+            "8,3 L",
+            {
+              "es": "Turboalimentado con enfriamiento del aire de carga",
+              "en": "Turbocharged and charge air cooled"
+            },
+            {
+              "es": "Electrónico",
+              "en": "Electronic"
+            },
+            "114 × 135 mm",
+            "190 / 210 kWm",
+            "23,8 L",
+            "24 V"
+          ],
+          [
+            "CT-0300D",
+            "[Cummins 6LTAA8.9-G3](ref:6LTAA8.9-G3)",
+            "Serie 6L",
+            {
+              "es": "6 en línea",
+              "en": "6 in-line"
+            },
+            "8,9 L",
+            {
+              "es": "Turboalimentado con enfriamiento del aire de carga",
+              "en": "Turbocharged and charge air cooled"
+            },
+            {
+              "es": "Electrónico",
+              "en": "Electronic"
+            },
+            "114 × 145 mm",
+            "255 / 282 kWm",
+            "27,6 L",
+            "24 V"
+          ],
+          [
+            "CT-0344D",
+            "[Cummins NTA855-G1](ref:NTA855-G1)",
+            "NT855",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—"
+          ],
+          [
+            "CT-0375D",
+            "[Cummins NTA855-G1B](ref:NTA855-G1B)",
+            "NT855",
+            {
+              "es": "6 en línea",
+              "en": "6 in-line"
+            },
+            "14 L",
+            {
+              "es": "Turboalimentado y posenfriado",
+              "en": "Turbocharged and aftercooled"
+            },
+            {
+              "es": "Electrónico",
+              "en": "Electronic"
+            },
+            "140 × 152 mm",
+            "313 / 347 kWm",
+            "38,6 L",
+            "24 V"
+          ],
+          [
+            "CT-0438D",
+            "[Cummins NTA855-G3](ref:NTA855-G3)",
+            "NT855",
+            {
+              "es": "6 en línea",
+              "en": "6 in-line"
+            },
+            "14 L",
+            {
+              "es": "Turboalimentado y posenfriado",
+              "en": "Turbocharged and aftercooled"
+            },
+            {
+              "es": "Electrónico",
+              "en": "Electronic"
+            },
+            "140 × 152 mm",
+            "358 / 399 kWm",
+            "38,6 L",
+            "24 V"
+          ],
+          [
+            "CT-0525D",
+            "[Cummins QSZ13-G5](ref:QSZ13-G5)",
+            "QSZ13",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—"
+          ],
+          [
+            "CT-0600D",
+            "[Cummins QSZ13-G11](ref:QSZ13-G11)",
+            "QSZ13",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—"
+          ],
+          [
+            "CT-0625D",
+            "[Cummins KTA19-G3A](ref:KTA19-G3A)",
+            "KTA19",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—"
+          ],
+          [
+            "CT-1250D",
+            "[Cummins KTA38-G4](ref:KTA38-G4)",
+            "KTA38",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—"
+          ],
+          [
+            "CT-1575D",
+            "[Cummins KTA50-G3](ref:KTA50-G3)",
+            "KTA50",
+            {
+              "es": "16 en V a 60°",
+              "en": "16 60° Vee"
+            },
+            "50,3 L",
+            {
+              "es": "Turboalimentado y posenfriado",
+              "en": "Turbocharged and aftercooled"
+            },
+            {
+              "es": "Electrónico",
+              "en": "Electronic"
+            },
+            "159 × 159 mm",
+            "1220 / 1380 kWm",
+            "177 L",
+            "24 V"
+          ],
+          [
+            "CL-0050D",
+            "[Cummins 4BT3.9-G2](ref:4BT3.9-G2)",
+            "Serie 4B",
+            {
+              "es": "4 en línea",
+              "en": "4 in-line"
+            },
+            "3,9 L",
+            {
+              "es": "Turboalimentado",
+              "en": "Turbocharged"
+            },
+            {
+              "es": "Electrónico",
+              "en": "Electronic"
+            },
+            "102 × 120 mm",
+            "40 / 44 kWm",
+            "10,9 L",
+            "24 V"
+          ],
+          [
+            "CL-0075D",
+            "[Cummins 4BTA3.9-G2](ref:4BTA3.9-G2)",
+            "Serie 4B",
+            {
+              "es": "4 en línea",
+              "en": "4 in-line"
+            },
+            "3,9 L",
+            {
+              "es": "Turboalimentado y posenfriado",
+              "en": "Turbocharged and aftercooled"
+            },
+            {
+              "es": "Electrónico",
+              "en": "Electronic"
+            },
+            "102 × 120 mm",
+            "60 / 66 kWm",
+            "10,9 L",
+            "24 V"
+          ],
+          [
+            "CL-0100D",
+            "[Cummins 4BTA3.9-G11](ref:4BTA3.9-G11)",
+            "Serie 4B",
+            {
+              "es": "4 en línea",
+              "en": "4 in-line"
+            },
+            "3,9 L",
+            {
+              "es": "Turboalimentado y posenfriado",
+              "en": "Turbocharged and aftercooled"
+            },
+            {
+              "es": "Electrónico",
+              "en": "Electronic"
+            },
+            "102 × 120 mm",
+            "80 / 90 kWm",
+            "10,9 L",
+            "24 V"
+          ],
+          [
+            "CL-0125D",
+            "[Cummins 6BT5.9-G2](ref:6BT5.9-G2)",
+            "Serie 6B",
+            {
+              "es": "6 en línea",
+              "en": "6 in-line"
+            },
+            "5,9 L",
+            {
+              "es": "Turboalimentado",
+              "en": "Turbocharged"
+            },
+            {
+              "es": "Electrónico",
+              "en": "Electronic"
+            },
+            "102 × 120 mm",
+            "100 / 110 kWm",
+            "16,4 L",
+            "24 V"
+          ],
+          [
+            "CL-0138D",
+            "[Cummins 6BT5.9-G2](ref:6BT5.9-G2)",
+            "Serie 6B",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—"
+          ],
+          [
+            "CL-0165D",
+            "[Cummins 6BTAA5.9-G2](ref:6BTAA5.9-G2)",
+            "Serie 6B",
+            {
+              "es": "6 en línea",
+              "en": "6 in-line"
+            },
+            "5,9 L",
+            {
+              "es": "Turboalimentado con enfriamiento del aire de carga",
+              "en": "Turbocharged and charge air cooled"
+            },
+            {
+              "es": "Electrónico",
+              "en": "Electronic"
+            },
+            "102 × 120 mm",
+            "132 / 145 kWm",
+            "16,4 L",
+            "24 V"
+          ],
+          [
+            "CL-0188D",
+            "[Cummins 6BTAA5.9-G12](ref:6BTAA5.9-G12)",
+            "Serie 6B",
+            {
+              "es": "6 en línea",
+              "en": "6 in-line"
+            },
+            "5,9 L",
+            {
+              "es": "Turboalimentado con enfriamiento del aire de carga",
+              "en": "Turbocharged and charge air cooled"
+            },
+            {
+              "es": "Electrónico",
+              "en": "Electronic"
+            },
+            "102 × 120 mm",
+            "150 / 165 kWm",
+            "16,4 L",
+            "24 V"
+          ],
+          [
+            "CL-0220D",
+            "[Cummins 6CTA8.3-G2](ref:6CTA8.3-G2)",
+            "Serie 6C",
+            {
+              "es": "6 en línea",
+              "en": "6 in-line"
+            },
+            "8,3 L",
+            {
+              "es": "Turboalimentado y posenfriado",
+              "en": "Turbocharged and aftercooled"
+            },
+            {
+              "es": "Electrónico",
+              "en": "Electronic"
+            },
+            "114 × 135 mm",
+            "170 / 187 kWm",
+            "27,6 L",
+            "24 V"
+          ],
+          [
+            "CL-0250D",
+            "[Cummins 6CTAA8.3-G2](ref:6CTAA8.3-G2)",
+            "Serie 6C",
+            {
+              "es": "6 en línea",
+              "en": "6 in-line"
+            },
+            "8,3 L",
+            {
+              "es": "Turboalimentado con enfriamiento del aire de carga",
+              "en": "Turbocharged and charge air cooled"
+            },
+            {
+              "es": "Electrónico",
+              "en": "Electronic"
+            },
+            "114 × 135 mm",
+            "190 / 210 kWm",
+            "23,8 L",
+            "24 V"
+          ],
+          [
+            "CL-0300D",
+            "[Cummins 6LTAA8.9-G3](ref:6LTAA8.9-G3)",
+            "Serie 6L",
+            {
+              "es": "6 en línea",
+              "en": "6 in-line"
+            },
+            "8,9 L",
+            {
+              "es": "Turboalimentado con enfriamiento del aire de carga",
+              "en": "Turbocharged and charge air cooled"
+            },
+            {
+              "es": "Electrónico",
+              "en": "Electronic"
+            },
+            "114 × 145 mm",
+            "255 / 282 kWm",
+            "27,6 L",
+            "24 V"
+          ],
+          [
+            "CL-0375D",
+            "[Cummins NTA855-G1B](ref:NTA855-G1B)",
+            "NT855",
+            {
+              "es": "6 en línea",
+              "en": "6 in-line"
+            },
+            "14 L",
+            {
+              "es": "Turboalimentado y posenfriado",
+              "en": "Turbocharged and aftercooled"
+            },
+            {
+              "es": "Electrónico",
+              "en": "Electronic"
+            },
+            "140 × 152 mm",
+            "313 / 347 kWm",
+            "38,6 L",
+            "24 V"
+          ],
+          [
+            "CL-0600D",
+            "[Cummins QSZ13-G11](ref:QSZ13-G11)",
+            "QSZ13",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—"
+          ],
+          [
+            "CC-0033D",
+            "[Cummins 4B3.9-G2](ref:4B3.9-G2)",
+            "Serie 4B",
+            {
+              "es": "4 en línea",
+              "en": "4 in-line"
+            },
+            "3,9 L",
+            {
+              "es": "Natural",
+              "en": "Naturally aspirated"
+            },
+            {
+              "es": "Electrónico",
+              "en": "Electronic"
+            },
+            "102 × 120 mm",
+            "—",
+            "10,9 L",
+            "24 V"
+          ],
+          [
+            "CC-0055D",
+            "[Cummins 4BT3.9-G2](ref:4BT3.9-G2)",
+            "Serie 4B",
+            {
+              "es": "4 en línea",
+              "en": "4 in-line"
+            },
+            "3,9 L",
+            {
+              "es": "Turboalimentado",
+              "en": "Turbocharged"
+            },
+            {
+              "es": "Electrónico",
+              "en": "Electronic"
+            },
+            "102 × 120 mm",
+            "40 / 44 kWm",
+            "10,9 L",
+            "24 V"
+          ],
+          [
+            "CC-0165D",
+            "[Cummins 6BTAA5.9-G2](ref:6BTAA5.9-G2)",
+            "Serie 6B",
+            {
+              "es": "6 en línea",
+              "en": "6 in-line"
+            },
+            "5,9 L",
+            {
+              "es": "Turboalimentado con enfriamiento del aire de carga",
+              "en": "Turbocharged and charge air cooled"
+            },
+            {
+              "es": "Electrónico",
+              "en": "Electronic"
+            },
+            "102 × 120 mm",
+            "—",
+            "16,4 L",
+            "24 V"
+          ]
+        ],
+        "filtros": {
+          "activo": true,
+          "selectores": [
+            2,
+            3
+          ],
+          "busqueda": "Modelo o motor / Model or engine"
+        }
+      },
+      {
+        "titulo": {
+          "es": "Alternador por modelo",
+          "en": "Alternator by model"
+        },
+        "pestana": {
+          "es": "Alternador",
+          "en": "Alternator"
+        },
+        "grupo": {
+          "es": "Despiece del grupo electrógeno",
+          "en": "Generator set breakdown"
+        },
+        "unidad": {
+          "es": "modelos",
+          "en": "models"
+        },
+        "columnas": [
+          {
+            "es": "Modelo",
+            "en": "Model"
+          },
+          {
+            "es": "Marca · origen",
+            "en": "Brand · origin"
+          },
+          {
+            "es": "Modelo de alternador",
+            "en": "Alternator model"
+          },
+          {
+            "es": "Excitación",
+            "en": "Excitation"
+          },
+          {
+            "es": "Construcción",
+            "en": "Construction"
+          }
+        ],
+        "filas": [
+          [
+            "CT-0028D",
+            "Tide · China",
+            "FPA18-166",
+            "Shunt",
+            {
+              "es": "Sin escobillas · 1 rodamiento · clase H · AVR",
+              "en": "Brushless · single bearing · class H · AVR"
+            }
+          ],
+          [
+            "CT-0033D",
+            "Tide · China",
+            "FPA18-208",
+            {
+              "es": "Por confirmar",
+              "en": "To be confirmed"
+            },
+            {
+              "es": "Sin escobillas · 1 rodamiento · clase H · AVR",
+              "en": "Brushless · single bearing · class H · AVR"
+            }
+          ],
+          [
+            "CT-0050D",
+            "Tide · China",
+            "FPA18-2811\nFPA18-3012",
+            "Shunt",
+            {
+              "es": "Sin escobillas · 1 rodamiento · clase H · AVR",
+              "en": "Brushless · single bearing · class H · AVR"
+            }
+          ],
+          [
+            "CT-0075D",
+            "Tide · China",
+            "FPA22-454\nFPA22-485",
+            "Shunt",
+            {
+              "es": "Sin escobillas · 1 rodamiento · clase H · AVR",
+              "en": "Brushless · single bearing · class H · AVR"
+            }
+          ],
+          [
+            "CT-0100D",
+            "Tide · China",
+            "FPA22-587",
+            "Shunt",
+            {
+              "es": "Sin escobillas · 1 rodamiento · clase H · AVR",
+              "en": "Brushless · single bearing · class H · AVR"
+            }
+          ],
+          [
+            "CT-0125D",
+            "Tide · China",
+            "FPA22-7510\nFPA27-801",
+            "Shunt",
+            {
+              "es": "Sin escobillas · 1 rodamiento · clase H · AVR",
+              "en": "Brushless · single bearing · class H · AVR"
+            }
+          ],
+          [
+            "CT-0145D",
+            "Tide · China",
+            "FPA27-902",
+            "Shunt",
+            {
+              "es": "Sin escobillas · 1 rodamiento · clase H · AVR",
+              "en": "Brushless · single bearing · class H · AVR"
+            }
+          ],
+          [
+            "CT-0165D",
+            "Tide · China",
+            "FPA27-1003\nFPA27-1124",
+            "Shunt",
+            {
+              "es": "Sin escobillas · 1 rodamiento · clase H · AVR",
+              "en": "Brushless · single bearing · class H · AVR"
+            }
+          ],
+          [
+            "CT-0188D",
+            "Tide · China",
+            "FPA27-1205",
+            "Shunt",
+            {
+              "es": "Sin escobillas · 1 rodamiento · clase H · AVR",
+              "en": "Brushless · single bearing · class H · AVR"
+            }
+          ],
+          [
+            "CT-0220D",
+            "Tide · China",
+            "FPA27-1286\nFPA27-1457",
+            "Shunt",
+            {
+              "es": "Sin escobillas · 1 rodamiento · clase H · AVR",
+              "en": "Brushless · single bearing · class H · AVR"
+            }
+          ],
+          [
+            "CT-0250D",
+            "Tide · China",
+            "FPA27-1508\nFPA27-1609",
+            "Shunt",
+            {
+              "es": "Sin escobillas · 1 rodamiento · clase H · AVR",
+              "en": "Brushless · single bearing · class H · AVR"
+            }
+          ],
+          [
+            "CT-0300D",
+            "Tide · China",
+            "FPA27-18010",
+            "Shunt",
+            {
+              "es": "Sin escobillas · 1 rodamiento · clase H · AVR",
+              "en": "Brushless · single bearing · class H · AVR"
+            }
+          ],
+          [
+            "CT-0344D",
+            "Tide · China",
+            "FPA31-2202",
+            {
+              "es": "Por confirmar",
+              "en": "To be confirmed"
+            },
+            {
+              "es": "Sin escobillas · 1 rodamiento · clase H · AVR",
+              "en": "Brushless · single bearing · class H · AVR"
+            }
+          ],
+          [
+            "CT-0375D",
+            "Tide · China",
+            "FPA31-2202",
+            "Shunt",
+            {
+              "es": "Sin escobillas · 1 rodamiento · clase H · AVR",
+              "en": "Brushless · single bearing · class H · AVR"
+            }
+          ],
+          [
+            "CT-0438D",
+            "Tide · China",
+            "FPA31-2605",
+            "Shunt",
+            {
+              "es": "Sin escobillas · 1 rodamiento · clase H · AVR",
+              "en": "Brushless · single bearing · class H · AVR"
+            }
+          ],
+          [
+            "CT-0525D",
+            "Tide · China",
+            "FPA31-3208",
+            {
+              "es": "Por confirmar",
+              "en": "To be confirmed"
+            },
+            {
+              "es": "Sin escobillas · 1 rodamiento · clase H · AVR",
+              "en": "Brushless · single bearing · class H · AVR"
+            }
+          ],
+          [
+            "CT-0600D",
+            "Tide · China",
+            "FPA31-3641",
+            {
+              "es": "Por confirmar",
+              "en": "To be confirmed"
+            },
+            {
+              "es": "Sin escobillas · 1 rodamiento · clase H · AVR",
+              "en": "Brushless · single bearing · class H · AVR"
+            }
+          ],
+          [
+            "CT-0625D",
+            "Tide · China",
+            "FPA35-4042",
+            {
+              "es": "Por confirmar",
+              "en": "To be confirmed"
+            },
+            {
+              "es": "Sin escobillas · 1 rodamiento · clase H · AVR",
+              "en": "Brushless · single bearing · class H · AVR"
+            }
+          ],
+          [
+            "CT-1250D",
+            "Tide · China",
+            "FPA40-8004",
+            {
+              "es": "Por confirmar",
+              "en": "To be confirmed"
+            },
+            {
+              "es": "Sin escobillas · 1 rodamiento · clase H · AVR",
+              "en": "Brushless · single bearing · class H · AVR"
+            }
+          ],
+          [
+            "CT-1575D",
+            "Tide · China",
+            "FPA40-10006",
+            "AREP",
+            {
+              "es": "Sin escobillas · 1 rodamiento · clase H · AVR",
+              "en": "Brushless · single bearing · class H · AVR"
+            }
+          ],
+          [
+            "CL-0050D",
+            {
+              "es": "Leroy Somer · Francia",
+              "en": "Leroy Somer · France"
+            },
+            "TAL-A42-F",
+            "Shunt",
+            {
+              "es": "Sin escobillas · 1 rodamiento · clase H · AVR",
+              "en": "Brushless · single bearing · class H · AVR"
+            }
+          ],
+          [
+            "CL-0075D",
+            {
+              "es": "Leroy Somer · Francia",
+              "en": "Leroy Somer · France"
+            },
+            "TAL-A42-H",
+            "Shunt",
+            {
+              "es": "Sin escobillas · 1 rodamiento · clase H · AVR",
+              "en": "Brushless · single bearing · class H · AVR"
+            }
+          ],
+          [
+            "CL-0100D",
+            {
+              "es": "Leroy Somer · Francia",
+              "en": "Leroy Somer · France"
+            },
+            "TAL-A44-C",
+            "Shunt",
+            {
+              "es": "Sin escobillas · 1 rodamiento · clase H · AVR",
+              "en": "Brushless · single bearing · class H · AVR"
+            }
+          ],
+          [
+            "CL-0125D",
+            {
+              "es": "Leroy Somer · Francia",
+              "en": "Leroy Somer · France"
+            },
+            "TAL-A44-E",
+            "Shunt",
+            {
+              "es": "Sin escobillas · 1 rodamiento · clase H · AVR",
+              "en": "Brushless · single bearing · class H · AVR"
+            }
+          ],
+          [
+            "CL-0138D",
+            {
+              "es": "Leroy Somer · Francia",
+              "en": "Leroy Somer · France"
+            },
+            "TAL-A44",
+            {
+              "es": "Por confirmar",
+              "en": "To be confirmed"
+            },
+            {
+              "es": "Sin escobillas · 1 rodamiento · clase H · AVR",
+              "en": "Brushless · single bearing · class H · AVR"
+            }
+          ],
+          [
+            "CL-0165D",
+            {
+              "es": "Leroy Somer · Francia",
+              "en": "Leroy Somer · France"
+            },
+            "LSA44.3M8",
+            "Shunt",
+            {
+              "es": "Sin escobillas · 1 rodamiento · clase H · AVR",
+              "en": "Brushless · single bearing · class H · AVR"
+            }
+          ],
+          [
+            "CL-0188D",
+            {
+              "es": "Leroy Somer · Francia",
+              "en": "Leroy Somer · France"
+            },
+            "TAL-A44-K",
+            "Shunt",
+            {
+              "es": "Sin escobillas · 1 rodamiento · clase H · AVR",
+              "en": "Brushless · single bearing · class H · AVR"
+            }
+          ],
+          [
+            "CL-0220D",
+            {
+              "es": "Leroy Somer · Francia",
+              "en": "Leroy Somer · France"
+            },
+            "TAL-A44-L",
+            "Shunt",
+            {
+              "es": "Sin escobillas · 1 rodamiento · clase H · AVR",
+              "en": "Brushless · single bearing · class H · AVR"
+            }
+          ],
+          [
+            "CL-0250D",
+            {
+              "es": "Leroy Somer · Francia",
+              "en": "Leroy Somer · France"
+            },
+            "TAL-A44-M",
+            "Shunt",
+            {
+              "es": "Sin escobillas · 1 rodamiento · clase H · AVR",
+              "en": "Brushless · single bearing · class H · AVR"
+            }
+          ],
+          [
+            "CL-0300D",
+            {
+              "es": "Leroy Somer · Francia",
+              "en": "Leroy Somer · France"
+            },
+            "TAL-A46-D",
+            "Shunt",
+            {
+              "es": "Sin escobillas · 1 rodamiento · clase H · AVR",
+              "en": "Brushless · single bearing · class H · AVR"
+            }
+          ],
+          [
+            "CL-0375D",
+            {
+              "es": "Leroy Somer · Francia",
+              "en": "Leroy Somer · France"
+            },
+            "TAL-A46-F",
+            "Shunt",
+            {
+              "es": "Sin escobillas · 1 rodamiento · clase H · AVR",
+              "en": "Brushless · single bearing · class H · AVR"
+            }
+          ],
+          [
+            "CL-0600D",
+            {
+              "es": "Leroy Somer · Francia",
+              "en": "Leroy Somer · France"
+            },
+            "TAL-A473-C",
+            {
+              "es": "Por confirmar",
+              "en": "To be confirmed"
+            },
+            {
+              "es": "Sin escobillas · 1 rodamiento · clase H · AVR",
+              "en": "Brushless · single bearing · class H · AVR"
+            }
+          ],
+          [
+            "CC-0033D",
+            {
+              "es": "tipo Stamford · China",
+              "en": "Stamford type · China"
+            },
+            {
+              "es": "Por confirmar",
+              "en": "To be confirmed"
+            },
+            {
+              "es": "Por confirmar",
+              "en": "To be confirmed"
+            },
+            {
+              "es": "Sin escobillas · 1 rodamiento · clase H · AVR",
+              "en": "Brushless · single bearing · class H · AVR"
+            }
+          ],
+          [
+            "CC-0055D",
+            {
+              "es": "tipo Stamford · China",
+              "en": "Stamford type · China"
+            },
+            "KI 224",
+            {
+              "es": "Por confirmar",
+              "en": "To be confirmed"
+            },
+            {
+              "es": "Sin escobillas · 1 rodamiento · clase H · AVR",
+              "en": "Brushless · single bearing · class H · AVR"
+            }
+          ],
+          [
+            "CC-0165D",
+            {
+              "es": "tipo Stamford · China",
+              "en": "Stamford type · China"
+            },
+            "FG274F",
+            {
+              "es": "Por confirmar",
+              "en": "To be confirmed"
+            },
+            {
+              "es": "Sin escobillas · 1 rodamiento · clase H · AVR",
+              "en": "Brushless · single bearing · class H · AVR"
+            }
+          ]
+        ],
+        "filtros": {
+          "activo": true,
+          "selectores": [
+            1,
+            3
+          ]
+        }
+      },
+      {
+        "titulo": {
+          "es": "Controladores disponibles",
+          "en": "Available controllers"
+        },
+        "pestana": {
+          "es": "Controladores",
+          "en": "Controllers"
+        },
+        "grupo": {
+          "es": "Despiece del grupo electrógeno",
+          "en": "Generator set breakdown"
+        },
+        "unidad": {
+          "es": "controladores",
+          "en": "controllers"
+        },
+        "columnas": [
+          {
+            "es": "Controlador",
+            "en": "Controller"
+          },
+          {
+            "es": "Código de opción",
+            "en": "Option code"
+          },
+          {
+            "es": "Origen",
+            "en": "Origin"
+          },
+          {
+            "es": "Función",
+            "en": "Function"
+          },
+          {
+            "es": "Estándar en",
+            "en": "Standard on"
+          }
+        ],
+        "filas": [
+          [
+            "[ComAp InteliNano NT Plus](ref:InteliNano NT Plus)",
+            "OP-C2",
+            {
+              "es": "República Checa",
+              "en": "Czech Republic"
+            },
+            {
+              "es": "Controlador de arranque/parada del grupo con función AMF",
+              "en": "Genset start/stop controller with AMF function"
+            },
+            {
+              "es": "8 modelos",
+              "en": "8 models"
+            }
+          ],
+          [
+            "[ComAp AMF20](ref:InteliLite AMF20)",
+            "OP-C3",
+            {
+              "es": "República Checa",
+              "en": "Czech Republic"
+            },
+            {
+              "es": "Controlador AMF con medición trifásica",
+              "en": "AMF controller with 3-phase metering"
+            },
+            {
+              "es": "13 modelos",
+              "en": "13 models"
+            }
+          ],
+          [
+            "[ComAp AMF25](ref:InteliLite AMF25)",
+            "OP-C4",
+            {
+              "es": "República Checa",
+              "en": "Czech Republic"
+            },
+            {
+              "es": "Controlador AMF con indicador de servicio",
+              "en": "AMF controller with service indication"
+            },
+            {
+              "es": "Opción en todos",
+              "en": "Option on all"
+            }
+          ],
+          [
+            "[ComAp InteliGen NT](ref:InteliGen NT)",
+            "OP-C5",
+            {
+              "es": "República Checa",
+              "en": "Czech Republic"
+            },
+            {
+              "es": "Controlador con sincronización grupo-grupo y grupo-red",
+              "en": "Controller with gen-gen and gen-mains synchronising"
+            },
+            {
+              "es": "Opción en todos",
+              "en": "Option on all"
+            }
+          ],
+          [
+            "[Deep Sea DSE7320 MKII](ref:DSE7320)",
+            "OP-D7",
+            {
+              "es": "Reino Unido",
+              "en": "United Kingdom"
+            },
+            {
+              "es": "Controlador AMF de falla de red con pantalla LCD, USB, RS232 y RS485",
+              "en": "Auto mains failure controller with LCD display, USB, RS232 and RS485"
+            },
+            {
+              "es": "1 modelos",
+              "en": "1 models"
+            }
+          ],
+          [
+            "[Deep Sea DSE6120 MKIII](ref:DSE6120)",
+            "OP-D6",
+            {
+              "es": "Reino Unido",
+              "en": "United Kingdom"
+            },
+            {
+              "es": "Controlador de arranque automático por falla de red (AMF) con pantalla LCD",
+              "en": "Auto mains failure (AMF) start controller with LCD display"
+            },
+            {
+              "es": "18 modelos",
+              "en": "18 models"
+            }
+          ],
+          [
+            "[SmartGen HGM4020N](ref:HGM4020N)",
+            "OP-H4",
+            "China",
+            {
+              "es": "Controlador de grupo electrógeno serie HGM4000N",
+              "en": "HGM4000N series genset controller"
+            },
+            {
+              "es": "5 modelos",
+              "en": "5 models"
+            }
+          ]
+        ]
+      },
+      {
+        "titulo": {
+          "es": "Dimensiones y consumo",
+          "en": "Dimensions and fuel consumption"
+        },
+        "pestana": {
+          "es": "Dimensiones y consumo",
+          "en": "Dimensions and consumption"
+        },
+        "unidad": {
+          "es": "versiones",
+          "en": "versions"
+        },
+        "nota": {
+          "es": "Largo × ancho × alto. Consumo de combustible a 60 Hz según la carga. Ruido a 7 m (cabinado).",
+          "en": "Length × width × height. Fuel consumption at 60 Hz by load. Noise at 7 m (canopy)."
+        },
+        "columnas": [
+          {
+            "es": "Modelo",
+            "en": "Model"
+          },
+          {
+            "es": "Tipo",
+            "en": "Type"
+          },
+          "Standby (ESP) kVA",
+          {
+            "es": "Largo × ancho × alto",
+            "en": "Length × width × height"
+          },
+          {
+            "es": "Peso",
+            "en": "Weight"
+          },
+          {
+            "es": "Tanque",
+            "en": "Tank"
+          },
+          {
+            "es": "Ruido",
+            "en": "Noise"
+          },
+          {
+            "es": "Consumo 50 %",
+            "en": "Consumption 50 %"
+          },
+          {
+            "es": "Consumo 75 %",
+            "en": "Consumption 75 %"
+          },
+          {
+            "es": "Consumo 100 %",
+            "en": "Consumption 100 %"
+          }
+        ],
+        "filas": [
+          [
+            "CT-0028D",
+            {
+              "es": "Abierto",
+              "en": "Open"
+            },
+            "28",
+            "1650 × 700 × 1350 mm",
+            "560 kg",
+            "—",
+            "—",
+            "3,4 L/h",
+            "4,5 L/h",
+            "5,7 L/h"
+          ],
+          [
+            "CT-0028D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "28",
+            "2470 × 1100 × 1200 mm",
+            "1030 kg",
+            "100 L",
+            "65-78 dB(A)",
+            "3,4 L/h",
+            "4,5 L/h",
+            "5,7 L/h"
+          ],
+          [
+            "CT-0033D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "33",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—"
+          ],
+          [
+            "CT-0050D",
+            {
+              "es": "Abierto",
+              "en": "Open"
+            },
+            "50",
+            "1700 × 750 × 1350 mm",
+            "660 kg",
+            "120 L",
+            "—",
+            "6,2 L/h",
+            "8,4 L/h",
+            "10,7 L/h"
+          ],
+          [
+            "CT-0050D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "50",
+            "2570 × 1100 × 1200 mm",
+            "1050 kg",
+            "120 L",
+            "65-78 dB(A)",
+            "6,2 L/h",
+            "8,4 L/h",
+            "10,7 L/h"
+          ],
+          [
+            "CT-0075D",
+            {
+              "es": "Abierto",
+              "en": "Open"
+            },
+            "75",
+            "1750 × 750 × 1350 mm",
+            "720 kg",
+            "130 L",
+            "—",
+            "8,7 L/h",
+            "12,2 L/h",
+            "15,9 L/h"
+          ],
+          [
+            "CT-0075D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "75",
+            "2720 × 1140 × 1400 mm",
+            "1300 kg",
+            "210 L",
+            "65-78 dB(A)",
+            "8,7 L/h",
+            "12,2 L/h",
+            "15,9 L/h"
+          ],
+          [
+            "CT-0100D",
+            {
+              "es": "Abierto",
+              "en": "Open"
+            },
+            "100",
+            "1750 × 750 × 1350 mm",
+            "720 kg",
+            "160 L",
+            "—",
+            "10,8 L/h",
+            "15,3 L/h",
+            "20,1 L/h"
+          ],
+          [
+            "CT-0100D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "100",
+            "2720 × 1140 × 1400 mm",
+            "1300 kg",
+            "210 L",
+            "65-78 dB(A)",
+            "10,8 L/h",
+            "15,3 L/h",
+            "20,1 L/h"
+          ],
+          [
+            "CT-0125D",
+            {
+              "es": "Abierto",
+              "en": "Open"
+            },
+            "125",
+            "2100 × 800 × 1450 mm",
+            "820 kg",
+            "230 L",
+            "—",
+            "14,4 L/h",
+            "20,7 L/h",
+            "28,5 L/h"
+          ],
+          [
+            "CT-0125D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "125",
+            "3000 × 1140 × 1450 mm",
+            "1550 kg",
+            "300 L",
+            "65-78 dB(A)",
+            "14,4 L/h",
+            "20,7 L/h",
+            "28,5 L/h"
+          ],
+          [
+            "CT-0145D",
+            {
+              "es": "Abierto",
+              "en": "Open"
+            },
+            "145",
+            "2200 × 800 × 1450 mm",
+            "900 kg",
+            "250 L",
+            "—",
+            "16 L/h",
+            "23 L/h",
+            "31 L/h"
+          ],
+          [
+            "CT-0145D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "145",
+            "3470 × 1100 × 1500 mm",
+            "1650 kg",
+            "310 L",
+            "65-78 dB(A)",
+            "16 L/h",
+            "23 L/h",
+            "31 L/h"
+          ],
+          [
+            "CT-0165D",
+            {
+              "es": "Abierto",
+              "en": "Open"
+            },
+            "165",
+            "2250 × 800 × 1450 mm",
+            "1000 kg",
+            "270 L",
+            "—",
+            "18 L/h",
+            "25 L/h",
+            "34 L/h"
+          ],
+          [
+            "CT-0165D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "165",
+            "3470 × 1140 × 1500 mm",
+            "1750 kg",
+            "345 L",
+            "65-78 dB(A)",
+            "18 L/h",
+            "25 L/h",
+            "34 L/h"
+          ],
+          [
+            "CT-0188D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "188",
+            "3520 × 1140 × 1800 mm",
+            "1750 kg",
+            "400 L",
+            "65-78 dB(A)",
+            "19 L/h",
+            "28 L/h",
+            "38 L/h"
+          ],
+          [
+            "CT-0220D",
+            {
+              "es": "Abierto",
+              "en": "Open"
+            },
+            "220",
+            "2400 × 880 × 1550 mm",
+            "1400 kg",
+            "350 L",
+            "—",
+            "23 L/h",
+            "33 L/h",
+            "44 L/h"
+          ],
+          [
+            "CT-0220D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "220",
+            "3470 × 1140 × 1850 mm",
+            "2200 kg",
+            "400 L",
+            "65-78 dB(A)",
+            "23 L/h",
+            "33 L/h",
+            "44 L/h"
+          ],
+          [
+            "CT-0250D",
+            {
+              "es": "Abierto",
+              "en": "Open"
+            },
+            "250",
+            "2500 × 1000 × 1600 mm",
+            "1450 kg",
+            "400 L",
+            "—",
+            "25 L/h",
+            "37 L/h",
+            "49 L/h"
+          ],
+          [
+            "CT-0250D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "250",
+            "3720 × 1140 × 1850 mm",
+            "2370 kg",
+            "500 L",
+            "65-78 dB(A)",
+            "25 L/h",
+            "37 L/h",
+            "49 L/h"
+          ],
+          [
+            "CT-0300D",
+            {
+              "es": "Abierto",
+              "en": "Open"
+            },
+            "300",
+            "2550 × 1000 × 1670 mm",
+            "1600 kg",
+            "—",
+            "—",
+            "31 L/h",
+            "46 L/h",
+            "62 L/h"
+          ],
+          [
+            "CT-0300D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "300",
+            "3820 × 1140 × 2000 mm",
+            "2530 kg",
+            "500 L",
+            "65-78 dB(A)",
+            "31 L/h",
+            "46 L/h",
+            "62 L/h"
+          ],
+          [
+            "CT-0344D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "344",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—"
+          ],
+          [
+            "CT-0375D",
+            {
+              "es": "Abierto",
+              "en": "Open"
+            },
+            "375",
+            "3100 × 1100 × 1750 mm",
+            "3100 kg",
+            "640 L",
+            "—",
+            "44 L/h",
+            "61,7 L/h",
+            "80,5 L/h"
+          ],
+          [
+            "CT-0375D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "375",
+            "4150 × 1500 × 2100 mm",
+            "4150 kg",
+            "960 L",
+            "65-78 dB(A)",
+            "44 L/h",
+            "61,7 L/h",
+            "80,5 L/h"
+          ],
+          [
+            "CT-0438D",
+            {
+              "es": "Abierto",
+              "en": "Open"
+            },
+            "438",
+            "3000 × 1100 × 1750 mm",
+            "3300 kg",
+            "700 L",
+            "—",
+            "47 L/h",
+            "66 L/h",
+            "87 L/h"
+          ],
+          [
+            "CT-0438D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "438",
+            "4250 × 1500 × 2100 mm",
+            "4230 kg",
+            "1000 L",
+            "65-78 dB(A)",
+            "47 L/h",
+            "66 L/h",
+            "87 L/h"
+          ],
+          [
+            "CT-0525D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "525",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—"
+          ],
+          [
+            "CT-0600D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "600",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—"
+          ],
+          [
+            "CT-0625D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "625",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—"
+          ],
+          [
+            "CT-1250D",
+            {
+              "es": "Abierto",
+              "en": "Open"
+            },
+            "1250",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—"
+          ],
+          [
+            "CT-1250D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "1250",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—"
+          ],
+          [
+            "CT-1575D",
+            {
+              "es": "Abierto",
+              "en": "Open"
+            },
+            "1575",
+            "4800 × 2100 × 2400 mm",
+            "9100 kg",
+            "—",
+            "—",
+            "157 L/h",
+            "222 L/h",
+            "291 L/h"
+          ],
+          [
+            "CT-1575D",
+            {
+              "es": "Contenedor 40 ft",
+              "en": "40 ft container"
+            },
+            "1575",
+            "40 ft",
+            "15000 kg",
+            "—",
+            "≤ 85 dB(A)",
+            "157 L/h",
+            "222 L/h",
+            "291 L/h"
+          ],
+          [
+            "CL-0050D",
+            {
+              "es": "Abierto",
+              "en": "Open"
+            },
+            "50",
+            "1700 × 750 × 1350 mm",
+            "660 kg",
+            "120 L",
+            "—",
+            "6,2 L/h",
+            "8,4 L/h",
+            "10,7 L/h"
+          ],
+          [
+            "CL-0050D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "50",
+            "2570 × 1100 × 1200 mm",
+            "1050 kg",
+            "120 L",
+            "65-78 dB(A)",
+            "6,2 L/h",
+            "8,4 L/h",
+            "10,7 L/h"
+          ],
+          [
+            "CL-0075D",
+            {
+              "es": "Abierto",
+              "en": "Open"
+            },
+            "75",
+            "1750 × 750 × 1350 mm",
+            "720 kg",
+            "130 L",
+            "—",
+            "8,7 L/h",
+            "12,2 L/h",
+            "15,9 L/h"
+          ],
+          [
+            "CL-0075D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "75",
+            "2720 × 1140 × 1400 mm",
+            "1300 kg",
+            "210 L",
+            "65-78 dB(A)",
+            "8,7 L/h",
+            "12,2 L/h",
+            "15,9 L/h"
+          ],
+          [
+            "CL-0100D",
+            {
+              "es": "Abierto",
+              "en": "Open"
+            },
+            "100",
+            "1750 × 750 × 1350 mm",
+            "720 kg",
+            "160 L",
+            "—",
+            "10,8 L/h",
+            "15,3 L/h",
+            "20,1 L/h"
+          ],
+          [
+            "CL-0100D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "100",
+            "2720 × 1140 × 1400 mm",
+            "1300 kg",
+            "210 L",
+            "65-78 dB(A)",
+            "10,8 L/h",
+            "15,3 L/h",
+            "20,1 L/h"
+          ],
+          [
+            "CL-0125D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "125",
+            "3000 × 1140 × 1450 mm",
+            "1550 kg",
+            "300 L",
+            "65-78 dB(A)",
+            "14,4 L/h",
+            "20,7 L/h",
+            "28,5 L/h"
+          ],
+          [
+            "CL-0138D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "138",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—"
+          ],
+          [
+            "CL-0165D",
+            {
+              "es": "Abierto",
+              "en": "Open"
+            },
+            "165",
+            "2250 × 800 × 1450 mm",
+            "1000 kg",
+            "270 L",
+            "—",
+            "18 L/h",
+            "25 L/h",
+            "34 L/h"
+          ],
+          [
+            "CL-0165D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "165",
+            "3470 × 1140 × 1500 mm",
+            "1750 kg",
+            "345 L",
+            "65-78 dB(A)",
+            "18 L/h",
+            "25 L/h",
+            "34 L/h"
+          ],
+          [
+            "CL-0188D",
+            {
+              "es": "Abierto",
+              "en": "Open"
+            },
+            "188",
+            "2250 × 800 × 1450 mm",
+            "1000 kg",
+            "300 L",
+            "—",
+            "19 L/h",
+            "28 L/h",
+            "38 L/h"
+          ],
+          [
+            "CL-0188D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "188",
+            "3520 × 1140 × 1800 mm",
+            "1750 kg",
+            "400 L",
+            "65-78 dB(A)",
+            "19 L/h",
+            "28 L/h",
+            "38 L/h"
+          ],
+          [
+            "CL-0220D",
+            {
+              "es": "Abierto",
+              "en": "Open"
+            },
+            "220",
+            "2400 × 880 × 1550 mm",
+            "1400 kg",
+            "350 L",
+            "—",
+            "23 L/h",
+            "33 L/h",
+            "44 L/h"
+          ],
+          [
+            "CL-0220D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "220",
+            "3470 × 1140 × 1850 mm",
+            "2200 kg",
+            "400 L",
+            "65-78 dB(A)",
+            "23 L/h",
+            "33 L/h",
+            "44 L/h"
+          ],
+          [
+            "CL-0250D",
+            {
+              "es": "Abierto",
+              "en": "Open"
+            },
+            "250",
+            "2500 × 1000 × 1600 mm",
+            "1450 kg",
+            "400 L",
+            "—",
+            "25 L/h",
+            "37 L/h",
+            "49 L/h"
+          ],
+          [
+            "CL-0250D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "250",
+            "3720 × 1140 × 1850 mm",
+            "2370 kg",
+            "500 L",
+            "65-78 dB(A)",
+            "25 L/h",
+            "37 L/h",
+            "49 L/h"
+          ],
+          [
+            "CL-0300D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "300",
+            "3820 × 1140 × 2000 mm",
+            "2530 kg",
+            "500 L",
+            "65-78 dB(A)",
+            "31 L/h",
+            "46 L/h",
+            "62 L/h"
+          ],
+          [
+            "CL-0375D",
+            {
+              "es": "Abierto",
+              "en": "Open"
+            },
+            "375",
+            "3100 × 1100 × 1750 mm",
+            "3100 kg",
+            "640 L",
+            "—",
+            "44 L/h",
+            "61,7 L/h",
+            "80,5 L/h"
+          ],
+          [
+            "CL-0375D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "375",
+            "4150 × 1500 × 2100 mm",
+            "4150 kg",
+            "960 L",
+            "65-78 dB(A)",
+            "44 L/h",
+            "61,7 L/h",
+            "80,5 L/h"
+          ],
+          [
+            "CL-0600D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "600",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—"
+          ],
+          [
+            "CC-0033D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "33",
+            "2250 × 1000 × 1540 mm",
+            "1100 kg",
+            "80 L",
+            "85 dB(A)",
+            "—",
+            "—",
+            "8,6 L/h"
+          ],
+          [
+            "CC-0055D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "55",
+            "2950 × 1100 × 1250 mm",
+            "1502 kg",
+            "140 L",
+            "—",
+            "6,2 L/h",
+            "8,4 L/h",
+            "10,7 L/h"
+          ],
+          [
+            "CC-0165D",
+            {
+              "es": "Cabinado",
+              "en": "Canopy"
+            },
+            "165",
+            "2920 × 1050 × 1650 mm",
+            "1820 kg",
+            "8 h L",
+            "—",
+            "18 L/h",
+            "25 L/h",
+            "34 L/h"
+          ]
+        ],
+        "filtros": {
+          "activo": true,
+          "selectores": [
+            1
+          ],
+          "rangos": [
+            2
+          ]
+        }
+      },
+      {
+        "titulo": {
+          "es": "Tensiones y corriente nominal",
+          "en": "Voltages and rated current"
+        },
+        "pestana": {
+          "es": "Tensiones",
+          "en": "Voltages"
+        },
+        "unidad": {
+          "es": "filas",
+          "en": "rows"
+        },
+        "nota": {
+          "es": "Corriente nominal en potencia prime. La tensión se elige en el configurador; no forma parte del código.",
+          "en": "Rated current at prime power. Voltage is chosen in the configurator; it is not part of the code."
+        },
+        "columnas": [
+          {
+            "es": "Modelo",
+            "en": "Model"
+          },
+          "Standby (ESP) kVA",
+          {
+            "es": "Tensión",
+            "en": "Voltage"
+          },
+          {
+            "es": "Corriente nominal prime",
+            "en": "Prime rated current"
+          }
+        ],
+        "filas": [
+          [
+            "CT-0028D",
+            "28",
+            "380/220 V",
+            "43 A"
+          ],
+          [
+            "CT-0028D",
+            "28",
+            "440/254 V",
+            "37 A"
+          ],
+          [
+            "CT-0028D",
+            "28",
+            "220/127 V",
+            "74 A"
+          ],
+          [
+            "CT-0028D",
+            "28",
+            "230/132 V",
+            "70 A"
+          ],
+          [
+            "CT-0033D",
+            "33",
+            "208/120 V",
+            "83,3 A"
+          ],
+          [
+            "CT-0033D",
+            "33",
+            "220/127 V",
+            "78,7 A"
+          ],
+          [
+            "CT-0033D",
+            "33",
+            "380/220 V",
+            "45,6 A"
+          ],
+          [
+            "CT-0033D",
+            "33",
+            "400/230 V",
+            "43,3 A"
+          ],
+          [
+            "CT-0033D",
+            "33",
+            "440/254 V",
+            "39,4 A"
+          ],
+          [
+            "CT-0033D",
+            "33",
+            "480/277 V",
+            "36,1 A"
+          ],
+          [
+            "CT-0033D",
+            "33",
+            "600 V",
+            "28,9 A"
+          ],
+          [
+            "CT-0050D",
+            "50",
+            "380/220 V",
+            "68,4 A"
+          ],
+          [
+            "CT-0050D",
+            "50",
+            "440/254 V",
+            "59,0 A"
+          ],
+          [
+            "CT-0050D",
+            "50",
+            "220/127 V",
+            "118,1 A"
+          ],
+          [
+            "CT-0050D",
+            "50",
+            "230/132 V",
+            "113,0 A"
+          ],
+          [
+            "CT-0075D",
+            "75",
+            "380/220 V",
+            "102,6 A"
+          ],
+          [
+            "CT-0075D",
+            "75",
+            "440/254 V",
+            "88,6 A"
+          ],
+          [
+            "CT-0075D",
+            "75",
+            "220/127 V",
+            "177,1 A"
+          ],
+          [
+            "CT-0075D",
+            "75",
+            "230/132 V",
+            "169,4 A"
+          ],
+          [
+            "CT-0100D",
+            "100",
+            "380/220 V",
+            "136,7 A"
+          ],
+          [
+            "CT-0100D",
+            "100",
+            "440/254 V",
+            "118,1 A"
+          ],
+          [
+            "CT-0100D",
+            "100",
+            "220/127 V",
+            "236,2 A"
+          ],
+          [
+            "CT-0100D",
+            "100",
+            "230/132 V",
+            "225,9 A"
+          ],
+          [
+            "CT-0125D",
+            "125",
+            "380/220 V",
+            "170,9 A"
+          ],
+          [
+            "CT-0125D",
+            "125",
+            "440/254 V",
+            "147,6 A"
+          ],
+          [
+            "CT-0125D",
+            "125",
+            "220/127 V",
+            "295,2 A"
+          ],
+          [
+            "CT-0125D",
+            "125",
+            "230/132 V",
+            "282,4 A"
+          ],
+          [
+            "CT-0145D",
+            "145",
+            "380/220 V",
+            "205,1 A"
+          ],
+          [
+            "CT-0145D",
+            "145",
+            "440/254 V",
+            "177,1 A"
+          ],
+          [
+            "CT-0145D",
+            "145",
+            "220/127 V",
+            "354,3 A"
+          ],
+          [
+            "CT-0145D",
+            "145",
+            "230/132 V",
+            "338,9 A"
+          ],
+          [
+            "CT-0165D",
+            "165",
+            "380/220 V",
+            "227,9 A"
+          ],
+          [
+            "CT-0165D",
+            "165",
+            "440/254 V",
+            "196,8 A"
+          ],
+          [
+            "CT-0165D",
+            "165",
+            "220/127 V",
+            "393,7 A"
+          ],
+          [
+            "CT-0165D",
+            "165",
+            "230/132 V",
+            "376,5 A"
+          ],
+          [
+            "CT-0188D",
+            "188",
+            "380/220 V",
+            "258,3 A"
+          ],
+          [
+            "CT-0188D",
+            "188",
+            "440/254 V",
+            "223,1 A"
+          ],
+          [
+            "CT-0188D",
+            "188",
+            "220/127 V",
+            "446,1 A"
+          ],
+          [
+            "CT-0188D",
+            "188",
+            "230/132 V",
+            "426,7 A"
+          ],
+          [
+            "CT-0220D",
+            "220",
+            "380/220 V",
+            "303,9 A"
+          ],
+          [
+            "CT-0220D",
+            "220",
+            "440/254 V",
+            "262,4 A"
+          ],
+          [
+            "CT-0220D",
+            "220",
+            "220/127 V",
+            "524,9 A"
+          ],
+          [
+            "CT-0220D",
+            "220",
+            "230/132 V",
+            "502,1 A"
+          ],
+          [
+            "CT-0250D",
+            "250",
+            "380/220 V",
+            "341,9 A"
+          ],
+          [
+            "CT-0250D",
+            "250",
+            "440/254 V",
+            "295,2 A"
+          ],
+          [
+            "CT-0250D",
+            "250",
+            "220/127 V",
+            "590,5 A"
+          ],
+          [
+            "CT-0250D",
+            "250",
+            "230/132 V",
+            "564,8 A"
+          ],
+          [
+            "CT-0300D",
+            "300",
+            "380/220 V",
+            "417,8 A"
+          ],
+          [
+            "CT-0300D",
+            "300",
+            "440/254 V",
+            "360,9 A"
+          ],
+          [
+            "CT-0300D",
+            "300",
+            "220/127 V",
+            "721,7 A"
+          ],
+          [
+            "CT-0300D",
+            "300",
+            "230/132 V",
+            "690,3 A"
+          ],
+          [
+            "CT-0344D",
+            "344",
+            "220/127 V",
+            "821,4 A"
+          ],
+          [
+            "CT-0344D",
+            "344",
+            "230/132 V",
+            "785,7 A"
+          ],
+          [
+            "CT-0344D",
+            "344",
+            "380/220 V",
+            "475,6 A"
+          ],
+          [
+            "CT-0344D",
+            "344",
+            "440/254 V",
+            "410,7 A"
+          ],
+          [
+            "CT-0375D",
+            "375",
+            "380/220 V",
+            "522,3 A"
+          ],
+          [
+            "CT-0375D",
+            "375",
+            "440/254 V",
+            "451,1 A"
+          ],
+          [
+            "CT-0375D",
+            "375",
+            "220/127 V",
+            "902,1 A"
+          ],
+          [
+            "CT-0375D",
+            "375",
+            "230/132 V",
+            "862,9 A"
+          ],
+          [
+            "CT-0438D",
+            "438",
+            "380/220 V",
+            "598,3 A"
+          ],
+          [
+            "CT-0438D",
+            "438",
+            "440/254 V",
+            "516,7 A"
+          ],
+          [
+            "CT-0438D",
+            "438",
+            "220/127 V",
+            "1033,4 A"
+          ],
+          [
+            "CT-0438D",
+            "438",
+            "230/132 V",
+            "988,4 A"
+          ],
+          [
+            "CT-0525D",
+            "525",
+            "220/127 V",
+            "1246,6 A"
+          ],
+          [
+            "CT-0525D",
+            "525",
+            "230/132 V",
+            "1192,4 A"
+          ],
+          [
+            "CT-0525D",
+            "525",
+            "380/220 V",
+            "721,7 A"
+          ],
+          [
+            "CT-0525D",
+            "525",
+            "440/254 V",
+            "623,3 A"
+          ],
+          [
+            "CT-0600D",
+            "600",
+            "220/127 V",
+            "1443,4 A"
+          ],
+          [
+            "CT-0600D",
+            "600",
+            "230/132 V",
+            "1380,6 A"
+          ],
+          [
+            "CT-0600D",
+            "600",
+            "380/220 V",
+            "835,6 A"
+          ],
+          [
+            "CT-0600D",
+            "600",
+            "440/254 V",
+            "721,7 A"
+          ],
+          [
+            "CT-0625D",
+            "625",
+            "220/127 V",
+            "1477,5 A"
+          ],
+          [
+            "CT-0625D",
+            "625",
+            "230/132 V",
+            "1413,3 A"
+          ],
+          [
+            "CT-0625D",
+            "625",
+            "380/220 V",
+            "855,4 A"
+          ],
+          [
+            "CT-0625D",
+            "625",
+            "440/254 V",
+            "738,7 A"
+          ],
+          [
+            "CT-1250D",
+            "1250",
+            "440/254 V",
+            "1476,2 A"
+          ],
+          [
+            "CT-1575D",
+            "1575",
+            "380/220 V",
+            "2089,0 A"
+          ],
+          [
+            "CT-1575D",
+            "1575",
+            "440/254 V",
+            "1804,0 A"
+          ],
+          [
+            "CT-1575D",
+            "1575",
+            "220/127 V",
+            "3608,5 A"
+          ],
+          [
+            "CT-1575D",
+            "1575",
+            "230/132 V",
+            "3451,7 A"
+          ],
+          [
+            "CL-0050D",
+            "50",
+            "380/220 V",
+            "68,4 A"
+          ],
+          [
+            "CL-0050D",
+            "50",
+            "440/254 V",
+            "59,0 A"
+          ],
+          [
+            "CL-0050D",
+            "50",
+            "220/127 V",
+            "118,1 A"
+          ],
+          [
+            "CL-0050D",
+            "50",
+            "230/132 V",
+            "113,0 A"
+          ],
+          [
+            "CL-0075D",
+            "75",
+            "380/220 V",
+            "102,6 A"
+          ],
+          [
+            "CL-0075D",
+            "75",
+            "440/254 V",
+            "88,6 A"
+          ],
+          [
+            "CL-0075D",
+            "75",
+            "220/127 V",
+            "177,1 A"
+          ],
+          [
+            "CL-0075D",
+            "75",
+            "230/132 V",
+            "169,4 A"
+          ],
+          [
+            "CL-0100D",
+            "100",
+            "380/220 V",
+            "136,7 A"
+          ],
+          [
+            "CL-0100D",
+            "100",
+            "440/254 V",
+            "118,1 A"
+          ],
+          [
+            "CL-0100D",
+            "100",
+            "220/127 V",
+            "236,2 A"
+          ],
+          [
+            "CL-0100D",
+            "100",
+            "230/132 V",
+            "225,9 A"
+          ],
+          [
+            "CL-0125D",
+            "125",
+            "380/220 V",
+            "170,9 A"
+          ],
+          [
+            "CL-0125D",
+            "125",
+            "440/254 V",
+            "147,6 A"
+          ],
+          [
+            "CL-0125D",
+            "125",
+            "220/127 V",
+            "295,2 A"
+          ],
+          [
+            "CL-0125D",
+            "125",
+            "230/132 V",
+            "282,4 A"
+          ],
+          [
+            "CL-0138D",
+            "138",
+            "220/127 V",
+            "328,0 A"
+          ],
+          [
+            "CL-0138D",
+            "138",
+            "230/132 V",
+            "313,8 A"
+          ],
+          [
+            "CL-0138D",
+            "138",
+            "380/220 V",
+            "189,9 A"
+          ],
+          [
+            "CL-0138D",
+            "138",
+            "440/254 V",
+            "164,0 A"
+          ],
+          [
+            "CL-0165D",
+            "165",
+            "380/220 V",
+            "227,9 A"
+          ],
+          [
+            "CL-0165D",
+            "165",
+            "440/254 V",
+            "196,8 A"
+          ],
+          [
+            "CL-0165D",
+            "165",
+            "220/127 V",
+            "393,7 A"
+          ],
+          [
+            "CL-0165D",
+            "165",
+            "230/132 V",
+            "376,5 A"
+          ],
+          [
+            "CL-0188D",
+            "188",
+            "380/220 V",
+            "258,3 A"
+          ],
+          [
+            "CL-0188D",
+            "188",
+            "440/254 V",
+            "223,1 A"
+          ],
+          [
+            "CL-0188D",
+            "188",
+            "220/127 V",
+            "446,1 A"
+          ],
+          [
+            "CL-0188D",
+            "188",
+            "230/132 V",
+            "426,7 A"
+          ],
+          [
+            "CL-0220D",
+            "220",
+            "380/220 V",
+            "303,9 A"
+          ],
+          [
+            "CL-0220D",
+            "220",
+            "440/254 V",
+            "262,4 A"
+          ],
+          [
+            "CL-0220D",
+            "220",
+            "220/127 V",
+            "524,9 A"
+          ],
+          [
+            "CL-0220D",
+            "220",
+            "230/132 V",
+            "502,1 A"
+          ],
+          [
+            "CL-0250D",
+            "250",
+            "380/220 V",
+            "341,9 A"
+          ],
+          [
+            "CL-0250D",
+            "250",
+            "440/254 V",
+            "295,2 A"
+          ],
+          [
+            "CL-0250D",
+            "250",
+            "220/127 V",
+            "590,5 A"
+          ],
+          [
+            "CL-0250D",
+            "250",
+            "230/132 V",
+            "564,8 A"
+          ],
+          [
+            "CL-0300D",
+            "300",
+            "380/220 V",
+            "417,8 A"
+          ],
+          [
+            "CL-0300D",
+            "300",
+            "440/254 V",
+            "360,9 A"
+          ],
+          [
+            "CL-0300D",
+            "300",
+            "220/127 V",
+            "721,7 A"
+          ],
+          [
+            "CL-0300D",
+            "300",
+            "230/132 V",
+            "690,3 A"
+          ],
+          [
+            "CL-0375D",
+            "375",
+            "380/220 V",
+            "522,3 A"
+          ],
+          [
+            "CL-0375D",
+            "375",
+            "440/254 V",
+            "451,1 A"
+          ],
+          [
+            "CL-0375D",
+            "375",
+            "220/127 V",
+            "902,1 A"
+          ],
+          [
+            "CL-0375D",
+            "375",
+            "230/132 V",
+            "862,9 A"
+          ],
+          [
+            "CL-0600D",
+            "600",
+            "220/127 V",
+            "1443,4 A"
+          ],
+          [
+            "CL-0600D",
+            "600",
+            "230/132 V",
+            "1380,6 A"
+          ],
+          [
+            "CL-0600D",
+            "600",
+            "380/220 V",
+            "835,6 A"
+          ],
+          [
+            "CL-0600D",
+            "600",
+            "440/254 V",
+            "721,7 A"
+          ],
+          [
+            "CC-0033D",
+            "33",
+            "220/127 V",
+            "78 A"
+          ],
+          [
+            "CC-0055D",
+            "55",
+            "208/120 V",
+            "138,8 A"
+          ],
+          [
+            "CC-0055D",
+            "55",
+            "220/127 V",
+            "131,2 A"
+          ],
+          [
+            "CC-0055D",
+            "55",
+            "380/220 V",
+            "76,0 A"
+          ],
+          [
+            "CC-0055D",
+            "55",
+            "440/254 V",
+            "65,6 A"
+          ],
+          [
+            "CC-0055D",
+            "55",
+            "480/277 V",
+            "60,1 A"
+          ],
+          [
+            "CC-0165D",
+            "165",
+            "220/127 V",
+            "393,6 A"
+          ],
+          [
+            "CC-0165D",
+            "165",
+            "440/254 V",
+            "196,8 A"
+          ]
+        ],
+        "filtros": {
+          "activo": true,
+          "selectores": [
+            2
+          ],
+          "rangos": [
+            1
+          ]
+        }
+      },
+      {
+        "titulo": {
+          "es": "Opciones de fábrica OP-xx",
+          "en": "Factory options OP-xx"
+        },
+        "pestana": {
+          "es": "Opciones OP-xx",
+          "en": "OP-xx options"
+        },
+        "unidad": {
+          "es": "opciones",
+          "en": "options"
+        },
+        "nota": {
+          "es": "Se marcan en el configurador y aparecen en el código como +OP-xx. Su alcance se confirma con fábrica en la cotización.",
+          "en": "Selected in the configurator; they appear in the code as +OP-xx. Scope is confirmed by the factory in the quotation."
+        },
+        "columnas": [
+          {
+            "es": "Código",
+            "en": "Code"
+          },
+          {
+            "es": "Opción",
+            "en": "Option"
+          },
+          {
+            "es": "Grupo",
+            "en": "Group"
+          },
+          {
+            "es": "Disponible en",
+            "en": "Available on"
+          }
+        ],
+        "filas": [
+          [
+            "OP-HG",
+            {
+              "es": "Protectores térmicos del motor",
+              "en": "Engine heat guards"
+            },
+            {
+              "es": "Motor y refrigeración",
+              "en": "Engine & cooling"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-LC",
+            {
+              "es": "Alarma y parada por bajo nivel de refrigerante",
+              "en": "Low coolant level alarm and shutdown"
+            },
+            {
+              "es": "Motor y refrigeración",
+              "en": "Engine & cooling"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-HR",
+            {
+              "es": "Radiador de alta temperatura y anticorrosivo",
+              "en": "High temperature and anti-erosion radiator"
+            },
+            {
+              "es": "Motor y refrigeración",
+              "en": "Engine & cooling"
+            },
+            {
+              "es": "Solo grupo abierto",
+              "en": "Open sets only"
+            }
+          ],
+          [
+            "OP-AF",
+            {
+              "es": "Anticongelante al 50 % (−36 °C)",
+              "en": "50 % antifreeze (−36 °C)"
+            },
+            {
+              "es": "Motor y refrigeración",
+              "en": "Engine & cooling"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-DF",
+            {
+              "es": "Filtro de aire doble de servicio pesado",
+              "en": "Double heavy duty air filters"
+            },
+            {
+              "es": "Motor y refrigeración",
+              "en": "Engine & cooling"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-SF",
+            {
+              "es": "Filtros de aire, combustible y aceite de repuesto",
+              "en": "Spare air, fuel and oil filters"
+            },
+            {
+              "es": "Motor y refrigeración",
+              "en": "Engine & cooling"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-JW",
+            {
+              "es": "Calentador de refrigerante 220/240 V",
+              "en": "Coolant heater 220/240 V"
+            },
+            {
+              "es": "Motor y refrigeración",
+              "en": "Engine & cooling"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-OH",
+            {
+              "es": "Calentador de aceite para clima frío",
+              "en": "Lube oil heater for cold weather"
+            },
+            {
+              "es": "Motor y refrigeración",
+              "en": "Engine & cooling"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-RS",
+            {
+              "es": "Silenciador residencial para grupo abierto",
+              "en": "Residential silencer for open set"
+            },
+            {
+              "es": "Escape",
+              "en": "Exhaust"
+            },
+            {
+              "es": "Solo grupo abierto",
+              "en": "Open sets only"
+            }
+          ],
+          [
+            "OP-SS",
+            {
+              "es": "Silenciador y kit de escape en acero inoxidable",
+              "en": "Stainless steel silencer and kit"
+            },
+            {
+              "es": "Escape",
+              "en": "Exhaust"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-HP",
+            {
+              "es": "Guarda de protección térmica del escape",
+              "en": "Exhaust heat protection guard"
+            },
+            {
+              "es": "Escape",
+              "en": "Exhaust"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-ET",
+            {
+              "es": "Tanque de combustible externo independiente",
+              "en": "Separate external fuel tank"
+            },
+            {
+              "es": "Combustible, aceite y base",
+              "en": "Fuel, oil & base"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-WS",
+            {
+              "es": "Separador de agua y combustible",
+              "en": "Water-fuel separator"
+            },
+            {
+              "es": "Combustible, aceite y base",
+              "en": "Fuel, oil & base"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-TV",
+            {
+              "es": "Válvula de combustible de tres vías",
+              "en": "3-way fuel valve"
+            },
+            {
+              "es": "Combustible, aceite y base",
+              "en": "Fuel, oil & base"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-BV",
+            {
+              "es": "Válvula de bypass manual",
+              "en": "Manual bypass valve"
+            },
+            {
+              "es": "Combustible, aceite y base",
+              "en": "Fuel, oil & base"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-MT",
+            {
+              "es": "Tanque de reposición de aceite",
+              "en": "Lube oil make-up tank"
+            },
+            {
+              "es": "Combustible, aceite y base",
+              "en": "Fuel, oil & base"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-DP",
+            {
+              "es": "Bomba de drenaje de aceite",
+              "en": "Lube oil drain pump"
+            },
+            {
+              "es": "Combustible, aceite y base",
+              "en": "Fuel, oil & base"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-FL",
+            {
+              "es": "Sensor de nivel de combustible",
+              "en": "Fuel level sensor"
+            },
+            {
+              "es": "Combustible, aceite y base",
+              "en": "Fuel, oil & base"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-FC",
+            {
+              "es": "Enfriador de combustible",
+              "en": "Fuel cooler"
+            },
+            {
+              "es": "Combustible, aceite y base",
+              "en": "Fuel, oil & base"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-RF",
+            {
+              "es": "Suministro remoto automático de combustible con alarma y parada por bajo nivel",
+              "en": "Automatic remote fuel supply with low fuel level alarm and shutdown"
+            },
+            {
+              "es": "Combustible, aceite y base",
+              "en": "Fuel, oil & base"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-VI",
+            {
+              "es": "Aislamiento de vibración adicional",
+              "en": "Additional vibration isolation"
+            },
+            {
+              "es": "Combustible, aceite y base",
+              "en": "Fuel, oil & base"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-BB",
+            {
+              "es": "Batería de arranque de mayor capacidad (−17 °C)",
+              "en": "Bulk starting battery (−17 °C)"
+            },
+            {
+              "es": "Arranque, control e interruptores",
+              "en": "Starting, control & breakers"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-BS",
+            {
+              "es": "Seccionador de batería",
+              "en": "Battery removal switch"
+            },
+            {
+              "es": "Arranque, control e interruptores",
+              "en": "Starting, control & breakers"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-BH",
+            {
+              "es": "Calentador de batería",
+              "en": "Battery heater"
+            },
+            {
+              "es": "Arranque, control e interruptores",
+              "en": "Starting, control & breakers"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-LA",
+            {
+              "es": "Señalización audible y visible montada",
+              "en": "Mounted audible and visible signalling"
+            },
+            {
+              "es": "Arranque, control e interruptores",
+              "en": "Starting, control & breakers"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-PC",
+            {
+              "es": "Cubierta del panel de control",
+              "en": "Control panel cover"
+            },
+            {
+              "es": "Arranque, control e interruptores",
+              "en": "Starting, control & breakers"
+            },
+            {
+              "es": "Hasta 80 kVA",
+              "en": "Up to 80 kVA"
+            }
+          ],
+          [
+            "OP-M3",
+            {
+              "es": "Interruptor motorizado de 3 polos",
+              "en": "3-pole motorized circuit breaker"
+            },
+            {
+              "es": "Arranque, control e interruptores",
+              "en": "Starting, control & breakers"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-M4",
+            {
+              "es": "Interruptor motorizado de 4 polos",
+              "en": "4-pole motorized circuit breaker"
+            },
+            {
+              "es": "Arranque, control e interruptores",
+              "en": "Starting, control & breakers"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-AB",
+            {
+              "es": "Interruptor ACB de 3 polos",
+              "en": "3-pole ACB"
+            },
+            {
+              "es": "Arranque, control e interruptores",
+              "en": "Starting, control & breakers"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-P4",
+            {
+              "es": "Interruptor MCCB de 4 polos",
+              "en": "4-pole MCCB"
+            },
+            {
+              "es": "Arranque, control e interruptores",
+              "en": "Starting, control & breakers"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-LP",
+            {
+              "es": "Interruptor de protección contra fugas",
+              "en": "Leakage protection switch"
+            },
+            {
+              "es": "Arranque, control e interruptores",
+              "en": "Starting, control & breakers"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-SL",
+            {
+              "es": "Estator de 12 terminales (cambio de tensión)",
+              "en": "12-lead stator (voltage change)"
+            },
+            {
+              "es": "Alternador",
+              "en": "Alternator"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-AI",
+            {
+              "es": "Filtros en las entradas y salidas de aire",
+              "en": "Air inlet and outlet filters"
+            },
+            {
+              "es": "Alternador",
+              "en": "Alternator"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-CO",
+            {
+              "es": "Alternador tipo costero (tratamiento y pintura)",
+              "en": "Coastal type alternator (treatment and painting)"
+            },
+            {
+              "es": "Alternador",
+              "en": "Alternator"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-PM",
+            {
+              "es": "Excitación PMG o auxiliar",
+              "en": "PMG or auxiliary excitation"
+            },
+            {
+              "es": "Alternador",
+              "en": "Alternator"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-AR",
+            {
+              "es": "Excitación AREP",
+              "en": "AREP excitation"
+            },
+            {
+              "es": "Alternador",
+              "en": "Alternator"
+            },
+            {
+              "es": "Solo alternador Leroy Somer",
+              "en": "Leroy Somer alternator only"
+            }
+          ],
+          [
+            "OP-ST",
+            {
+              "es": "Bobina de disparo (shunt trip)",
+              "en": "Shunt trip"
+            },
+            {
+              "es": "Alternador",
+              "en": "Alternator"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-EP",
+            {
+              "es": "Potenciómetro exterior",
+              "en": "Exterior potentiometer"
+            },
+            {
+              "es": "Alternador",
+              "en": "Alternator"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-AX",
+            {
+              "es": "Contactos auxiliares y doble rodamiento",
+              "en": "Auxiliary contacts and double bearing"
+            },
+            {
+              "es": "Alternador",
+              "en": "Alternator"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-AH",
+            {
+              "es": "Calentador anticondensación",
+              "en": "Anti-condensation heater"
+            },
+            {
+              "es": "Alternador",
+              "en": "Alternator"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-TP",
+            {
+              "es": "Protección térmica del estator",
+              "en": "Stator thermal protection"
+            },
+            {
+              "es": "Alternador",
+              "en": "Alternator"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-QD",
+            {
+              "es": "Kit de caída en cuadratura (quadrature droop)",
+              "en": "Quadrature droop kit"
+            },
+            {
+              "es": "Alternador",
+              "en": "Alternator"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-C2",
+            {
+              "es": "Contenedor ISO de 20 ft",
+              "en": "ISO 20 ft container"
+            },
+            {
+              "es": "Cabina",
+              "en": "Canopy"
+            },
+            {
+              "es": "Solo grupo cabinado",
+              "en": "Canopy sets only"
+            }
+          ],
+          [
+            "OP-C4",
+            {
+              "es": "Contenedor ISO de 40 ft",
+              "en": "ISO 40 ft container"
+            },
+            {
+              "es": "Cabina",
+              "en": "Canopy"
+            },
+            {
+              "es": "Solo grupo cabinado",
+              "en": "Canopy sets only"
+            }
+          ],
+          [
+            "OP-LH",
+            {
+              "es": "Cerraduras y bisagras de acero inoxidable",
+              "en": "Stainless steel locks and hinges"
+            },
+            {
+              "es": "Cabina",
+              "en": "Canopy"
+            },
+            {
+              "es": "Solo grupo cabinado",
+              "en": "Canopy sets only"
+            }
+          ],
+          [
+            "OP-MP",
+            {
+              "es": "Pintura clase marina u otra pintura especial",
+              "en": "Marine class or other special painting"
+            },
+            {
+              "es": "Varios",
+              "en": "Miscellaneous"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-EW",
+            {
+              "es": "Garantía extendida",
+              "en": "Extended warranty"
+            },
+            {
+              "es": "Varios",
+              "en": "Miscellaneous"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-FT",
+            {
+              "es": "Prueba de fábrica extendida",
+              "en": "Extended factory test"
+            },
+            {
+              "es": "Varios",
+              "en": "Miscellaneous"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-AS",
+            {
+              "es": "Sensores adicionales",
+              "en": "Additional sensors"
+            },
+            {
+              "es": "Varios",
+              "en": "Miscellaneous"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-TR",
+            {
+              "es": "Tráiler para uso fuera de carretera",
+              "en": "Off-road trailer"
+            },
+            {
+              "es": "Varios",
+              "en": "Miscellaneous"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-FE",
+            {
+              "es": "Extintor de incendios montado",
+              "en": "Mounted fire extinguisher"
+            },
+            {
+              "es": "Varios",
+              "en": "Miscellaneous"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-TK",
+            {
+              "es": "Kit de herramientas",
+              "en": "Tool kit"
+            },
+            {
+              "es": "Varios",
+              "en": "Miscellaneous"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-OM",
+            {
+              "es": "Manual de operación adicional",
+              "en": "Additional operation manual"
+            },
+            {
+              "es": "Varios",
+              "en": "Miscellaneous"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-WC",
+            {
+              "es": "Empaque en caja de madera",
+              "en": "Wooden case packaging"
+            },
+            {
+              "es": "Varios",
+              "en": "Miscellaneous"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-CE",
+            {
+              "es": "Características CE adicionales",
+              "en": "Additional CE features"
+            },
+            {
+              "es": "Varios",
+              "en": "Miscellaneous"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-WN",
+            {
+              "es": "DSEWebNet Gateway DSE890 · 3G (GSM), Ethernet y GPS",
+              "en": "DSEWebNet Gateway DSE890 · 3G (GSM), Ethernet and GPS"
+            },
+            {
+              "es": "Monitoreo remoto y electrónica de control",
+              "en": "Remote monitoring & control electronics"
+            },
+            {
+              "es": "Con controlador Deep Sea",
+              "en": "With Deep Sea controller"
+            }
+          ],
+          [
+            "OP-WE",
+            {
+              "es": "DSEWebNet Gateway DSE891 · solo Ethernet",
+              "en": "DSEWebNet Gateway DSE891 · Ethernet only"
+            },
+            {
+              "es": "Monitoreo remoto y electrónica de control",
+              "en": "Remote monitoring & control electronics"
+            },
+            {
+              "es": "Con controlador Deep Sea",
+              "en": "With Deep Sea controller"
+            }
+          ],
+          [
+            "OP-AV",
+            {
+              "es": "Regulador digital de tensión DSEA109 (AVR con CAN y PMG)",
+              "en": "DSEA109 digital automatic voltage regulator (AVR with CAN and PMG)"
+            },
+            {
+              "es": "Monitoreo remoto y electrónica de control",
+              "en": "Remote monitoring & control electronics"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ],
+          [
+            "OP-X1",
+            {
+              "es": "Módulo de expansión de entradas DSE2130 (DSENet)",
+              "en": "DSE2130 input expansion module (DSENet)"
+            },
+            {
+              "es": "Monitoreo remoto y electrónica de control",
+              "en": "Remote monitoring & control electronics"
+            },
+            {
+              "es": "Con controlador Deep Sea",
+              "en": "With Deep Sea controller"
+            }
+          ],
+          [
+            "OP-X2",
+            {
+              "es": "Módulo de expansión de salidas DSE2157 (DSENet)",
+              "en": "DSE2157 output expansion module (DSENet)"
+            },
+            {
+              "es": "Monitoreo remoto y electrónica de control",
+              "en": "Remote monitoring & control electronics"
+            },
+            {
+              "es": "Con controlador Deep Sea",
+              "en": "With Deep Sea controller"
+            }
+          ],
+          [
+            "OP-X3",
+            {
+              "es": "Anunciador LED remoto DSE2548 (DSENet)",
+              "en": "DSE2548 remote LED annunciator (DSENet)"
+            },
+            {
+              "es": "Monitoreo remoto y electrónica de control",
+              "en": "Remote monitoring & control electronics"
+            },
+            {
+              "es": "Con controlador Deep Sea",
+              "en": "With Deep Sea controller"
+            }
+          ],
+          [
+            "OP-AT",
+            {
+              "es": "Transferencia automática (ATS) de 4 polos, gabinete IP42",
+              "en": "4-pole automatic transfer switch (ATS), IP42 enclosure"
+            },
+            {
+              "es": "Transferencia",
+              "en": "Transfer switch"
+            },
+            {
+              "es": "Todos los modelos con ficha completa",
+              "en": "All models with full data"
+            }
+          ]
+        ],
+        "filtros": {
+          "activo": true,
+          "selectores": [
+            2,
+            3
+          ]
+        }
+      }
+    ],
+    "relacionados": {
+      "subtitulo": {
+        "es": "Los componentes de los grupos electrógenos INGPRO · Powered by Cummins.",
+        "en": "Components of INGPRO · Powered by Cummins generator sets."
+      },
+      "grupos": [
+        {
+          "tipo": "componentes",
+          "titulo": {
+            "es": "Motores Cummins",
+            "en": "Cummins engines"
+          },
+          "items": [
+            {
+              "ref": "4B3.9-G11",
+              "etiqueta": {
+                "es": "Motor",
+                "en": "Engine"
+              },
+              "nota": "CT-0028D"
+            },
+            {
+              "ref": "4B3.9-G2",
+              "etiqueta": {
+                "es": "Motor",
+                "en": "Engine"
+              },
+              "nota": "CT-0033D, CC-0033D"
+            },
+            {
+              "ref": "4BT3.9-G2",
+              "etiqueta": {
+                "es": "Motor",
+                "en": "Engine"
+              },
+              "nota": "CT-0050D, CL-0050D, CC-0055D"
+            },
+            {
+              "ref": "4BTA3.9-G11",
+              "etiqueta": {
+                "es": "Motor",
+                "en": "Engine"
+              },
+              "nota": "CT-0100D, CL-0100D"
+            },
+            {
+              "ref": "4BTA3.9-G2",
+              "etiqueta": {
+                "es": "Motor",
+                "en": "Engine"
+              },
+              "nota": "CT-0075D, CL-0075D"
+            },
+            {
+              "ref": "6BT5.9-G2",
+              "etiqueta": {
+                "es": "Motor",
+                "en": "Engine"
+              },
+              "nota": "CT-0125D, CL-0125D, CL-0138D"
+            },
+            {
+              "ref": "6BTA5.9-G2",
+              "etiqueta": {
+                "es": "Motor",
+                "en": "Engine"
+              },
+              "nota": "CT-0145D"
+            },
+            {
+              "ref": "6BTAA5.9-G12",
+              "etiqueta": {
+                "es": "Motor",
+                "en": "Engine"
+              },
+              "nota": "CT-0188D, CL-0188D"
+            },
+            {
+              "ref": "6BTAA5.9-G2",
+              "etiqueta": {
+                "es": "Motor",
+                "en": "Engine"
+              },
+              "nota": "CT-0165D, CL-0165D, CC-0165D"
+            },
+            {
+              "ref": "6CTA8.3-G2",
+              "etiqueta": {
+                "es": "Motor",
+                "en": "Engine"
+              },
+              "nota": "CT-0220D, CL-0220D"
+            },
+            {
+              "ref": "6CTAA8.3-G2",
+              "etiqueta": {
+                "es": "Motor",
+                "en": "Engine"
+              },
+              "nota": "CT-0250D, CL-0250D"
+            },
+            {
+              "ref": "6LTAA8.9-G3",
+              "etiqueta": {
+                "es": "Motor",
+                "en": "Engine"
+              },
+              "nota": "CT-0300D, CL-0300D"
+            },
+            {
+              "ref": "KTA19-G3A",
+              "etiqueta": {
+                "es": "Motor",
+                "en": "Engine"
+              },
+              "nota": "CT-0625D"
+            },
+            {
+              "ref": "KTA38-G4",
+              "etiqueta": {
+                "es": "Motor",
+                "en": "Engine"
+              },
+              "nota": "CT-1250D"
+            },
+            {
+              "ref": "KTA50-G3",
+              "etiqueta": {
+                "es": "Motor",
+                "en": "Engine"
+              },
+              "nota": "CT-1575D"
+            },
+            {
+              "ref": "NTA855-G1",
+              "etiqueta": {
+                "es": "Motor",
+                "en": "Engine"
+              },
+              "nota": "CT-0344D"
+            },
+            {
+              "ref": "NTA855-G1B",
+              "etiqueta": {
+                "es": "Motor",
+                "en": "Engine"
+              },
+              "nota": "CT-0375D, CL-0375D"
+            },
+            {
+              "ref": "NTA855-G3",
+              "etiqueta": {
+                "es": "Motor",
+                "en": "Engine"
+              },
+              "nota": "CT-0438D"
+            },
+            {
+              "ref": "QSZ13-G11",
+              "etiqueta": {
+                "es": "Motor",
+                "en": "Engine"
+              },
+              "nota": "CT-0600D, CL-0600D"
+            },
+            {
+              "ref": "QSZ13-G5",
+              "etiqueta": {
+                "es": "Motor",
+                "en": "Engine"
+              },
+              "nota": "CT-0525D"
+            }
+          ]
+        },
+        {
+          "tipo": "componentes",
+          "titulo": {
+            "es": "Alternadores",
+            "en": "Alternators"
+          },
+          "items": [
+            {
+              "ref": "TAL A44",
+              "etiqueta": {
+                "es": "Alternador",
+                "en": "Alternator"
+              },
+              "nota": {
+                "es": "Leroy Somer · Francia",
+                "en": "Leroy Somer · France"
+              }
+            },
+            {
+              "ref": "TAL A46",
+              "etiqueta": {
+                "es": "Alternador",
+                "en": "Alternator"
+              },
+              "nota": {
+                "es": "Leroy Somer · Francia",
+                "en": "Leroy Somer · France"
+              }
+            },
+            {
+              "ref": "UCDI274J",
+              "etiqueta": {
+                "es": "Alternador",
+                "en": "Alternator"
+              },
+              "nota": {
+                "es": "STAMFORD · bajo pedido",
+                "en": "STAMFORD · on request"
+              }
+            }
+          ]
+        },
+        {
+          "tipo": "componentes",
+          "titulo": {
+            "es": "Controladores",
+            "en": "Controllers"
+          },
+          "items": [
+            {
+              "ref": "InteliNano NT Plus",
+              "etiqueta": {
+                "es": "Controlador",
+                "en": "Controller"
+              },
+              "nota": {
+                "es": "OP-C2 · Controlador de arranque/parada del grupo con función AMF",
+                "en": "OP-C2 · Genset start/stop controller with AMF function"
+              }
+            },
+            {
+              "ref": "InteliLite AMF20",
+              "etiqueta": {
+                "es": "Controlador",
+                "en": "Controller"
+              },
+              "nota": {
+                "es": "OP-C3 · Controlador AMF con medición trifásica",
+                "en": "OP-C3 · AMF controller with 3-phase metering"
+              }
+            },
+            {
+              "ref": "InteliLite AMF25",
+              "etiqueta": {
+                "es": "Controlador",
+                "en": "Controller"
+              },
+              "nota": {
+                "es": "OP-C4 · Controlador AMF con indicador de servicio",
+                "en": "OP-C4 · AMF controller with service indication"
+              }
+            },
+            {
+              "ref": "InteliGen NT",
+              "etiqueta": {
+                "es": "Controlador",
+                "en": "Controller"
+              },
+              "nota": {
+                "es": "OP-C5 · Controlador con sincronización grupo-grupo y grupo-red",
+                "en": "OP-C5 · Controller with gen-gen and gen-mains synchronising"
+              }
+            },
+            {
+              "ref": "DSE7320",
+              "etiqueta": {
+                "es": "Controlador",
+                "en": "Controller"
+              },
+              "nota": {
+                "es": "OP-D7 · Controlador AMF de falla de red con pantalla LCD, USB, RS232 y RS485",
+                "en": "OP-D7 · Auto mains failure controller with LCD display, USB, RS232 and RS485"
+              }
+            },
+            {
+              "ref": "DSE6120",
+              "etiqueta": {
+                "es": "Controlador",
+                "en": "Controller"
+              },
+              "nota": {
+                "es": "OP-D6 · Controlador de arranque automático por falla de red (AMF) con pantalla LCD",
+                "en": "OP-D6 · Auto mains failure (AMF) start controller with LCD display"
+              }
+            },
+            {
+              "ref": "HGM4020N",
+              "etiqueta": {
+                "es": "Controlador",
+                "en": "Controller"
+              },
+              "nota": {
+                "es": "OP-H4 · Controlador de grupo electrógeno serie HGM4000N",
+                "en": "OP-H4 · HGM4000N series genset controller"
+              }
+            }
+          ]
+        },
+        {
+          "tipo": "accesorios",
+          "items": [
+            {
+              "ref": "DSE890",
+              "etiqueta": {
+                "es": "OP-WN · OP-WE",
+                "en": "OP-WN · OP-WE"
+              },
+              "nota": {
+                "es": "Monitoreo remoto DSEWebNet",
+                "en": "DSEWebNet remote monitoring"
+              }
+            },
+            {
+              "ref": "ATS",
+              "etiqueta": "OP-AT",
+              "nota": {
+                "es": "Transferencia automática 4 polos IP42",
+                "en": "4-pole IP42 automatic transfer switch"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

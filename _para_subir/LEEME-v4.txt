@@ -1,0 +1,16 @@
+SUBIDA v4 (2026-11-25) — Despiece interactivo, enlaces exactos y guía "¿Qué grupo necesito?"
+==========================================================================================
+Suba al servidor, respetando las carpetas:
+
+  js/compras.js                          -> /js/compras.js            (reemplaza)
+  js/despiece.js                         -> /js/despiece.js           (NUEVO)
+  css/ficha-producto.css                 -> /css/ficha-producto.css   (reemplaza)
+  css/despiece.css                       -> /css/despiece.css         (NUEVO)
+  data/despiece-doosan-p126ti.json       -> /data/despiece-doosan-p126ti.json  (carpeta NUEVA /data)
+  img/despiece/doosan-p126ti/*.jpg       -> /img/despiece/doosan-p126ti/       (55 imágenes, carpeta NUEVA)
+
+Luego, en pages/compras.html y en pages_us/compras_us.html cambie la versión:
+  compras.js?v=20261124c   ->   compras.js?v=20261125a
+
+Comprobación: abra https://ingprosuppliers.com/data/despiece-doosan-p126ti.json
+y https://ingprosuppliers.com/img/despiece/doosan-p126ti/ (una imagen) — deben abrir.

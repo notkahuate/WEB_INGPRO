@@ -1,0 +1,104 @@
+{
+  "tablas": [
+    {
+      "titulo": "Composición del grupo / Unit build",
+      "columnas": [
+        "Modelo",
+        "Motor",
+        "Alternador",
+        "Controlador",
+        "Standby kVA"
+      ],
+      "filas": [
+        [
+          "CT-0220D",
+          "[6CTA8.3-G2](ref:6CTA8.3-G2)",
+          "[TAL A44](ref:TALA44)",
+          "[DSE6120 MKIII](ref:DSE6120)",
+          "220"
+        ],
+        [
+          "CC-0220D",
+          "[6CTA8.3-G2](ref:6CTA8.3-G2)",
+          "[TAL A44](ref:TALA44)",
+          "[DSE6120 MKIII](ref:DSE6120)",
+          "220"
+        ]
+      ]
+    }
+  ],
+  "relacionados": {
+    "subtitulo": {
+      "es": "Los componentes y opciones de este grupo electrógeno.",
+      "en": "Components and options of this generator set."
+    },
+    "grupos": [
+      {
+        "tipo": "componentes",
+        "items": [
+          {
+            "ref": "6CTA8.3-G2",
+            "etiqueta": {
+              "es": "Motor",
+              "en": "Engine"
+            },
+            "nota": {
+              "es": "6 cil. en línea · 8,3 L · 187 kWm",
+              "en": "6-cyl inline · 8.3 L"
+            }
+          },
+          {
+            "ref": "TALA44",
+            "etiqueta": {
+              "es": "Alternador",
+              "en": "Alternator"
+            },
+            "nota": "Clase H · AVR R150"
+          },
+          {
+            "ref": "DSE6120",
+            "etiqueta": {
+              "es": "Controlador",
+              "en": "Controller"
+            },
+            "nota": "AMF · arranque automático"
+          }
+        ]
+      },
+      {
+        "tipo": "alternativas",
+        "items": [
+          {
+            "ref": "CC-0220D",
+            "nota": "Versión cabinada insonorizada"
+          },
+          {
+            "ref": "CT-0250D",
+            "nota": "Siguiente potencia · 250 kVA"
+          }
+        ]
+      },
+      {
+        "tipo": "accesorios",
+        "items": [
+          {
+            "ref": "ATS-400",
+            "nota": "Transferencia automática OP-AT"
+          }
+        ]
+      },
+      {
+        "tipo": "paginas",
+        "items": [
+          {
+            "url": "/producto/cummins/motores",
+            "titulo": "Motores diésel Cummins",
+            "imagen": "/img/f_K38.jpg",
+            "etiqueta": "Página de motores",
+            "nota": "9 familias y 20 motores con despiece."
+          }
+        ]
+      }
+    ]
+  }
+}

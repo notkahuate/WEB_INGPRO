@@ -1,0 +1,87 @@
+{
+  "tablas": [
+    {
+      "titulo": "Motores Cummins | Grupos INGPRO",
+      "columnas": [
+        "Motor",
+        "Cilindrada",
+        "Potencia prime/standby",
+        "Grupos INGPRO"
+      ],
+      "filas": [
+        [
+          "6CTA8.3-G2",
+          "8,3 L",
+          "170 / 187 kWm",
+          "[CT-0220D](ref:CT-0220D) · [CC-0220D](ref:CC-0220D)"
+        ],
+        [
+          "6CTAA8.3-G2",
+          "8,3 L",
+          "190 / 210 kWm",
+          "[CT-0250D](ref:CT-0250D) · [CL-0250D](ref:CL-0250D)"
+        ]
+      ]
+    }
+  ],
+  "repuestos": {
+    "titulo": "Despiece 6CTA8.3-G2",
+    "parts": [
+      {
+        "fig": "1",
+        "figure_title": "Lubricación",
+        "image": "/img/f_C.jpg",
+        "find_no": "1",
+        "part_no": "LF9009",
+        "part_name": "Filtro de aceite",
+        "system": "Lubricación",
+        "producto": "LF9009"
+      },
+      {
+        "fig": "1",
+        "figure_title": "Lubricación",
+        "image": "/img/f_C.jpg",
+        "find_no": "2",
+        "part_no": "3966841",
+        "part_name": "Empaque cárter",
+        "system": "Lubricación"
+      }
+    ]
+  },
+  "relacionados": {
+    "grupos": [
+      {
+        "tipo": "usado_en",
+        "items": [
+          {
+            "ref": "CT-0220D",
+            "nota": "Grupo abierto · 220 kVA"
+          },
+          {
+            "ref": "CC-0220D",
+            "nota": "Cabinado · 220 kVA"
+          }
+        ]
+      },
+      {
+        "tipo": "alternativas",
+        "items": [
+          {
+            "ref": "6CTAA8.3-G2",
+            "nota": "Mismo bloque, posenfriado aire-aire · 210 kWm"
+          }
+        ]
+      },
+      {
+        "tipo": "repuestos",
+        "items": [
+          {
+            "ref": "LF9009",
+            "nota": "Filtro de aceite · cada 250 h"
+          }
+        ]
+      }
+    ],
+    "auto": true
+  }
+}

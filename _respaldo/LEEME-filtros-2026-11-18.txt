@@ -1,0 +1,17 @@
+ARCHIVOS PARA SUBIR (filtros de tablas v2 - 18 nov 2026, version 20261118b)
+
+1) js/compras.js          -> reemplaza /js/compras.js del servidor
+2) css/filtros-tablas.css -> reemplaza /css/filtros-tablas.css del servidor
+
+3) /pages/compras.html  (OJO: hoy tiene DOS lineas de compras.js)
+   BORRA esta linea:   <script src="/js/compras.js?v=20261019c"></script>
+   y la otra cambiala: <script src="/js/compras.js?v=20261118a"></script>
+   por:                <script src="/js/compras.js?v=20261118b"></script>
+   Debe quedar UNA SOLA linea de compras.js.
+
+4) /pages_us/compras_us.html
+   Cambia:  <script src="/js/compras.js?v=20261118a"></script>
+   por:     <script src="/js/compras.js?v=20261118b"></script>
+
+Para comprobar: abre una ficha con tabla y presiona Ctrl+F5.
+Debe aparecer "Filtrar la tabla" y al cerrar la tabla se esconde el filtro.

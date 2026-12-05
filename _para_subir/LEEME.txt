@@ -1,0 +1,23 @@
+ARCHIVOS PARA SUBIR - ficha v3 (24 nov 2026, version 20261124c)
+Paquete armable, Manuales y guias con datasheet, preguntas frecuentes.
+
+1) js/compras.js           -> reemplaza /js/compras.js del servidor
+2) css/ficha-producto.css  -> reemplaza /css/ficha-producto.css del servidor
+
+3) /pages/compras.html y /pages_us/compras_us.html
+   Cambia la UNICA linea de compras.js por:
+   <script src="/js/compras.js?v=20261124c"></script>
+
+Para comprobar: abre el Cummins o el Perkins y presiona Ctrl+F5.
+- "En el paquete" sale en dos columnas (Que incluye + lista con Incluido / Opcion).
+- "Manuales / Guias" muestra "Datasheet del producto - Generar PDF ahora".
+- Abajo de relacionados salen "Preguntas frecuentes".
+
+COMO SE CONFIGURA (campo "tablas" en Strapi, junto a "tablas" y "relacionados")
+"paquete":    titulo, intro, resumen, grupos[{titulo, items}], variantes[{nombre, detalle, grupos}]
+              item: texto o {texto, tipo: producto|componente|incluido|opcion, etiqueta, ref}
+"documentos": [{titulo, url, nota, icono}]  -> tarjetas extra en Manuales / Guias
+"faq":        [{p, r}]                       -> Preguntas frecuentes
+Datasheet: con configurador -> lleva al configurador; con datasheet_url -> descarga;
+sin ninguno -> "Generar PDF ahora" arma el datasheet con los datos del producto.
+Enlace a una tabla de otro producto: "ref": "1125#tabla-motor".

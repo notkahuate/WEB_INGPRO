@@ -1,0 +1,323 @@
+{
+  "intro": {
+    "es": "Características de la línea. Los datos de cada modelo están en Tablas técnicas y en el datasheet de su configuración.",
+    "en": "Line characteristics. Data for each model is in the Technical tables and in your configuration datasheet."
+  },
+  "kpis": [
+    {
+      "valor": "28–1575 kVA",
+      "etiqueta": {
+        "es": "Potencia standby (ESP)",
+        "en": "Standby power (ESP)"
+      },
+      "icono": "fa-gauge-high"
+    },
+    {
+      "valor": "60 Hz · 1800 rpm",
+      "etiqueta": {
+        "es": "Trifásico, 4 hilos",
+        "en": "Three-phase, 4-wire"
+      },
+      "icono": "fa-wave-square"
+    },
+    {
+      "valor": {
+        "es": "Abierto o cabinado",
+        "en": "Open or canopy"
+      },
+      "etiqueta": {
+        "es": "Cabina insonorizada · 65–85 dB(A)",
+        "en": "Soundproof canopy · 65–85 dB(A)"
+      },
+      "icono": "fa-volume-high"
+    },
+    {
+      "valor": {
+        "es": "208 a 600 V",
+        "en": "208 to 600 V"
+      },
+      "etiqueta": {
+        "es": "Tensión según modelo",
+        "en": "Voltage by model"
+      },
+      "icono": "fa-bolt"
+    },
+    {
+      "valor": "ComAp · DSE · SmartGen",
+      "etiqueta": {
+        "es": "Controlador AMF",
+        "en": "AMF controller"
+      },
+      "icono": "fa-sliders"
+    },
+    {
+      "valor": {
+        "es": "12 meses",
+        "en": "12 months"
+      },
+      "etiqueta": {
+        "es": "Garantía INGPRO",
+        "en": "INGPRO warranty"
+      },
+      "icono": "fa-award"
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": {
+        "es": "General",
+        "en": "General"
+      },
+      "items": [
+        {
+          "nombre": {
+            "es": "Marca",
+            "en": "Brand"
+          },
+          "valor": {
+            "es": "INGPRO · Powered by Cummins",
+            "en": "INGPRO · Powered by Cummins"
+          }
+        },
+        {
+          "nombre": {
+            "es": "Línea",
+            "en": "Line"
+          },
+          "valor": {
+            "es": "35 modelos",
+            "en": "35 models"
+          }
+        },
+        {
+          "nombre": {
+            "es": "Potencia standby (ESP)",
+            "en": "Standby power (ESP)"
+          },
+          "valor": {
+            "es": "28–1575 kVA",
+            "en": "28–1575 kVA"
+          }
+        },
+        {
+          "nombre": {
+            "es": "Potencia prime (PRP)",
+            "en": "Prime power (PRP)"
+          },
+          "valor": {
+            "es": "25–1375 kVA",
+            "en": "25–1375 kVA"
+          }
+        },
+        {
+          "nombre": {
+            "es": "Frecuencia",
+            "en": "Frequency"
+          },
+          "valor": {
+            "es": "60 Hz · 1800 rpm",
+            "en": "60 Hz · 1800 rpm"
+          }
+        },
+        {
+          "nombre": {
+            "es": "Salida",
+            "en": "Output"
+          },
+          "valor": {
+            "es": "Trifásica, 4 hilos",
+            "en": "Three-phase, 4-wire"
+          }
+        },
+        {
+          "nombre": {
+            "es": "Tensiones",
+            "en": "Voltages"
+          },
+          "valor": {
+            "es": "208/120 · 220/127 · 230/132 · 380/220 · 400/230 · 440/254 · 480/277 · 600 V",
+            "en": "208/120 · 220/127 · 230/132 · 380/220 · 400/230 · 440/254 · 480/277 · 600 V"
+          }
+        },
+        {
+          "nombre": {
+            "es": "Tipo de grupo",
+            "en": "Set type"
+          },
+          "valor": {
+            "es": "Abierto (A) · Cabinado insonorizado (C) · Contenedor ISO 20/40 ft",
+            "en": "Open (A) · Soundproof canopy (C) · ISO container 20/40 ft"
+          }
+        }
+      ]
+    },
+    {
+      "titulo": {
+        "es": "Motor",
+        "en": "Engine"
+      },
+      "items": [
+        {
+          "nombre": {
+            "es": "Marca",
+            "en": "Brand"
+          },
+          "valor": {
+            "es": "Cummins (Dongfeng Cummins · Chongqing Cummins)",
+            "en": "Cummins (Dongfeng Cummins · Chongqing Cummins)"
+          }
+        },
+        {
+          "nombre": {
+            "es": "Familias",
+            "en": "Families"
+          },
+          "valor": {
+            "es": "4B, 6B, 6C, 6L, NT855, QSZ13, KTA19, KTA38, KTA50",
+            "en": "4B, 6B, 6C, 6L, NT855, QSZ13, KTA19, KTA38, KTA50"
+          }
+        },
+        {
+          "nombre": {
+            "es": "Cilindros",
+            "en": "Cylinders"
+          },
+          "valor": {
+            "es": "4 a 16, en línea o en V",
+            "en": "4 to 16, in-line or V"
+          }
+        },
+        {
+          "nombre": {
+            "es": "Cilindrada",
+            "en": "Displacement"
+          },
+          "valor": {
+            "es": "3,9 a 50,3 L",
+            "en": "3.9 to 50.3 L"
+          }
+        },
+        {
+          "nombre": {
+            "es": "Combustible",
+            "en": "Fuel"
+          },
+          "valor": {
+            "es": "Diésel",
+            "en": "Diesel"
+          }
+        },
+        {
+          "nombre": {
+            "es": "Arranque",
+            "en": "Starting"
+          },
+          "valor": {
+            "es": "Eléctrico 12/24 V",
+            "en": "Electric 12/24 V"
+          }
+        }
+      ]
+    },
+    {
+      "titulo": {
+        "es": "Alternador",
+        "en": "Alternator"
+      },
+      "items": [
+        {
+          "nombre": {
+            "es": "Marcas",
+            "en": "Brands"
+          },
+          "valor": {
+            "es": "Tide (T) · Leroy Somer (L) · INGPRO tipo Stamford (C)",
+            "en": "Tide (T) · Leroy Somer (L) · INGPRO Stamford type (C)"
+          }
+        },
+        {
+          "nombre": {
+            "es": "Origen",
+            "en": "Origin"
+          },
+          "valor": {
+            "es": "China o Francia según la marca",
+            "en": "China or France depending on brand"
+          }
+        },
+        {
+          "nombre": {
+            "es": "Construcción",
+            "en": "Construction"
+          },
+          "valor": {
+            "es": "Sin escobillas, 1 rodamiento, clase H, con AVR",
+            "en": "Brushless, single bearing, class H, with AVR"
+          }
+        }
+      ]
+    },
+    {
+      "titulo": {
+        "es": "Control y opciones",
+        "en": "Control and options"
+      },
+      "items": [
+        {
+          "nombre": {
+            "es": "Controlador",
+            "en": "Controller"
+          },
+          "valor": {
+            "es": "ComAp, Deep Sea o SmartGen (AMF)",
+            "en": "ComAp, Deep Sea or SmartGen (AMF)"
+          }
+        },
+        {
+          "nombre": {
+            "es": "Transferencia",
+            "en": "Transfer switch"
+          },
+          "valor": {
+            "es": "ATS 4 polos IP42 · opción OP-AT",
+            "en": "4-pole IP42 ATS · option OP-AT"
+          }
+        },
+        {
+          "nombre": {
+            "es": "Monitoreo remoto",
+            "en": "Remote monitoring"
+          },
+          "valor": {
+            "es": "DSEWebNet · opción OP-WN / OP-WE",
+            "en": "DSEWebNet · option OP-WN / OP-WE"
+          }
+        },
+        {
+          "nombre": {
+            "es": "Opciones de fábrica",
+            "en": "Factory options"
+          },
+          "valor": {
+            "es": "62 opciones OP-xx en el configurador",
+            "en": "62 OP-xx options in the configurator"
+          }
+        },
+        {
+          "nombre": {
+            "es": "Garantía",
+            "en": "Warranty"
+          },
+          "valor": {
+            "es": "12 meses desde la entrega",
+            "en": "12 months from delivery"
+          }
+        }
+      ]
+    }
+  ],
+  "nota": {
+    "es": "Importante: las especificaciones de cada modelo se confirman en el datasheet de su configuración y en la cotización.",
+    "en": "Important: each model's specifications are confirmed in your configuration datasheet and in the quotation."
+  }
+}

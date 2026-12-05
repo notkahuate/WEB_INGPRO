@@ -1,0 +1,320 @@
+{
+  "intro": {
+    "es": "Características de los grupos electrógenos Cummins. Los datos de cada modelo están en Tablas técnicas.",
+    "en": "Characteristics of Cummins generator sets. Data for each model is in the Technical tables."
+  },
+  "kpis": [
+    {
+      "valor": "28–3438 kVA",
+      "etiqueta": {
+        "es": "Potencia standby (ESP)",
+        "en": "Standby power (ESP)"
+      },
+      "icono": "fa-gauge-high"
+    },
+    {
+      "valor": "50 / 60 Hz",
+      "etiqueta": {
+        "es": "1500 / 1800 rpm · trifásico",
+        "en": "1500 / 1800 rpm · three-phase"
+      },
+      "icono": "fa-wave-square"
+    },
+    {
+      "valor": {
+        "es": "Abierto, cabinado o contenedor",
+        "en": "Open, canopy or container"
+      },
+      "etiqueta": {
+        "es": "Tipo de grupo",
+        "en": "Set type"
+      },
+      "icono": "fa-industry"
+    },
+    {
+      "valor": "AVR",
+      "etiqueta": {
+        "es": "Regulación de voltaje",
+        "en": "Voltage regulation"
+      },
+      "icono": "fa-bolt"
+    },
+    {
+      "valor": "ComAp · DSE · SmartGen",
+      "etiqueta": {
+        "es": "Controlador AMF",
+        "en": "AMF controller"
+      },
+      "icono": "fa-sliders"
+    },
+    {
+      "valor": {
+        "es": "12 meses",
+        "en": "12 months"
+      },
+      "etiqueta": {
+        "es": "Garantía INGPRO",
+        "en": "INGPRO warranty"
+      },
+      "icono": "fa-award"
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": {
+        "es": "General",
+        "en": "General"
+      },
+      "items": [
+        {
+          "nombre": {
+            "es": "Marca del motor",
+            "en": "Engine brand"
+          },
+          "valor": {
+            "es": "Cummins",
+            "en": "Cummins"
+          }
+        },
+        {
+          "nombre": {
+            "es": "Combustible",
+            "en": "Fuel"
+          },
+          "valor": {
+            "es": "Diésel",
+            "en": "Diesel"
+          }
+        },
+        {
+          "nombre": {
+            "es": "Potencia standby (ESP)",
+            "en": "Standby power (ESP)"
+          },
+          "valor": {
+            "es": "28–3438 kVA",
+            "en": "28–3438 kVA"
+          }
+        },
+        {
+          "nombre": {
+            "es": "Potencia prime (PRP)",
+            "en": "Prime power (PRP)"
+          },
+          "valor": {
+            "es": "25–3125 kVA",
+            "en": "25–3125 kVA"
+          }
+        },
+        {
+          "nombre": {
+            "es": "Frecuencias del catálogo",
+            "en": "Catalog frequencies"
+          },
+          "valor": {
+            "es": "50 Hz (1500 rpm) · 60 Hz (1800 rpm)",
+            "en": "50 Hz (1500 rpm) · 60 Hz (1800 rpm)"
+          }
+        },
+        {
+          "nombre": {
+            "es": "Generación",
+            "en": "Generation"
+          },
+          "valor": {
+            "es": "Trifásica, 4 hilos",
+            "en": "Three-phase, 4-wire"
+          }
+        },
+        {
+          "nombre": {
+            "es": "Modelos",
+            "en": "Models"
+          },
+          "valor": {
+            "es": "Serie C: 99 modelos (50 y 60 Hz) · Línea INGPRO: 35 modelos (60 Hz)",
+            "en": "C Series: 99 models (50 and 60 Hz) · INGPRO line: 35 models (60 Hz)"
+          }
+        },
+        {
+          "nombre": {
+            "es": "Aplicación del catálogo",
+            "en": "Catalog application"
+          },
+          "valor": {
+            "es": "Industrial / comercial · respaldo y continuo",
+            "en": "Industrial / commercial · standby and prime"
+          }
+        }
+      ]
+    },
+    {
+      "titulo": {
+        "es": "Motor",
+        "en": "Engine"
+      },
+      "items": [
+        {
+          "nombre": {
+            "es": "Fabricante",
+            "en": "Manufacturer"
+          },
+          "valor": {
+            "es": "Cummins (China, India, Estados Unidos, Reino Unido según modelo)",
+            "en": "Cummins (China, India, United States, United Kingdom by model)"
+          }
+        },
+        {
+          "nombre": {
+            "es": "Familias",
+            "en": "Families"
+          },
+          "valor": {
+            "es": "B, C, L, NT855, QSZ/QSX/QST, KTA19, KTA38, KTA50, QSK50/60/78",
+            "en": "B, C, L, NT855, QSZ/QSX/QST, KTA19, KTA38, KTA50, QSK50/60/78"
+          }
+        },
+        {
+          "nombre": {
+            "es": "Cilindros",
+            "en": "Cylinders"
+          },
+          "valor": {
+            "es": "4 a 18, en línea o en V",
+            "en": "4 to 18, in-line or V"
+          }
+        },
+        {
+          "nombre": {
+            "es": "Cilindrada",
+            "en": "Displacement"
+          },
+          "valor": {
+            "es": "3,9 a 77,6 L",
+            "en": "3.9 to 77.6 L"
+          }
+        },
+        {
+          "nombre": {
+            "es": "Gobernador",
+            "en": "Governor"
+          },
+          "valor": {
+            "es": "Mecánico, electrónico o ECM según modelo",
+            "en": "Mechanical, electronic or ECM by model"
+          }
+        },
+        {
+          "nombre": {
+            "es": "Refrigeración",
+            "en": "Cooling"
+          },
+          "valor": {
+            "es": "Por agua, con radiador",
+            "en": "Water-cooled, with radiator"
+          }
+        }
+      ]
+    },
+    {
+      "titulo": {
+        "es": "Alternador",
+        "en": "Alternator"
+      },
+      "items": [
+        {
+          "nombre": {
+            "es": "Marcas",
+            "en": "Brands"
+          },
+          "valor": {
+            "es": "Tide · Leroy Somer · INGPRO tipo Stamford",
+            "en": "Tide · Leroy Somer · INGPRO Stamford type"
+          }
+        },
+        {
+          "nombre": {
+            "es": "Regulación de voltaje",
+            "en": "Voltage regulation"
+          },
+          "valor": {
+            "es": "AVR",
+            "en": "AVR"
+          }
+        },
+        {
+          "nombre": {
+            "es": "Construcción",
+            "en": "Construction"
+          },
+          "valor": {
+            "es": "Sin escobillas, 1 rodamiento, clase H",
+            "en": "Brushless, single bearing, class H"
+          }
+        }
+      ]
+    },
+    {
+      "titulo": {
+        "es": "Control y opciones",
+        "en": "Control and options"
+      },
+      "items": [
+        {
+          "nombre": {
+            "es": "Monitoreo de operación",
+            "en": "Operation monitoring"
+          },
+          "valor": {
+            "es": "Panel digital AMF (ComAp, Deep Sea o SmartGen)",
+            "en": "AMF digital panel (ComAp, Deep Sea or SmartGen)"
+          }
+        },
+        {
+          "nombre": {
+            "es": "Transferencia",
+            "en": "Transfer switch"
+          },
+          "valor": {
+            "es": "ATS · opción OP-AT",
+            "en": "ATS · option OP-AT"
+          }
+        },
+        {
+          "nombre": {
+            "es": "Monitoreo remoto",
+            "en": "Remote monitoring"
+          },
+          "valor": {
+            "es": "DSEWebNet · opción OP-WN / OP-WE",
+            "en": "DSEWebNet · option OP-WN / OP-WE"
+          }
+        },
+        {
+          "nombre": {
+            "es": "Opciones de fábrica",
+            "en": "Factory options"
+          },
+          "valor": {
+            "es": "62 opciones OP-xx (línea INGPRO)",
+            "en": "62 OP-xx options (INGPRO line)"
+          }
+        },
+        {
+          "nombre": {
+            "es": "Garantía",
+            "en": "Warranty"
+          },
+          "valor": {
+            "es": "12 meses desde la entrega",
+            "en": "12 months from delivery"
+          }
+        }
+      ]
+    }
+  ],
+  "nota": {
+    "es": "Importante: las especificaciones de cada modelo se confirman en su datasheet y en la cotización.",
+    "en": "Important: each model's specifications are confirmed in its datasheet and in the quotation."
+  }
+}
