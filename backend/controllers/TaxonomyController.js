@@ -5,16 +5,6 @@ const {
   generarCategoriasJs,
   estadoTaxonomia,
 } = require("../models/TaxonomyModel");
-let enviarComprimido;
-try {
-  ({ enviarComprimido } = require("../configures/compresion"));
-} catch (e) {
-  // Sin compresion.js: enviar normal (el sitio no se cae)
-  enviarComprimido = (req, res, { cuerpo, tipo }) => {
-    if (tipo) res.set("Content-Type", tipo);
-    return res.send(cuerpo);
-  };
-}
 
 /** GET /api/taxonomia?lang=es|en  → JSON del árbol */
 async function obtenerTaxonomia(req, res) {
@@ -77,12 +67,8 @@ function servirCategoriasJs(lang) {
       res.set("ETag", etag);
       res.set("Cache-Control", "public, max-age=300, stale-while-revalidate=900");
       if (req.headers["if-none-match"] === etag) return res.status(304).end();
-      enviarComprimido(req, res, {
-        clave: "categorias-" + lang,
-        version: version + ":" + js.length,
-        cuerpo: js,
-        tipo: "application/javascript; charset=utf-8",
-      });
+      res.set("Content-Type", "application/javascript; charset=utf-8");
+      res.send(js);
     } catch (err) {
       console.error("❌ Categorias.js dinámico:", err.message);
       next(); // cae al archivo estático

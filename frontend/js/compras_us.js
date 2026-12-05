@@ -2488,7 +2488,7 @@ function localizeProductTabla(tabla) {
   const lang = COMPRAS_IS_ENGLISH;
   const localizeCell = (cell) => resolveLocalizedText(cell, lang);
 
-  return {
+  const localized = {
     ...tabla,
     titulo: localizeCell(tabla.titulo),
     columnas: Array.isArray(tabla.columnas)
@@ -2500,6 +2500,49 @@ function localizeProductTabla(tabla) {
         )
       : [],
   };
+
+  // Tablas escritas como "Texto ES / Text EN": mostrar solo el idioma activo.
+  if (!isBilingualSlashTable(localized)) return localized;
+  const pick = (cell) => (typeof cell === "string" ? splitBilingualText(cell) : cell);
+  return {
+    ...localized,
+    titulo: pick(localized.titulo),
+    columnas: localized.columnas.map(pick),
+    filas: localized.filas.map((row) => (Array.isArray(row) ? row.map(pick) : row)),
+  };
+}
+
+// "Texto ES / Text EN" -> parte del idioma activo. Solo separa si ambas partes son
+// palabras (no corta códigos como "CO / H2S", "AT-8000-R / AT-8000-T" ni "1 / 2").
+function splitBilingualText(text) {
+  const s = String(text == null ? "" : text).trim();
+  const parts = s.split(" / ");
+  if (parts.length < 2) return s;
+  const isWords = (p) => /[a-záéíóúñü]/.test(p) && !/^[A-Z][a-z]?\d/.test(p.trim());
+  // Con más de un " / " (p. ej. "6.25 / 32.768 kHz" dentro del texto) se elige el corte
+  // más equilibrado entre ambas mitades.
+  let best = null;
+  for (let k = 1; k < parts.length; k += 1) {
+    const es = parts.slice(0, k).join(" / ").trim();
+    const en = parts.slice(k).join(" / ").trim();
+    if (!isWords(es) || !isWords(en)) continue;
+    const diff = Math.abs(es.length - en.length);
+    if (!best || diff < best.diff) best = { es, en, diff };
+  }
+  if (!best) return s;
+  return COMPRAS_IS_ENGLISH ? best.en : best.es;
+}
+
+// La tabla se considera bilingüe si al menos la mitad de sus encabezados (o el título)
+// siguen el formato "Texto ES / Text EN". Así no se tocan tablas antiguas en un solo idioma.
+function isBilingualSlashTable(tabla) {
+  const columns = Array.isArray(tabla && tabla.columnas) ? tabla.columnas : [];
+  const textHeaders = columns.filter((c) => typeof c === "string" && /[a-záéíóúñü]{3,}/i.test(c));
+  const bilingual = textHeaders.filter((c) => splitBilingualText(c) !== String(c).trim());
+  const titleBilingual =
+    typeof (tabla && tabla.titulo) === "string" && splitBilingualText(tabla.titulo) !== tabla.titulo.trim();
+  if (!textHeaders.length) return titleBilingual;
+  return bilingual.length / textHeaders.length >= 0.5;
 }
 
 /** Parsea el JSON `tablas` del producto: tablas genéricas + repuestos opcionales. */
@@ -3252,6 +3295,22 @@ function buildProductTableSection(tabla, index) {
   );
   tableDiv.dataset.espCol = String(findCatalogColumnIndex(columns, /esp.*kva|standby.*kva/));
   tableDiv.dataset.prpCol = String(findCatalogColumnIndex(columns, /prp.*kva|prime.*kva/));
+  // Panel de generadores solo si la tabla tiene columnas de motor o potencia kVA;
+  // cualquier otra tabla con "filtros" usa el panel general (filtros según sus columnas).
+  tableDiv.dataset.generator =
+    isCatalog &&
+    (Number(tableDiv.dataset.engineCol) >= 0 ||
+      Number(tableDiv.dataset.espCol) >= 0 ||
+      Number(tableDiv.dataset.prpCol) >= 0)
+      ? "1"
+      : "0";
+  tableDiv._tabla = tabla;
+  // Tabla de ficha técnica (parámetro → valor, contenido del kit…): sin columna de modelo,
+  // sin filtros y con pocas columnas. Se muestra a ancho completo y con texto ajustado.
+  const isSpecTable = !isCatalog && findModelColumnIndex(columns) < 0 && columns.length <= 4;
+  if (isSpecTable) {
+    tableDiv.classList.add("catalog-table-section--spec");
+  }
 
   const isFirst = index === 0;
   const title = document.createElement("button");
@@ -3260,9 +3319,13 @@ function buildProductTableSection(tabla, index) {
   const hzLabel = meta.hz
     ? `${escapeHtml(meta.hz)}<small>Hz${meta.isThree ? " · T" : ""}</small>`
     : "";
-  const modelsLabel = COMPRAS_IS_ENGLISH
-    ? `${meta.rows} MODELS`
-    : `${meta.rows} MODELOS`;
+  const modelsLabel = isSpecTable
+    ? COMPRAS_IS_ENGLISH
+      ? `${meta.rows} ROWS`
+      : `${meta.rows} DATOS`
+    : COMPRAS_IS_ENGLISH
+      ? `${meta.rows} MODELS`
+      : `${meta.rows} MODELOS`;
   title.innerHTML =
     `<span class="catalog-table-banner__main">` +
     (hzLabel ? `<span class="catalog-hz-badge">${hzLabel}</span>` : "") +
@@ -3305,6 +3368,8 @@ function buildProductTableSection(tabla, index) {
   const isCompare = isComparisonSpecTable(tabla);
   table.classList.add("spec-data-table", "product-table", "catalog-data-table");
   if (isCompare) table.classList.add("spec-data-table--compare");
+  if (isSpecTable) table.classList.add("catalog-data-table--spec");
+  if (isSpecTable && columns.length === 2) table.classList.add("catalog-data-table--spec2");
 
   const groups = groupCatalogColumns(columns);
   const hasGroups = groups.some((group) => group.type === "group");
@@ -3417,7 +3482,7 @@ function buildProductTableSection(tabla, index) {
   hint.textContent = COMPRAS_IS_ENGLISH
     ? "Scroll the table to see dimensions and configuration."
     : "Desliza la tabla para consultar dimensiones y configuración.";
-  contentDiv.appendChild(hint);
+  if (!isSpecTable) contentDiv.appendChild(hint);
   contentDiv.appendChild(tableWrap);
   tableDiv.appendChild(contentDiv);
 
@@ -3467,11 +3532,321 @@ function renderProductTables(selectedProduct) {
   const catalogSections = Array.from(
     tablasContainer.querySelectorAll(".catalog-table-section[data-catalog='1']")
   );
-  if (catalogSections.length) {
-    const board = buildCatalogFilterBoard(catalogSections);
-    tablasContainer.insertBefore(board, catalogSections[0]);
-    bindCatalogFilters(board, catalogSections);
+  // 1) Tablas de generadores (ej. producto 127): panel original Motor / ESP-PRP kVA / Hz
+  const generatorSections = catalogSections.filter((section) => section.dataset.generator === "1");
+  if (generatorSections.length) {
+    const board = buildCatalogFilterBoard(generatorSections);
+    tablasContainer.insertBefore(board, generatorSections[0]);
+    bindCatalogFilters(board, generatorSections);
   }
+  // 2) Cualquier otra tabla con "filtros": panel general armado con sus propias columnas
+  catalogSections
+    .filter((section) => section.dataset.generator !== "1")
+    .forEach((section) => {
+      try {
+        const board = buildGenericFilterBoard(section, section._tabla);
+        if (!board) return;
+        tablasContainer.insertBefore(board, section);
+        bindGenericFilterBoard(board, section);
+      } catch (error) {
+        console.warn("No se pudieron crear los filtros de la tabla:", error);
+      }
+    });
+}
+
+// --- FILTROS GENERALES DE TABLA (mismo diseño que el panel de catálogo) ---
+//
+// Se activan con "filtros": true en la tabla de Strapi y se arman solos a partir de las columnas.
+// Opcionalmente se puede indicar qué usar (índice empezando en 0 o nombre exacto de la columna):
+//   "filtros": {
+//     "activo": true,
+//     "pestanas": 0,                 // columna para las pestañas (como Hz en generadores)
+//     "selectores": [3, "Sensor"],   // columnas con desplegable (como Motor)
+//     "rangos": [5],                 // columnas numéricas con Desde / Hasta (como kVA)
+//     "busqueda": "Modelo, sensor / Model, sensor"   // texto de ayuda del buscador
+//   }
+
+function genericLocalize(text) {
+  // "Texto ES / Text EN" -> parte del idioma activo (no corta códigos tipo "CO / H2S")
+  const s = String(text == null ? "" : text).trim();
+  const parts = s.split(" / ");
+  const isWords = (p) => /[a-záéíóúñü]/.test(p) && !/^[A-Z][a-z]?\d/.test(p.trim());
+  if (parts.length === 2 && isWords(parts[0]) && isWords(parts[1])) {
+    return (COMPRAS_IS_ENGLISH ? parts[1] : parts[0]).trim();
+  }
+  return s;
+}
+
+function genericCellText(row, index) {
+  const cell = row.querySelector(`td[data-col-index="${index}"]`);
+  if (!cell) return "";
+  const chip = cell.querySelector(".table-model-chip");
+  return String((chip ? chip.textContent : cell.textContent) || "").replace(/\s+/g, " ").trim();
+}
+
+function genericResolveColumn(ref, columns) {
+  if (Number.isInteger(ref)) return ref >= 0 && ref < columns.length ? ref : -1;
+  if (typeof ref === "string" && ref.trim()) {
+    const target = normalizar(splitBilingualText(ref));
+    const exact = columns.findIndex((c) => normalizar(c) === target);
+    if (exact >= 0) return exact;
+    return columns.findIndex((c) => normalizar(c).includes(target));
+  }
+  return -1;
+}
+
+function genericFilterPlan(tabla) {
+  const columns = Array.isArray(tabla?.columnas) ? tabla.columnas : [];
+  const rows = Array.isArray(tabla?.filas) ? tabla.filas : [];
+  const config = getTableFilterConfig(tabla);
+  const analysis = analyzeTableColumns(tabla);
+  const toList = (value) => (Array.isArray(value) ? value : value == null ? [] : [value]);
+  const uniqueCount = (index) =>
+    new Set(rows.map((r) => String((r && r[index]) ?? "").trim()).filter((v) => v && v !== "NA")).size;
+
+  // Pestañas
+  let tabCol = -1;
+  if (config.pestanas != null || config.tabs != null) {
+    tabCol = genericResolveColumn(config.pestanas != null ? config.pestanas : config.tabs, columns);
+  } else {
+    const candidates = analysis.filter((col) => col.type === "select" && !isDatasheetColumn(col.columnName));
+    const firstCol = candidates.find((col) => col.columnIndex === 0);
+    const pick = [firstCol, ...candidates].find((col) => {
+      if (!col) return false;
+      const n = uniqueCount(col.columnIndex);
+      return n >= 2 && n <= 6 && n < rows.length;
+    });
+    tabCol = pick ? pick.columnIndex : -1;
+  }
+
+  // Desplegables
+  let selectCols;
+  if (config.selectores != null || config.selects != null) {
+    selectCols = toList(config.selectores != null ? config.selectores : config.selects)
+      .map((ref) => genericResolveColumn(ref, columns))
+      .filter((i) => i >= 0);
+  } else {
+    selectCols = analysis
+      .filter((col) => col.type === "select" && col.columnIndex !== tabCol)
+      .filter((col) => {
+        const n = uniqueCount(col.columnIndex);
+        return n >= 2 && n < rows.length;
+      })
+      .map((col) => col.columnIndex)
+      .slice(0, 4);
+  }
+
+  // Rangos Desde / Hasta
+  let rangeCols;
+  if (config.rangos != null || config.ranges != null) {
+    rangeCols = toList(config.rangos != null ? config.rangos : config.ranges)
+      .map((ref) => genericResolveColumn(ref, columns))
+      .filter((i) => i >= 0);
+  } else {
+    rangeCols = analysis
+      .filter((col) => col.type === "range")
+      .map((col) => col.columnIndex)
+      .slice(0, 2);
+  }
+
+  const searchHint = config.busqueda || config.search;
+  return {
+    columns,
+    tabCol,
+    selectCols: selectCols.filter((i) => i !== tabCol),
+    rangeCols,
+    searchHint: typeof searchHint === "string" ? searchHint : "",
+  };
+}
+
+function buildGenericFilterBoard(section, tabla) {
+  if (!section || !tabla) return null;
+  const plan = genericFilterPlan(tabla);
+  const rows = Array.from(section.querySelectorAll("tbody tr"));
+  if (!rows.length) return null;
+  const EN = COMPRAS_IS_ENGLISH;
+  const board = document.createElement("div");
+  board.className = "catalog-filters catalog-filters--generic";
+
+  const valuesOf = (index) => {
+    const set = new Set();
+    rows.forEach((row) => {
+      const v = genericCellText(row, index);
+      if (v && v !== "NA") set.add(v);
+    });
+    return Array.from(set).sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" }));
+  };
+
+  let tabsHtml = "";
+  if (plan.tabCol >= 0) {
+    const counts = {};
+    rows.forEach((row) => {
+      const v = genericCellText(row, plan.tabCol);
+      if (v) counts[v] = (counts[v] || 0) + 1;
+    });
+    const keys = Object.keys(counts).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    tabsHtml =
+      `<div class="catalog-freq-tabs">` +
+      `<button type="button" class="catalog-freq-tab is-active" data-tab="" aria-pressed="true">${EN ? "All" : "Todas"} · ${rows.length}</button>` +
+      keys
+        .map(
+          (k) =>
+            `<button type="button" class="catalog-freq-tab" data-tab="${escapeHtml(k)}" aria-pressed="false">${escapeHtml(genericLocalize(k))} · ${counts[k]}</button>`
+        )
+        .join("") +
+      `</div>`;
+  }
+
+  const placeholder = plan.searchHint
+    ? genericLocalize(plan.searchHint)
+    : EN
+      ? "Search the table"
+      : "Buscar en la tabla";
+  let fields =
+    `<label class="catalog-filter-field catalog-filter-search-field"><span>${EN ? "Search" : "Buscar"}</span>` +
+    `<input type="search" class="catalog-filter-search" placeholder="${escapeHtml(placeholder)}"></label>`;
+
+  plan.selectCols.forEach((index) => {
+    const options = valuesOf(index);
+    if (options.length < 2) return;
+    fields +=
+      `<label class="catalog-filter-field"><span>${escapeHtml(genericLocalize(plan.columns[index]))}</span>` +
+      `<select class="catalog-filter-select" data-col="${index}"><option value="">${EN ? "All" : "Todos"}</option>` +
+      options.map((o) => `<option value="${escapeHtml(o)}">${escapeHtml(genericLocalize(o))}</option>`).join("") +
+      `</select></label>`;
+  });
+
+  plan.rangeCols.forEach((index) => {
+    const label = escapeHtml(genericLocalize(plan.columns[index]));
+    fields +=
+      `<label class="catalog-filter-field"><span>${EN ? "From" : "Desde"} · ${label}</span>` +
+      `<input type="number" class="catalog-filter-range" data-col="${index}" data-bound="min" placeholder="${EN ? "No minimum" : "Sin mínimo"}"></label>` +
+      `<label class="catalog-filter-field"><span>${EN ? "To" : "Hasta"} · ${label}</span>` +
+      `<input type="number" class="catalog-filter-range" data-col="${index}" data-bound="max" placeholder="${EN ? "No maximum" : "Sin máximo"}"></label>`;
+  });
+
+  board.innerHTML =
+    `<div class="catalog-filters-head"><div class="catalog-filters-heading">` +
+    `<span class="catalog-filters-kicker">${EN ? "Compare and quote" : "Comparar y cotizar"}</span>` +
+    `<h3 class="catalog-filters-title">${EN ? "Filters" : "Filtros"}</h3></div>` +
+    `<button type="button" class="catalog-export-btn"><i class="fa-solid fa-download" aria-hidden="true"></i>` +
+    `${EN ? "Export results" : "Exportar resultados"}</button></div>` +
+    `<div class="catalog-filters-body">${tabsHtml}` +
+    `<div class="catalog-filter-grid">${fields}</div>` +
+    `<div class="catalog-filter-actions">` +
+    `<button type="button" class="catalog-compare-btn" disabled>${EN ? "Compare selected (0)" : "Comparar seleccionados (0)"}</button>` +
+    `<button type="button" class="catalog-filters-clear">${EN ? "Clear filters" : "Limpiar filtros"}</button>` +
+    `<span class="catalog-filter-count"><strong>${rows.length}</strong> ${EN ? "results" : "resultados"}</span>` +
+    `</div></div>`;
+  board._plan = plan;
+  return board;
+}
+
+function applyGenericFilterBoard(board, section) {
+  const plan = board._plan;
+  const EN = COMPRAS_IS_ENGLISH;
+  const tab = board.querySelector(".catalog-freq-tab.is-active")?.dataset.tab || "";
+  const search = normalizeFilterText(board.querySelector(".catalog-filter-search")?.value);
+  const selects = Array.from(board.querySelectorAll(".catalog-filter-select")).filter((s) => s.value);
+  const ranges = {};
+  board.querySelectorAll(".catalog-filter-range").forEach((input) => {
+    const value = parseFloat(input.value);
+    if (Number.isNaN(value)) return;
+    if (!ranges[input.dataset.col]) ranges[input.dataset.col] = {};
+    ranges[input.dataset.col][input.dataset.bound] = value;
+  });
+  const compareOnly = board.classList.contains("is-compare-mode");
+
+  const content = section.querySelector(".table-content");
+  if (content) content.style.display = "block";
+  const title = section.querySelector(".table-title");
+  if (title) {
+    title.classList.add("expanded");
+    title.classList.remove("collapsed");
+    const icon = title.querySelector(".toggle-icon");
+    if (icon) icon.textContent = "▼";
+  }
+
+  let visible = 0;
+  let selected = 0;
+  section.querySelectorAll("tbody tr").forEach((row) => {
+    let show = true;
+    if (tab && plan.tabCol >= 0 && genericCellText(row, plan.tabCol) !== tab) show = false;
+    if (search && !normalizeFilterText(row.textContent).includes(search)) show = false;
+    selects.forEach((select) => {
+      if (genericCellText(row, select.dataset.col) !== select.value) show = false;
+    });
+    Object.entries(ranges).forEach(([col, bounds]) => {
+      const numeric = parseNumericCell(genericCellText(row, col));
+      if (Number.isNaN(numeric)) {
+        show = false;
+        return;
+      }
+      if (bounds.min != null && numeric < bounds.min) show = false;
+      if (bounds.max != null && numeric > bounds.max) show = false;
+    });
+    const checked = !!row.querySelector(".catalog-row-check")?.checked;
+    if (checked) selected += 1;
+    if (compareOnly && !checked) show = false;
+    row.hidden = !show;
+    if (show) visible += 1;
+  });
+
+  const countEl = board.querySelector(".catalog-filter-count");
+  if (countEl) countEl.innerHTML = `<strong>${visible}</strong> ${EN ? "results" : "resultados"}`;
+  const compareBtn = board.querySelector(".catalog-compare-btn");
+  if (compareBtn) {
+    compareBtn.textContent = EN ? `Compare selected (${selected})` : `Comparar seleccionados (${selected})`;
+    compareBtn.classList.toggle("is-active", compareOnly);
+    compareBtn.disabled = selected === 0 && !compareOnly;
+  }
+}
+
+function bindGenericFilterBoard(board, section) {
+  const run = () => applyGenericFilterBoard(board, section);
+  board.querySelectorAll(".catalog-freq-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      board.querySelectorAll(".catalog-freq-tab").forEach((tab) => {
+        tab.classList.remove("is-active");
+        tab.setAttribute("aria-pressed", "false");
+      });
+      btn.classList.add("is-active");
+      btn.setAttribute("aria-pressed", "true");
+      run();
+    });
+  });
+  board.querySelectorAll("input, select").forEach((control) => {
+    control.addEventListener(control.tagName === "SELECT" ? "change" : "input", run);
+  });
+  board.querySelector(".catalog-filters-clear")?.addEventListener("click", () => {
+    board.classList.remove("is-compare-mode");
+    board.querySelectorAll(".catalog-freq-tab").forEach((tab) => {
+      const active = !tab.dataset.tab;
+      tab.classList.toggle("is-active", active);
+      tab.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+    board.querySelectorAll("input").forEach((input) => {
+      input.value = "";
+    });
+    board.querySelectorAll("select").forEach((select) => {
+      select.selectedIndex = 0;
+    });
+    section.querySelectorAll(".catalog-row-check").forEach((box) => {
+      box.checked = false;
+    });
+    run();
+  });
+  board.querySelector(".catalog-compare-btn")?.addEventListener("click", () => {
+    board.classList.toggle("is-compare-mode");
+    run();
+  });
+  board.querySelector(".catalog-export-btn")?.addEventListener("click", () => {
+    exportCatalogFilterResults([section]);
+  });
+  section.addEventListener("change", (event) => {
+    if (event.target.closest(".catalog-row-check")) run();
+  });
+  run();
 }
 
 // --- SECCIONES CMS (Strapi) ---

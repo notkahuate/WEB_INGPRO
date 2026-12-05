@@ -23,10 +23,6 @@ async function getAccessToken() {
         },
       }
     );
-    if (!response.data || !response.data.access_token) {
-      // Zoho responde 200 con { error: "invalid_code" } cuando el refresh token no sirve
-      throw new Error("Zoho no devolvió access_token: " + JSON.stringify(response.data || {}));
-    }
     return response.data.access_token;
   } catch (error) {
     console.error("❌ Error obteniendo token de Zoho:", error.response?.data || error.message);

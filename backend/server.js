@@ -139,9 +139,9 @@ ${escapeHtml(b.name)}
 <!DOCTYPE html>
 <html lang="es">
 
-<head>
+<head><meta charset="utf-8">
 
-<meta charset="UTF-8">
+
 
 <meta
   name="viewport"
@@ -1333,6 +1333,14 @@ app.use(
 // IMPORTANTE: ANTES DEL STATIC
 // ======================================================
 
+// Páginas privadas PPA UVRP: simulador del cliente (pide correo) y modelo interno (login Strapi)
+try {
+  app.use(require("./routes/PpaRoutes.js"));
+  console.log("✅ Páginas PPA montadas en /simulador/uvrp y /interno/ppa-uvrp");
+} catch (e) {
+  console.warn("⚠️ PpaRoutes no disponible:", e.message);
+}
+
 app.get(
   "/pages/subcategoria/:slug",
   sendSubcategoriaSeo
@@ -1393,6 +1401,13 @@ Sitemap: ${SITE_ORIGIN}/sitemap.xml
 });
 
 app.get("/sitemap.xml", sendSitemap);
+
+// Redirecciones 301 de SKUs antiguos (cambio al formato de Zoho, 2026-11-27)
+try {
+  app.use(require("./routes/RedireccionesSku.js"));
+} catch (e) {
+  console.warn("⚠️ RedireccionesSku no disponible:", e.message);
+}
 
 app.get(/^\/product\/(.+)$/, (req, res) =>
   handleProductRoute(req, res, "en")

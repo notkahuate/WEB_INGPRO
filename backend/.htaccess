@@ -1,0 +1,10 @@
+# Bloquea la lectura publica de esta carpeta (codigo del servidor Node, registros).
+# El sitio no usa direcciones /backend_api/...: Node se sirve por Passenger desde /.
+# Para deshacer: borrar o renombrar este archivo. Creado 2026-11-27.
+<IfModule mod_authz_core.c>
+  Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+  Order allow,deny
+  Deny from all
+</IfModule>

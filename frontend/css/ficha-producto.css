@@ -1,4 +1,4 @@
-/* Ficha de producto: relacionados, especificaciones por bloques y selector de tablas (2026-11-24) Â· lo carga compras.js */
+/* Ficha de producto: relacionados, especificaciones por bloques y selector de tablas (2026-11-24) · lo carga compras.js */
 .series-section.ip-related {
   background: transparent;
   box-shadow: none;
@@ -158,7 +158,7 @@ a.ip-ref-link--part {
   .ip-rel-card__title { font-size: 14px; }
 }
 
-/* ===== Especificaciones por bloques (v1 Â· 2026-11-24) ===== */
+/* ===== Especificaciones por bloques (v1 · 2026-11-24) ===== */
 .ip-specs-intro { margin: 0 0 14px; color: #5b667a; font-size: 14px; }
 .ip-specs-grid { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: start; }
 .ip-specs-grid--multi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -226,7 +226,7 @@ a.ip-ref-link--part {
 .ip-tbl-picker__sub button.on { background: #ff6a00; border-color: #ff6a00; color: #fff; }
 .ip-tbl-pane[hidden] { display: none !important; }
 
-/* Notas y celdas de varias lÃ­neas en tablas */
+/* Notas y celdas de varias líneas en tablas */
 .catalog-table-note {
   margin: 4px 0 12px;
   padding: 10px 14px;
@@ -288,7 +288,7 @@ a.ip-ref-link--part {
 .ip-pk-more[hidden] { display: none; }
 @media (max-width: 860px) { #inbox-content.ip-pk { grid-template-columns: 1fr; } }
 
-/* ===== Manuales / guÃ­as (v3) ===== */
+/* ===== Manuales / guías (v3) ===== */
 #manualsContainer.ip-docs { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
 .ip-doc {
   background: #fff; border: 1px solid #d6e2f3; border-radius: 14px; box-shadow: 0 4px 14px rgba(2, 48, 123, 0.06);
@@ -314,7 +314,7 @@ a.ip-ref-link--part {
 .ip-faq__item p { margin: 8px 0 0 30px; color: #5b667a; font-size: 14px; line-height: 1.5; }
 @media (max-width: 860px) { .ip-faq__list { grid-template-columns: 1fr; } }
 
-/* ===== FICHA v4: guÃ­a "Â¿QuÃ© grupo necesito?" y fila resaltada (2026-11-25) ===== */
+/* ===== FICHA v4: guía "¿Qué grupo necesito?" y fila resaltada (2026-11-25) ===== */
 .ip-row-flash td{animation:ipRowFlash 2.6s ease-out 1;background:#fff4e5!important}
 @keyframes ipRowFlash{0%{background:#ffd8a8}100%{background:#fff4e5}}
 .ip-guia{margin:28px 0;padding:28px;border-radius:26px;background:linear-gradient(180deg,#f8fbff,#eef5ff);border:1px solid #dce7f5;font-family:"Segoe UI",Arial,sans-serif}
@@ -336,7 +336,7 @@ a.ip-ref-link--part {
 .ip-guia__cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .ip-guia__card{background:#fff;border:1px solid #dce7f5;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:6px}
 .ip-guia__card.is-best{border:2px solid #ff6a00;box-shadow:0 10px 26px rgba(255,106,0,.14)}
-.ip-guia__card.is-best::before{content:"Mejor opciÃ³n";align-self:flex-start;background:#ff6a00;color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:3px 10px}
+.ip-guia__card.is-best::before{content:"Mejor opción";align-self:flex-start;background:#ff6a00;color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:3px 10px}
 html[lang^="en"] .ip-guia__card.is-best::before{content:"Best match"}
 .ip-guia__card b{color:#073b7a;font-size:18px}
 .ip-guia__card span{color:#0757c9;font-weight:700;font-size:14px}
@@ -357,8 +357,8 @@ html[lang^="en"] .ip-guia__card.is-best::before{content:"Best match"}
 .ip-desp-pick__chips button.on{background:#0757c9;border-color:#0757c9;color:#fff;box-shadow:0 8px 18px rgba(7,87,201,.25)}
 .ip-desp-pick small{color:#64748b;font-size:13px}.ip-desp-pick small a{color:#0757c9;font-weight:700}
 
-/* ===== Tablas mÃ¡s compactas (2026-11-26) ===== */
-/* Panel de filtros: compacto por defecto (buscador + pestaÃ±as); "MÃ¡s filtros" despliega el resto */
+/* ===== Tablas más compactas (2026-11-26) ===== */
+/* Panel de filtros: compacto por defecto (buscador + pestañas); "Más filtros" despliega el resto */
 .catalog-filters--compact{padding:14px 16px!important;margin-bottom:12px!important}
 .catalog-filters--compact .catalog-filters-head{margin-bottom:8px!important;align-items:center}
 .catalog-filters--compact .catalog-filters-kicker,.catalog-filters--compact .catalog-filters-intro,.catalog-filters--compact .catalog-search-help{display:none!important}
@@ -378,13 +378,13 @@ html[lang^="en"] .ip-guia__card.is-best::before{content:"Best match"}
 .catalog-more-filters{display:inline-flex;align-items:center;gap:6px;border:1px solid #0757c9;background:#fff;color:#0757c9;border-radius:10px;font-weight:700;cursor:pointer}
 .catalog-filters--compact.is-open .catalog-more-filters{background:#0757c9;color:#fff}
 
-/* Encabezado de cada tabla mÃ¡s bajo */
+/* Encabezado de cada tabla más bajo */
 .catalog-table-banner{padding:10px 14px!important;min-height:0!important}
 .catalog-table-banner .catalog-hz-badge{transform:scale(.8);transform-origin:left center}
 .catalog-table-banner .table-title-text{font-size:17px!important}
 .catalog-table-hint{margin:4px 0!important;font-size:12px!important}
 
-/* Filas mÃ¡s compactas y altura mÃ¡xima con encabezado fijo */
+/* Filas más compactas y altura máxima con encabezado fijo */
 .catalog-table-wrap,.ip-tbl-pane .table-wrap{max-height:520px!important;overflow:auto!important}
 .ip-tbl-pane table.spec-data-table thead{position:sticky;top:0;z-index:2}
 .ip-tbl-pane table.spec-data-table th{padding:7px 8px!important;font-size:12px!important;line-height:1.25!important}
@@ -393,7 +393,7 @@ html[lang^="en"] .ip-guia__card.is-best::before{content:"Best match"}
 .ip-tbl-pane table.spec-data-table td button{padding:4px 10px!important;font-size:12px!important;min-height:0!important}
 .ip-tbl-pane .table-section{margin-bottom:14px!important}
 
-/* Selector "Encuentra tu tabla" mÃ¡s compacto */
+/* Selector "Encuentra tu tabla" más compacto */
 .ip-tbl-picker,.ip-tpk{padding:12px 14px!important}
 .catalog-filters--compact:not(.is-open) .catalog-filters-body{display:flex!important;flex-wrap:wrap;align-items:center;gap:10px}
 .catalog-filters--compact:not(.is-open) .catalog-filters-summary{margin:0!important;padding:0!important;background:none!important;border:0!important;flex:0 0 auto}
@@ -403,7 +403,7 @@ html[lang^="en"] .ip-guia__card.is-best::before{content:"Best match"}
 .catalog-filters--compact:not(.is-open) .catalog-filter-grid{flex:1 1 280px;margin:0!important;padding:0!important;background:none!important;border:0!important;display:block!important}
 .catalog-filters--compact:not(.is-open) .catalog-filter-actions{margin:0!important}
 .catalog-filters--compact .catalog-filters-head{padding-bottom:0!important}
-/* Tablas a demanda + filtros en una lÃ­nea (2026-11-25b) */
+/* Tablas a demanda + filtros en una línea (2026-11-25b) */
 .ip-tbl-picker__empty{margin:10px 0 0;padding:10px 14px;border:1px dashed #c9d8ee;border-radius:12px;background:#f8fbff;color:#5b667a;font-size:13px}
 .ip-tbl-picker__empty i{color:#004be4;margin-right:6px}
 .ip-tbl-picker__empty[hidden]{display:none}

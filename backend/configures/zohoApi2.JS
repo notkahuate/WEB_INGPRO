@@ -1,80 +1,44 @@
 const axios = require("axios");
 
 let accessToken = null;
-let accessTokenExp = 0;        // cuándo vence el token actual (ms)
-let refrescoEnCurso = null;    // evita refrescos simultáneos
 
 /* ============================================================
-   🔑 GESTIÓN DE TOKENS
-   OJO: cuando el refresh_token ya no sirve, Zoho responde HTTP 200
-   con { "error": "invalid_code" } y SIN access_token. Antes eso se
-   tomaba como éxito y se reintentaba con "undefined" → INVALID_TOKEN.
-   Ahora se valida la respuesta y se muestra el error real.
+   🔑 GESTIÓN DE TOKENS (AUTOCURATIVA)
    ============================================================ */
 
-async function pedirTokenNuevo() {
-  const res = await axios.post(
-    `${process.env.ZOHO_ACCOUNTS_DOMAIN2 || "https://accounts.zoho.com"}/oauth/v2/token`,
-    null,
-    {
-      params: {
-        refresh_token: process.env.REFRESH_TOKEN2,
-        client_id: process.env.CLIENT_ID2,
-        client_secret: process.env.CLIENT_SECRET2,
-        grant_type: "refresh_token",
-      },
-      timeout: 15000,
-    }
-  );
-
-  if (!res.data || !res.data.access_token) {
-    const detalle = JSON.stringify(res.data || {});
-    const err = new Error(
-      `[ZOHO] No se pudo refrescar el token (${detalle}). ` +
-        (res.data && res.data.error === "invalid_code"
-          ? "El REFRESH_TOKEN2 fue revocado o es inválido: genera uno nuevo en api-console.zoho.com y actualiza el .env."
-          : "Revisa CLIENT_ID2 / CLIENT_SECRET2 / REFRESH_TOKEN2 en el .env.")
-    );
-    err.zohoAuth = true;
-    throw err;
-  }
-
-  accessToken = res.data.access_token;
-  // Los tokens duran 1 hora; se renuevan 5 minutos antes.
-  accessTokenExp = Date.now() + (Number(res.data.expires_in || 3600) - 300) * 1000;
-  console.log("🔄 [ZOHO] Token refrescado con éxito");
-  return accessToken;
-}
-
 async function refrescarToken() {
-  if (!refrescoEnCurso) {
-    refrescoEnCurso = pedirTokenNuevo().finally(() => {
-      refrescoEnCurso = null;
-    });
-  }
   try {
-    return await refrescoEnCurso;
+    const res = await axios.post(
+      "https://accounts.zoho.com/oauth/v2/token",
+      null,
+      {
+        params: {
+          refresh_token: process.env.REFRESH_TOKEN2,
+          client_id: process.env.CLIENT_ID2,
+          client_secret: process.env.CLIENT_SECRET2,
+          grant_type: "refresh_token",
+        },
+      }
+    );
+    console.log("🔄 [ZOHO] Token refrescado con éxito");
+    accessToken = res.data.access_token;
+    return accessToken;
   } catch (error) {
-    accessToken = null;
-    accessTokenExp = 0;
-    console.error("❌ [ZOHO] Error crítico refrescando token:", error.response?.data || error.message);
+    console.error(
+      "❌ [ZOHO] Error crítico refrescando token:",
+      error.response?.data || error.message
+    );
     throw error;
   }
 }
 
-async function obtenerToken() {
-  if (!accessToken || Date.now() >= accessTokenExp) {
-    await refrescarToken();
-  }
-  return accessToken;
-}
-
 /**
  * Función maestra para peticiones.
- * Usa el token mientras esté vigente; si Zoho responde 401,
- * lo refresca y reintenta UNA sola vez.
+ * Si el token falla (401), lo refresca y reintenta una vez más.
  */
 async function zohoApi(method, endpoint, data = null, params = {}) {
+  if (!accessToken) await refrescarToken();
+
   const ejecutar = async (token) => {
     return await axios({
       method,
@@ -82,14 +46,11 @@ async function zohoApi(method, endpoint, data = null, params = {}) {
       data,
       params,
       headers: { Authorization: `Zoho-oauthtoken ${token}` },
-      timeout: 30000,
     });
   };
 
-  const token = await obtenerToken();
-
   try {
-    return await ejecutar(token);
+    return await ejecutar(accessToken);
   } catch (err) {
     if (err.response && err.response.status === 401) {
       console.warn("⚠️ [ZOHO] Token inválido detectado. Refrescando y reintentando...");
@@ -309,8 +270,6 @@ async function agregarLineItemsZoho({ dealId, productos }) {
 }
 
 module.exports = {
-  zohoApi,
-  obtenerToken,
   crearEmpresaZoho,
   crearContactoZoho,
   crearOportunidadZoho,

@@ -233,7 +233,7 @@ function paginaAccesos(email) {
 ${lista.map((a) => `<tr><td style="${td}"><a href="mailto:${esc(a.email)}">${esc(a.email)}</a></td><td style="${td}">${esc(a.nombre)}</td><td style="${td}">${esc(a.empresa)}</td><td style="${td}">${esc(f(a.primera))}</td><td style="${td}">${esc(f(a.ultima))}</td><td style="${td}">${a.veces}</td></tr>`).join("")}
 </tbody></table>`
     : `<p style="color:#5b667a">Todavía nadie ha abierto el simulador.</p>`;
-  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  return `<!doctype html><html lang="es"><head><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>Accesos al simulador UVRP</title></head>
 <body style="margin:0;padding:16px;font:15px/1.5 Arial,Helvetica,sans-serif;color:#13223a;background:#eef3f9">${barraInterna(email)}
 <div style="max-width:1100px;margin:0 auto;background:#fff;border:1px solid #dce6f3;border-radius:18px;padding:20px 22px">

@@ -1,6 +1,6 @@
 const { pool } = require("../configures/db");
 
-// 🔍 Obtener usuario
+// �9�3 Obtener usuario
 async function obtenerUsuario(id) {
   const [rows] = await pool.execute(
     `SELECT * FROM clientes WHERE id = ?`,
@@ -10,7 +10,7 @@ async function obtenerUsuario(id) {
   return rows.length ? rows[0] : null;
 }
 
-// 📦 Obtener TODAS las cotizaciones con código
+// �9�4 Obtener TODAS las cotizaciones con c��digo
 async function obtenerTodasCotizaciones() {
   const query = `
     SELECT * 
@@ -22,7 +22,7 @@ async function obtenerTodasCotizaciones() {
   return rows;
 }
 
-// 🔄 Actualizar estado por código
+// �9�4 Actualizar estado por c��digo
 async function actualizarEstadoPorCodigo(codigo, estado) {
   const query = `
     UPDATE cotizaciones
@@ -32,7 +32,7 @@ async function actualizarEstadoPorCodigo(codigo, estado) {
 
   await pool.execute(query, [estado, codigo]);
 
-  // 🔥 MySQL no tiene RETURNING → hacemos otro SELECT
+  // �9�7 MySQL no tiene RETURNING �� hacemos otro SELECT
   const [rows] = await pool.execute(
     `SELECT * FROM cotizaciones WHERE codigo_oportunidad = ? LIMIT 1`,
     [codigo]
