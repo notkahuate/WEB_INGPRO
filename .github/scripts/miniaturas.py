@@ -11,6 +11,7 @@ import json
 import os
 import struct
 import sys
+import urllib.parse
 import urllib.request
 
 from PIL import Image
@@ -73,7 +74,7 @@ def thumb_name(url):
 
 
 def get(url, timeout=40):
-    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as r:
+    with urllib.request.urlopen(urllib.request.Request(urllib.parse.quote(url, safe=":/?&=%#+,;@"), headers=UA), timeout=timeout) as r:
         return r.read()
 
 
