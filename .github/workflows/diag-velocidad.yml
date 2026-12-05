@@ -1,0 +1,45 @@
+name: Diagnostico velocidad imagenes
+on: workflow_dispatch
+jobs:
+  medir:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Medir
+        run: |
+          B=https://ingprosuppliers.com
+          echo "### pagina y scripts"
+          for u in /productos /frontend/js/Categorias.js /frontend/js/productos.js /api/products; do
+            curl -s -o /dev/null -H 'Accept-Encoding: gzip, br' -w "$u  code=%{http_code} bajado=%{size_download}B tiempo=%{time_total}s ttfb=%{time_starttransfer}s\n" "$B$u"
+          done
+          curl -s "$B/api/products" -o p.json
+          python3 - <<'PY'
+          import json,collections
+          d=json.load(open('p.json')); L=d if isinstance(d,list) else (d.get('products') or d.get('data') or [])
+          print('productos:',len(L))
+          urls=[]
+          for p in L:
+            for k in ('image_url','imagen_url'):
+              v=p.get(k)
+              if isinstance(v,str) and v.strip(): urls.append(v.strip()); break
+            else:
+              n=p.get('image_name')
+              if isinstance(n,str) and n.strip(): urls.append('imagenes/productos/'+n.strip())
+          print('con imagen:',len(urls))
+          hosts=collections.Counter((u.split('/')[2] if u.startswith('http') else 'relativa:'+u.split('/')[0]) for u in urls)
+          print('origen:',hosts.most_common(8))
+          ext=collections.Counter(u.rsplit('.',1)[-1].lower()[:5] for u in urls); print('formatos:',ext.most_common(8))
+          open('urls.txt','w').write('\n'.join((u if u.startswith('http') else 'https://ingprosuppliers.com/'+u.lstrip('/')) for u in urls[:120]))
+          PY
+          echo "### primeras 120 imagenes de productos"
+          tot=0; n=0
+          while read u; do
+            r=$(curl -s -o /dev/null -w '%{http_code} %{size_download} %{time_total}' "$u"); set -- $r
+            tot=$((tot+$2)); n=$((n+1)); echo "$1 $2 $3 $u"
+          done < urls.txt > res.txt
+          sort -k2 -n -r res.txt | head -15
+          echo "total bytes 120 imagenes: $tot"
+          awk '{s+=$2; if($2>300000)g++; if($1!=200)e++} END{print "promedio:",int(s/NR),"B  >300KB:",g+0,"  errores:",e+0}' res.txt
+          echo "### cabeceras de cache de una imagen"
+          curl -sI "$(head -1 urls.txt)" | grep -iE 'cache-control|expires|content-type|content-length|server|cf-'
+          echo "### cabeceras de cache de un webp de categoria"
+          curl -sI "$B/images/opt/Actuadores_y_Posicionamiento.webp" | grep -iE 'HTTP/|cache-control|expires|content-type'
