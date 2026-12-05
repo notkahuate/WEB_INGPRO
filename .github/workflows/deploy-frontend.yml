@@ -39,6 +39,7 @@ jobs:
           server-dir: ./frontend/
           dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.prueba }}
           log-level: standard
+          timeout: 120000
           exclude: |
             **/.git*
             **/.git*/**
