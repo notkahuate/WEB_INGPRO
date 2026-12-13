@@ -1,0 +1,230 @@
+{
+  "Idle": {
+    "duration": 4,
+    "loop": true
+  },
+  "Hover": {
+    "duration": 3,
+    "loop": true
+  },
+  "Blink": {
+    "duration": 0.4,
+    "loop": false
+  },
+  "Look_Left": {
+    "duration": 1.5,
+    "loop": false
+  },
+  "Look_Right": {
+    "duration": 1.5,
+    "loop": false
+  },
+  "Look_Up": {
+    "duration": 1.5,
+    "loop": false
+  },
+  "Look_Down": {
+    "duration": 1.5,
+    "loop": false
+  },
+  "Curious": {
+    "duration": 1.5,
+    "loop": false
+  },
+  "Rotate_360": {
+    "duration": 3,
+    "loop": true
+  },
+  "Wave": {
+    "duration": 2.6,
+    "loop": false
+  },
+  "Welcome": {
+    "duration": 2.6,
+    "loop": false
+  },
+  "Goodbye": {
+    "duration": 2.9,
+    "loop": false
+  },
+  "Point_Left": {
+    "duration": 2.15,
+    "loop": false
+  },
+  "Point_Right": {
+    "duration": 2.15,
+    "loop": false
+  },
+  "Point_Up": {
+    "duration": 2.15,
+    "loop": false
+  },
+  "Point_Down": {
+    "duration": 2.15,
+    "loop": false
+  },
+  "Present": {
+    "duration": 3,
+    "loop": false
+  },
+  "Talk": {
+    "duration": 3.2,
+    "loop": true
+  },
+  "Thumbs_Up": {
+    "duration": 2.3,
+    "loop": false
+  },
+  "Happy": {
+    "duration": 2.2,
+    "loop": false
+  },
+  "Thinking": {
+    "duration": 2.8,
+    "loop": false
+  },
+  "Analyze": {
+    "duration": 3,
+    "loop": false
+  },
+  "Alert": {
+    "duration": 1.5,
+    "loop": false
+  },
+  "Sleep": {
+    "duration": 2,
+    "loop": false
+  },
+  "Confused": {
+    "duration": 2.1,
+    "loop": false
+  },
+  "Wake_Up": {
+    "duration": 1.9,
+    "loop": false
+  },
+  "Takeoff": {
+    "duration": 2.2,
+    "loop": false
+  },
+  "Fly": {
+    "duration": 3,
+    "loop": true
+  },
+  "Fly_Fast": {
+    "duration": 2,
+    "loop": true
+  },
+  "Fly_Left": {
+    "duration": 2.1,
+    "loop": true
+  },
+  "Fly_Right": {
+    "duration": 2.1,
+    "loop": true
+  },
+  "Landing": {
+    "duration": 2.2,
+    "loop": false
+  },
+  "Spin": {
+    "duration": 2.5,
+    "loop": true
+  },
+  "Disassemble": {
+    "duration": 2.4,
+    "loop": false
+  },
+  "Assemble": {
+    "duration": 2.4,
+    "loop": false
+  },
+  "Magnetic_Orbit": {
+    "duration": 3.6,
+    "loop": true
+  },
+  "Energy_Charge": {
+    "duration": 2.8,
+    "loop": false
+  },
+  "Power_On": {
+    "duration": 2.6,
+    "loop": false
+  },
+  "Power_Off": {
+    "duration": 2.3,
+    "loop": false
+  },
+  "Scan": {
+    "duration": 3.3,
+    "loop": true
+  },
+  "Transform": {
+    "duration": 3.2,
+    "loop": false
+  },
+  "Celebrate": {
+    "duration": 4,
+    "loop": false
+  },
+  "Expression_Neutral": {
+    "duration": 1,
+    "loop": true
+  },
+  "Expression_Happy": {
+    "duration": 1,
+    "loop": true
+  },
+  "Expression_Wink": {
+    "duration": 1,
+    "loop": true
+  },
+  "Expression_Surprised": {
+    "duration": 1,
+    "loop": true
+  },
+  "Expression_Thinking": {
+    "duration": 1,
+    "loop": true
+  },
+  "Expression_Analyzing": {
+    "duration": 1,
+    "loop": true
+  },
+  "Expression_Confused": {
+    "duration": 1,
+    "loop": true
+  },
+  "Expression_Sad": {
+    "duration": 1,
+    "loop": true
+  },
+  "Expression_Excited": {
+    "duration": 1,
+    "loop": true
+  },
+  "Expression_Love": {
+    "duration": 1,
+    "loop": true
+  },
+  "Expression_Alert": {
+    "duration": 1,
+    "loop": true
+  },
+  "Expression_Sleeping": {
+    "duration": 1,
+    "loop": true
+  },
+  "Expression_Talking": {
+    "duration": 1,
+    "loop": true
+  },
+  "Expression_Blink": {
+    "duration": 1,
+    "loop": true
+  },
+  "Brake": {
+    "duration": 1.35,
+    "loop": false
+  }
+}
