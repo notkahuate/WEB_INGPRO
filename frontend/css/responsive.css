@@ -48,6 +48,19 @@ img, video { max-width: 100%; }
 
 /* ---------- Celular (≤ 600 px) ---------- */
 @media (max-width: 600px) {
+
+  /* Secciones de la ficha (HTML de Strapi): menos relleno en la tarjeta y nada más ancho que la pantalla.
+     El resto lo ajusta /js/cms-secciones-movil.js */
+  .compras-page-content .cms-seccion-card { padding: 14px 10px 12px !important; border-radius: 16px !important; min-width: 0; }
+  .compras-page-content .cms-seccion-card--html { padding: 12px 8px 10px !important; }
+  .compras-page-content .cms-seccion-layout { grid-template-columns: minmax(0, 1fr) !important; min-width: 0; }
+  .compras-page-content .cms-seccion-layout > *, .compras-page-content .cms-seccion-body,
+  .compras-page-content .cms-seccion-html { min-width: 0 !important; max-width: 100%; }
+  .compras-page-content .cms-seccion-html img, .compras-page-content .cms-seccion-html video { max-width: 100% !important; height: auto; }
+  .compras-page-content .cms-seccion-header { gap: 10px !important; padding: 0 4px 8px !important; }
+  .compras-page-content h3.cms-seccion-title { font-size: 17px !important; line-height: 1.25 !important; }
+  .compras-page-content .cms-seccion-subtitle { font-size: 13px !important; }
+  .compras-page-content .cms-seccion-kicker { width: 38px !important; height: 38px !important; font-size: 14px !important; flex: none; }
   /* Catálogo y resultados: 2 columnas de tarjetas compactas (antes 1 columna de 400 px de alto) */
   .products-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
   .products-grid .product-card { display: flex !important; flex-direction: column !important; min-width: 0; border-radius: 14px !important; }
