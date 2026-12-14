@@ -1,0 +1,37 @@
+# TEMPORAL (rama tmp-auditoria-responsive): audita la web en celular/tablet. No publica nada.
+name: TMP auditoria responsive
+on:
+  push:
+    branches: [tmp-auditoria-responsive]
+permissions:
+  contents: write
+jobs:
+  auditar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Instalar Playwright
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1.49.1 >/dev/null
+          npx playwright install --with-deps chromium >/dev/null
+      - name: Auditar
+        run: |
+          node .github/auditoria/servidor.mjs &
+          sleep 2
+          NODE_PATH=/tmp/pw/node_modules node --experimental-default-type=module -e "import('/tmp/pw/node_modules/playwright/index.mjs').then(()=>0)" || true
+          cp .github/auditoria/auditar.mjs .github/auditoria/auditar-secciones.mjs /tmp/pw/
+          cd /tmp/pw && ln -s $GITHUB_WORKSPACE/auditoria-salida auditoria-salida 2>/dev/null || true
+          mkdir -p $GITHUB_WORKSPACE/auditoria-salida
+          node auditar-secciones.mjs
+          PAGINAS=ficha-grupo-1125,ficha-en-1125 node auditar.mjs
+      - name: Guardar resultados en la rama tmp-auditoria-salida
+        if: always()
+        run: |
+          cd auditoria-salida
+          git init -q && git checkout -q -b tmp-auditoria-salida
+          git -c user.name=auditoria -c user.email=auditoria@local add -A
+          git -c user.name=auditoria -c user.email=auditoria@local commit -qm "resultados auditoria $GITHUB_SHA"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" tmp-auditoria-salida
