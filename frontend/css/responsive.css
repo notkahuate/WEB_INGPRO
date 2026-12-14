@@ -1,0 +1,98 @@
+/* =========================================================================
+   INGPRO Suppliers · Ajustes para celular y tablet
+   Se carga al final en todas las páginas: corrige sin cambiar los estilos de escritorio.
+   Auditoría 2026-12-13 (360, 390, 768 y 1024 px).
+   ========================================================================= */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { overflow-x: clip; }
+img, video { max-width: 100%; }
+
+/* ---------- Tablet vertical y celular (≤ 768 px) ---------- */
+@media (max-width: 768px) {
+  /* Inicio: el carrusel no se sale de la pantalla, crece con su texto y los botones quedan visibles */
+  .hero-slider { width: auto !important; aspect-ratio: auto !important; max-height: none !important; }
+  .hero-slider .hero-content { padding-bottom: 2.75rem; }
+  /* Flechas abajo, para que no tapen el texto */
+  .hero-slider .nav-btn { top: auto !important; bottom: 10px !important; transform: none !important; }
+  .hero-slider .nav-btn:hover { transform: scale(1.05) !important; }
+
+  /* Textos que quedaban de 8–10 px */
+  .section-switcher-tab-text small,
+  .browse-card small { font-size: 11.5px !important; line-height: 1.35 !important; }
+  .compras-page-content .quote-card-meta .meta-label { font-size: 11px !important; letter-spacing: .3px; }
+  .compras-page-content .quote-card-meta .meta-value { font-size: 13.5px !important; }
+  .breadcrumb, .breadcrumb a, .section-breadcrumb, .section-breadcrumb a { font-size: 12px !important; }
+
+  /* Ficha: especificaciones en filas compactas (antes, una tarjeta alta por cada dato) */
+  .spec-data-table { border: 1px solid rgba(0, 75, 228, .14) !important; border-radius: 14px !important; overflow: hidden; background: #fff; }
+  .spec-data-table tbody tr {
+    display: grid !important; grid-template-columns: minmax(0, 42%) minmax(0, 1fr) !important;
+    margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important;
+    border-bottom: 1px solid rgba(0, 75, 228, .09) !important; background: transparent !important;
+  }
+  .spec-data-table tbody tr:last-child { border-bottom: 0 !important; }
+  .spec-data-table tbody tr:nth-child(even) { background: rgba(0, 75, 228, .035) !important; }
+  .spec-data-table tbody td {
+    display: block !important; padding: 9px 11px !important; border: 0 !important;
+    text-align: left !important; font-size: 13.5px !important; line-height: 1.4 !important;
+    min-width: 0 !important; width: auto !important; overflow-wrap: anywhere;
+  }
+  .spec-data-table tbody td:first-child { color: #073b7a !important; font-weight: 600 !important; }
+  .spec-data-table tbody td::before { content: none !important; display: none !important; }
+
+  /* Configurador: botones del resumen a lo ancho */
+  .summary-panel .add-to-cart-btn, .summary-panel .action-btn, .summary-panel .cfg-ds-btn,
+  .summary-panel a:has(> .add-to-cart-btn) { width: 100% !important; display: block; }
+  .summary-panel .action-btn, .summary-panel .add-to-cart-btn, .summary-panel .cfg-ds-btn { min-height: 44px; margin: 6px 0 0 !important; }
+}
+
+/* ---------- Celular (≤ 600 px) ---------- */
+@media (max-width: 600px) {
+  /* Catálogo y resultados: 2 columnas de tarjetas compactas (antes 1 columna de 400 px de alto) */
+  .products-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+  .products-grid .product-card { display: flex !important; flex-direction: column !important; min-width: 0; border-radius: 14px !important; }
+  .products-grid .product-image { height: 128px !important; min-height: 0 !important; aspect-ratio: auto !important; padding: 8px !important; }
+  .products-grid .product-image img { width: 100% !important; height: 100% !important; object-fit: contain !important; }
+  .products-grid .product-content { padding: 9px 10px 10px !important; gap: 4px !important; display: flex; flex-direction: column; flex: 1; min-width: 0; }
+  .products-grid .product-brand { gap: 6px !important; margin: 0 !important; }
+  .products-grid .product-brand-logo { width: 20px !important; height: 20px !important; font-size: 9px !important; flex: none; }
+  .products-grid .product-brand-name { font-size: 11px !important; }
+  .products-grid .product-name {
+    font-size: 13px !important; line-height: 1.3 !important; margin: 2px 0 !important;
+    display: -webkit-box !important; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .products-grid .product-sku { font-size: 11px !important; margin: 0 !important; overflow-wrap: anywhere; }
+  .products-grid .product-meta { margin: 0 !important; }
+  .products-grid .product-btn { margin-top: auto !important; padding: 8px 6px !important; font-size: 12.5px !important; min-height: 36px; border-radius: 10px !important; text-align: center; }
+
+  /* Inicio: "Recomendados para ti" en 2 columnas */
+  .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+  .card-grid .card { min-width: 0; border-radius: 14px; }
+  .card-grid .card-image { height: 120px !important; min-height: 0 !important; padding: 8px !important; }
+  .card-grid .card-image img { width: 100% !important; height: 100% !important; max-height: none !important; object-fit: contain !important; }
+  .card-grid .card-info { padding: 9px 10px 12px !important; }
+  .card-grid .card-info h3, .card-grid .card-info h4 { font-size: 13px !important; line-height: 1.3 !important; margin: 0 0 4px !important; }
+  .card-grid .card-info p { font-size: 11.5px !important; margin: 0 !important; }
+
+  /* Pie de página: 2 columnas en lugar de una lista muy larga */
+  .footer-main, .footer .footer-container, .footer-columns {
+    display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 18px 14px !important; text-align: left !important;
+  }
+  .footer-main .footer-column, .footer .footer-column, .footer-columns .footer-column { min-width: 0; margin: 0 !important; padding: 0 !important; }
+  .footer-column h3, .footer-column h4 { font-size: 14px !important; margin-bottom: 8px !important; }
+  .footer-column li { margin: 0 0 6px !important; }
+  .footer-column a { font-size: 13px !important; line-height: 1.35; display: inline-block; padding: 2px 0; }
+  .footer-column.company-info, .footer-column:has(.footer-logo), .footer-column:has(img) { grid-column: 1 / -1; text-align: center; }
+
+  /* Ficha: precio/acciones y relacionados con aire suficiente */
+  .compras-page-content .purchase-actions .add-to-cart-btn,
+  .compras-page-content .purchase-actions .btn { min-height: 46px; }
+}
+
+/* ---------- Celulares pequeños (≤ 380 px) ---------- */
+@media (max-width: 380px) {
+  .products-grid, .card-grid { gap: 8px !important; }
+  .products-grid .product-image, .card-grid .card-image { height: 108px !important; }
+  .products-grid .product-content, .card-grid .card-info { padding: 8px !important; }
+}
