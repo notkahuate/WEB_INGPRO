@@ -23,7 +23,7 @@ const urls = [...new Set([...mapa.matchAll(/<loc>https?:\/\/[^/]+(\/producto\/[^
 console.log("fichas en sitemap:", urls.length);
 const porProducto = {};
 for (const s of todas) { if (!s.sku) continue; (porProducto[s.sku] ||= { sku: s.sku, item_id: s.item_id, nombre: s.nombre, n: 0, html: 0 }).n++; if (/<(div|section|table)/i.test(s.informacion)) porProducto[s.sku].html++; }
-const elegidos = Object.values(porProducto).map((p) => ({ ...p, url: urls.find((u) => limpia(u.split("/")[3]) === limpia(p.sku)) })).filter((p) => p.url).sort((a, b) => b.html - a.html || b.n - a.n).slice(0, Number(process.env.MAXFICHAS || 14));
+const elegidos = Object.values(porProducto).filter((p) => p.sku && p.sku !== "None").map((p) => ({ ...p, url: urls.find((u) => limpia(u.split("/")[3]) === limpia(p.sku)) })).filter((p) => p.url).sort((a, b) => b.html - a.html || b.n - a.n).slice(0, Number(process.env.MAXFICHAS || 10));
 fs.writeFileSync(OUT + "/fichas.json", JSON.stringify(elegidos, null, 1));
 console.log("fichas a revisar:", elegidos.length);
 // 3) Recorrer cada ficha en celular
@@ -33,6 +33,7 @@ for (const f of elegidos) {
   for (const [tam, w, h] of [["cel390", 390, 844], ["cel360", 360, 780]]) {
     const ctx = await nav.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
     await ctx.addInitScript(() => { try { localStorage.setItem("ingy-off", "1"); } catch {} });
+    await ctx.route("https://sales.ingprosuppliers.com/**", async (r) => { try { const res = await r.fetch(); await r.fulfill({ response: res, headers: { ...res.headers(), "access-control-allow-origin": "*" } }); } catch { await r.abort(); } });
     const pg = await ctx.newPage(); const errores = [];
     pg.on("pageerror", (e) => errores.push(String(e).slice(0, 160)));
     try { await pg.goto(B + f.url, { waitUntil: "networkidle", timeout: 45000 }); } catch (e) { errores.push("goto " + String(e).slice(0, 80)); }
