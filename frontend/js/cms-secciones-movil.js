@@ -14,20 +14,27 @@
   var ORIG = "data-cms-movil";
   var CONTENEDOR = "cmsSeccionesContainer";
 
-  function guardar(el) {
-    if (!el.hasAttribute(ORIG)) el.setAttribute(ORIG, el.getAttribute("style") || "");
-  }
+  // Los cambios no se escriben en el atributo style (las secciones de Strapi traen reglas que
+  // buscan ese texto exacto, p. ej. section[style*="max-width:1200px"]); van en una hoja propia por sección.
+  var hoja = null, reglas = null, cuenta = 0;
   function poner(el, prop, valor) {
-    guardar(el);
-    el.style.setProperty(prop, valor, "important");
+    var id = el.getAttribute(ORIG);
+    if (!id) { id = String(++cuenta); el.setAttribute(ORIG, id); }
+    (reglas[id] || (reglas[id] = {}))[prop] = valor;
+  }
+  function volcar() {
+    var css = "";
+    for (var id in reglas) {
+      var d = reglas[id], cuerpo = "";
+      for (var k in d) cuerpo += k + ":" + d[k] + " !important;";
+      css += "#" + CONTENEDOR + " [" + ORIG + '="' + id + '"]{' + cuerpo + "}\n";
+    }
+    hoja.textContent = css;
   }
   function restaurar(raiz) {
-    raiz.querySelectorAll("[" + ORIG + "]").forEach(function (el) {
-      var o = el.getAttribute(ORIG);
-      if (o) el.setAttribute("style", o);
-      else el.removeAttribute("style");
-      el.removeAttribute(ORIG);
-    });
+    raiz.querySelectorAll("style[data-cms-movil-hoja]").forEach(function (h) { h.remove(); });
+    raiz.querySelectorAll("[" + ORIG + "]").forEach(function (el) { el.removeAttribute(ORIG); });
+    raiz.removeAttribute(ORIG);
   }
   function textoPropio(el) {
     for (var n = el.firstChild; n; n = n.nextSibling) {
@@ -52,7 +59,11 @@
   function adaptarSeccion(html) {
     var W = html.clientWidth;
     if (!W) return false;
-    var els = Array.prototype.slice.call(html.querySelectorAll("*"));
+    reglas = {};
+    hoja = document.createElement("style");
+    hoja.setAttribute("data-cms-movil-hoja", "");
+    html.appendChild(hoja);
+    var els = Array.prototype.slice.call(html.querySelectorAll("*")).filter(function (e) { return e.tagName !== "STYLE"; });
     // 1) leer todo primero (sin escribir) para no recalcular estilos en cada paso
     var datos = els.map(function (el) {
       var cs = getComputedStyle(el);
@@ -122,6 +133,7 @@
         });
       }
     });
+    volcar();
     // tablas: al ancho disponible, letra compacta; si aún no caben, se desplazan de lado
     html.querySelectorAll("table").forEach(function (t) {
       poner(t, "min-width", "0");
@@ -130,6 +142,7 @@
         poner(c, "padding", "7px 8px");
       });
     });
+    volcar();
     // filas flex que no caben → que bajen a otra línea
     datos.forEach(function (d) {
       if (d.flexFila && d.el.scrollWidth > d.el.clientWidth + 2) poner(d.el, "flex-wrap", "wrap");
@@ -141,11 +154,61 @@
         poner(p, "-webkit-overflow-scrolling", "touch");
       }
     });
+    volcar();
+    // filas lado a lado donde un bloque con texto quedó muy angosto → apilar
+    html.querySelectorAll("*").forEach(function (el) {
+      if (el.tagName === "STYLE" || el.closest("svg") || el.children.length < 2) return;
+      var cs = getComputedStyle(el);
+      if (cs.display.indexOf("flex") < 0 || cs.flexDirection.indexOf("row") !== 0) return;
+      var angosto = Array.prototype.some.call(el.children, function (h) {
+        var r = h.getBoundingClientRect();
+        return r.width > 0 && r.width < 140 && h.textContent.trim().length > 50;
+      });
+      if (!angosto) return;
+      poner(el, "flex-wrap", "wrap");
+      Array.prototype.forEach.call(el.children, function (h) {
+        if (/(absolute|fixed)/.test(getComputedStyle(h).position)) return;
+        poner(h, "flex", "1 1 100%");
+        poner(h, "max-width", "100%");
+        poner(h, "width", "auto");
+      });
+    });
+    volcar();
+    // contenido recortado por un contenedor con overflow:hidden → que ese contenedor se desplace de lado
+    var desplazar = [];
+    html.querySelectorAll("*").forEach(function (el) {
+      if (el.tagName === "STYLE" || el.closest("svg")) return;
+      var cs = getComputedStyle(el);
+      if (/(absolute|fixed)/.test(cs.position) || cs.display === "none") return;
+      var r = el.getBoundingClientRect();
+      if (r.width < 2) return;
+      for (var p = el.parentElement; p && p !== html.parentElement; p = p.parentElement) {
+        var ps = getComputedStyle(p);
+        if (/(auto|scroll)/.test(ps.overflowX)) return;
+        if (/(hidden|clip)/.test(ps.overflowX)) {
+          if (r.right > p.getBoundingClientRect().right + 4 && desplazar.indexOf(p) < 0) desplazar.push(p);
+          return;
+        }
+      }
+    });
+    desplazar.forEach(function (p) {
+      poner(p, "overflow-x", "auto");
+      poner(p, "-webkit-overflow-scrolling", "touch");
+    });
+    // tablas que aún no caben: desplazamiento lateral en el contenedor más cercano que sea más angosto
+    html.querySelectorAll("table").forEach(function (t) {
+      var tw = t.getBoundingClientRect().width;
+      for (var p = t.parentElement; p && p !== html.parentElement; p = p.parentElement) {
+        if (p.clientWidth < tw - 2) { poner(p, "overflow-x", "auto"); break; }
+      }
+    });
+    volcar();
     // 3) lo que todavía se salga → reducir la sección completa hasta que quepa
     var ancho = anchoReal(html);
     if (ancho > W + 2) {
       var z = Math.max(0.55, Math.floor((W / ancho) * 100) / 100);
       poner(html, "zoom", String(z));
+      volcar();
     }
     return true;
   }
