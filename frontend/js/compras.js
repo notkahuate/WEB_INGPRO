@@ -4822,7 +4822,7 @@ function buildVistasPicker(cfg, panes, paneByTable, tablasArray, container) {
     const vals = new Set();
     if (f.ref != null && f.ref !== v.tabla) rowsOf(f.ref).forEach((r) => vals.add(cellPlain(r[f.col]).trim()));
     else rowsOf(v.tabla).forEach((r) => vals.add(cellPlain(r[f.col]).trim()));
-    return [...vals].filter((x) => x && x !== "—").sort((a, b) => a.localeCompare(b, EN ? "en" : "es", { numeric: true })).map((x) => [`^${x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, x]);
+    return [...vals].filter((x) => x && x !== "—").map((x) => [`^${x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, x]);
   };
 
   function apply() {
