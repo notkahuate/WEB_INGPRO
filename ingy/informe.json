@@ -1,0 +1,42 @@
+{
+ "pc": {
+  "ok": true,
+  "clips": 57,
+  "log": [
+   "warning: No se pudo cargar productos desde /api/products: Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON",
+   "warning: No se pudo cargar productos desde /api/products: Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON",
+   "error: Access to fetch at 'https://ingprosuppliers.com/api/products' from origin 'http://127.0.0.1:5530' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested r",
+   "error: Failed to load resource: net::ERR_FAILED",
+   "warning: No se pudo cargar productos desde https://ingprosuppliers.com/api/products: Failed to fetch",
+   "error: ❌ Error cargando productos",
+   "error: Access to fetch at 'https://ingprosuppliers.com/api/products' from origin 'http://127.0.0.1:5530' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested r",
+   "error: Failed to load resource: net::ERR_FAILED",
+   "warning: No se pudo cargar productos desde https://ingprosuppliers.com/api/products: Failed to fetch",
+   "error: ❌ Error al cargar productos recomendados",
+   "warning: sigmaRadians, 0.05, is too large and will clip, as it requested 25 samples when the maximum is set to 20",
+   "warning: sigmaRadians, 0.05, is too large and will clip, as it requested 25 samples when the maximum is set to 20",
+   "error: Access to fetch at 'https://ingprosuppliers.com/api/products' from origin 'http://127.0.0.1:5530' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested r",
+   "error: Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ "cel": {
+  "ok": true,
+  "clips": 57,
+  "log": [
+   "warning: No se pudo cargar productos desde /api/products: Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON",
+   "warning: No se pudo cargar productos desde /api/products: Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON",
+   "error: Access to fetch at 'https://ingprosuppliers.com/api/products' from origin 'http://127.0.0.1:5530' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested r",
+   "error: Failed to load resource: net::ERR_FAILED",
+   "warning: No se pudo cargar productos desde https://ingprosuppliers.com/api/products: Failed to fetch",
+   "error: ❌ Error cargando productos",
+   "error: Access to fetch at 'https://ingprosuppliers.com/api/products' from origin 'http://127.0.0.1:5530' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested r",
+   "error: Failed to load resource: net::ERR_FAILED",
+   "warning: No se pudo cargar productos desde https://ingprosuppliers.com/api/products: Failed to fetch",
+   "error: ❌ Error al cargar productos recomendados",
+   "warning: sigmaRadians, 0.05, is too large and will clip, as it requested 25 samples when the maximum is set to 20",
+   "warning: sigmaRadians, 0.05, is too large and will clip, as it requested 25 samples when the maximum is set to 20",
+   "error: Access to fetch at 'https://ingprosuppliers.com/api/products' from origin 'http://127.0.0.1:5530' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested r",
+   "error: Failed to load resource: net::ERR_FAILED"
+  ]
+ }
+}
