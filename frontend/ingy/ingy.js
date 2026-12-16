@@ -1,8 +1,9 @@
 // INGY · asesor virtual animado de INGPRO Suppliers (VISTA LOCAL, no se publica)
-// Modelo: INGY_WebOptimized.glb (56 clips). Three.js 0.170.0 por importmap (jsDelivr).
+// Modelo: INGY_Robot.glb (robot de Meshy, sin esqueleto: movimientos por código en movimientos.js; el GLB animado anterior sigue sirviendo con INGY_CONFIG.modelo). Three.js 0.170.0 por importmap (jsDelivr).
 // Los clips usan lados de PANTALLA: Point_Left / Fly_Left = hacia la izquierda de la pantalla.
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { crearClips, prepararModeloEstatico } from "./movimientos.js?v=20261216a";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 /* =========================================================================
@@ -111,13 +112,21 @@ async function iniciar3D() {
   camera = new THREE.PerspectiveCamera(30, 1, 0.01, 100);
 
   const [gltf, anim] = await Promise.all([
-    new GLTFLoader().loadAsync(BASE + "INGY_WebOptimized.glb"),
+    new GLTFLoader().loadAsync(BASE + (CFG.modelo || "INGY_Robot.glb") + (CFG.version ? "?v=" + CFG.version : "")),
     fetch(BASE + "animations.json" + (CFG.version ? "?v=" + CFG.version : "")).then((r) => r.json()).catch(() => ({})),
   ]);
   ANIM = anim;
-  modelo = gltf.scene;
+  let clips = gltf.animations;
+  if (clips.length) {
+    modelo = gltf.scene;
+    head = modelo.getObjectByName("Head");
+  } else {
+    // Modelo sin esqueleto (robot de Meshy): los movimientos se generan por código
+    const est = prepararModeloEstatico(gltf.scene);
+    modelo = est.raiz; head = est.head;
+    clips = crearClips(ANIM, est.cuerpo, est.altura);
+  }
   scene.add(modelo);
-  head = modelo.getObjectByName("Head");
   if (head) headRest.copy(head.quaternion);
   modelo.traverse((o) => {
     if (o.name.startsWith("Expr_")) { o.userData.escala = o.scale.x; caras.set(o.name.slice(5), o); }
@@ -130,7 +139,7 @@ async function iniciar3D() {
   for (const m of matOjos) m.userData.color = m.emissive.clone();
 
   mixer = new THREE.AnimationMixer(modelo);
-  for (const c of gltf.animations) acts[c.name] = mixer.clipAction(c);
+  for (const c of clips) acts[c.name] = mixer.clipAction(c);
 
   // Encuadre con la pose de reposo
   acts.Idle?.play(); mixer.update(0);

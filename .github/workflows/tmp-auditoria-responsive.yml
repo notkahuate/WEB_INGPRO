@@ -22,11 +22,10 @@ jobs:
           node .github/auditoria/servidor.mjs &
           sleep 2
           NODE_PATH=/tmp/pw/node_modules node --experimental-default-type=module -e "import('/tmp/pw/node_modules/playwright/index.mjs').then(()=>0)" || true
-          cp .github/auditoria/auditar.mjs .github/auditoria/auditar-secciones.mjs /tmp/pw/
+          cp .github/auditoria/probar-ingy.mjs /tmp/pw/
           cd /tmp/pw && ln -s $GITHUB_WORKSPACE/auditoria-salida auditoria-salida 2>/dev/null || true
           mkdir -p $GITHUB_WORKSPACE/auditoria-salida
-          node auditar-secciones.mjs
-          PAGINAS=ficha-grupo-1125,ficha-en-1125 node auditar.mjs
+          node probar-ingy.mjs
       - name: Guardar resultados en la rama tmp-auditoria-salida
         if: always()
         run: |
