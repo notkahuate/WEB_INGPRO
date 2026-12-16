@@ -6658,6 +6658,80 @@ function cellPlain(v) {
   return s.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1");
 }
 
+function ensureGuideStyles() {
+  if (document.getElementById("ip-as-css")) return;
+  const st = document.createElement("style");
+  st.id = "ip-as-css";
+  st.textContent = `
+.ip-as{margin:28px 0;border:1px solid #dce7f5;border-radius:24px;background:#fff;font-family:"Segoe UI",Arial,sans-serif;box-shadow:0 16px 40px rgba(2,48,123,.08);overflow:hidden}
+.ip-as__top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 22px;border-bottom:1px solid #e6eef9}
+.ip-as__top h2{margin:0;font-size:22px;color:#073b7a;font-weight:800}
+.ip-as__top h2 i{font-style:normal;color:#94a3b8;margin:0 8px;font-weight:600}
+.ip-as__cnt{background:#0757c9;color:#fff;font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:6px 14px;white-space:nowrap}
+.ip-as__in{padding:20px 22px 22px;background:#f4f8ff}
+.ip-as__hd{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end;margin-bottom:14px}
+.ip-as__hd small{font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;color:#ff6a00}
+.ip-as__hd h3{margin:4px 0 4px;color:#073b7a;font-size:24px}
+.ip-as__hd p{margin:0;color:#64748b;font-size:15px}
+.ip-as__tg{background:#fff;border:1px solid #d7e4f7;border-radius:999px;padding:9px 18px;font:600 13px "Segoe UI",Arial,sans-serif;color:#073b7a;cursor:pointer}
+.ip-as__grid{display:grid;grid-template-columns:1fr 1.25fr;gap:18px;align-items:start}
+.ip-as__q{background:#fff;border:1px solid #dce7f5;border-radius:20px;padding:20px;display:grid;gap:18px}
+.ip-as__s{display:flex;gap:14px}
+.ip-as__n{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px;background:linear-gradient(135deg,#0757c9,#073b7a);flex:none}
+.ip-as__s label.t{display:flex;align-items:center;gap:8px;font-weight:800;color:#073b7a;font-size:16px;margin-bottom:8px}
+.ip-as__s label.t::before{content:"";width:8px;height:8px;border-radius:50%;background:#ff6a00;flex:none}
+.ip-as__inp{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.ip-as__f{display:flex;flex-direction:column;gap:3px}
+.ip-as__f small{font:800 11px "Segoe UI",Arial,sans-serif;color:#64748b;text-transform:uppercase;letter-spacing:.05em}
+.ip-as__f small i{font-style:normal;text-transform:none;font-weight:600}
+.ip-as__f input{width:130px;border:1.5px solid #d7e4f7;border-left:4px solid #0757c9;border-radius:12px;padding:10px 12px;font:700 16px "Segoe UI",Arial,sans-serif;color:#073b7a;background:#fff}
+.ip-as__f input.bad{border-color:#dc2626;background:#fff7f7}
+.ip-as__dash{color:#94a3b8;font-weight:800;padding-bottom:12px}
+.ip-as__lim{margin:8px 0 0;font-size:13px;color:#64748b}
+.ip-as__lim b{color:#073b7a}
+.ip-as__seg{display:flex;flex-wrap:wrap;gap:6px}
+.ip-as__seg button{background:#fff;border:1.5px solid #d7e4f7;border-radius:999px;padding:9px 16px;font:600 14px "Segoe UI",Arial,sans-serif;color:#0b2a5b;cursor:pointer}
+.ip-as__seg button.on{background:#073b7a;border-color:#073b7a;color:#fff}
+.ip-as__sel{min-width:240px;height:48px;border:1.5px solid #d7e4f7;border-left:4px solid #0757c9;border-radius:12px;padding:0 12px;background:#fff;color:#073b7a;font:700 16px "Segoe UI",Arial,sans-serif}
+.ip-as__r{background:linear-gradient(160deg,#030917,#073b7a 60%,#0757c9);border-radius:20px;padding:20px;color:#e8f0ff;min-height:300px;box-shadow:0 18px 40px rgba(2,48,123,.25);position:relative;overflow:hidden}
+.ip-as__r::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(140,180,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(140,180,255,.08) 1px,transparent 1px);background-size:28px 28px;pointer-events:none}
+.ip-as__r > *{position:relative;z-index:1}
+.ip-as__ex{display:grid;gap:14px;place-content:center;text-align:center;min-height:300px}
+.ip-as__ex b{color:#fff;font-size:20px}
+.ip-as__ex p{margin:0;color:#b8c8e6;font-size:15px}
+.ip-as__row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.ip-as__ch{border:1px solid rgba(140,180,255,.35);background:rgba(255,255,255,.06);color:#dbe7fb;border-radius:999px;padding:6px 13px;font:700 13px "Segoe UI",Arial,sans-serif;cursor:pointer}
+.ip-as__ch:hover{background:rgba(255,255,255,.16);color:#fff}
+.ip-as__ch.on{background:#fff;color:#073b7a;border-color:#fff;box-shadow:0 0 0 3px rgba(41,182,246,.35)}
+.ip-as__ch i{font-style:normal;font-size:11px;opacity:.75;margin-left:3px}
+.ip-as__ch em{font-style:normal;margin-left:5px;font-size:10.5px;color:#ff8a3d;font-weight:900}
+.ip-as__h{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
+.ip-as__h b{font-size:18px;color:#fff}
+.ip-as__tag{font:800 11px Consolas,monospace;background:rgba(41,182,246,.18);border:1px solid rgba(41,182,246,.5);color:#9fdcff;border-radius:999px;padding:4px 10px}
+.ip-as__tag.bad{background:rgba(255,117,24,.2);border-color:rgba(255,117,24,.6);color:#ffd2b0}
+.ip-as__bar{margin:12px 0 4px}
+.ip-as__bar .tr{position:relative;height:10px;border-radius:999px;background:rgba(255,255,255,.12)}
+.ip-as__bar .pk{position:absolute;top:0;height:10px;border-radius:999px;background:rgba(41,182,246,.35)}
+.ip-as__bar .rg{position:absolute;top:-4px;height:18px;border-radius:999px;background:linear-gradient(90deg,#ff6a00,#ffb26b);box-shadow:0 0 14px rgba(255,106,0,.6);min-width:6px}
+.ip-as__bar .lb{display:flex;justify-content:space-between;font:700 10.5px Consolas,monospace;color:#8fb0e3;margin-top:6px}
+.ip-as__cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.ip-as__c{display:flex;gap:10px;background:rgba(255,255,255,.07);border:1px solid rgba(140,180,255,.25);border-radius:14px;padding:10px}
+.ip-as__c img{width:58px;height:58px;object-fit:contain;background:#fff;border-radius:10px;flex:none}
+.ip-as__c small{display:block;font-size:10.5px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:#29b6f6}
+.ip-as__c b{display:block;color:#fff;font-size:15px;margin:2px 0}
+.ip-as__c span{font-size:12.5px;color:#b8c8e6;line-height:1.4}
+.ip-as__alts{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.ip-as__alts small{font:800 10.5px "Segoe UI",Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#29b6f6;min-width:150px}
+.ip-as__note{font-size:12.5px;color:#b8c8e6;margin:12px 0 0}
+.ip-as__b{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.ip-as__b a,.ip-as__b button{border-radius:999px;padding:10px 18px;font:700 14px "Segoe UI",Arial,sans-serif;cursor:pointer;text-decoration:none;border:0}
+.ip-as__b .go{background:#ff6a00;color:#fff}
+.ip-as__b .gh{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.35)}
+@media(max-width:900px){.ip-as__grid,.ip-as__cards{grid-template-columns:1fr}.ip-as__top h2{font-size:18px}}
+`;
+  document.head.appendChild(st);
+}
+
 function renderProductGuide(product) {
   const cfg = readTablasPayloadObject(product).guia;
   const old = document.getElementById("ip-guia");
@@ -6666,95 +6740,208 @@ function renderProductGuide(product) {
   const { tablas } = parseProductTablasPayload(product && product.tablas);
   const t = (tablas || [])[Number(cfg.tabla) || 0];
   if (!t || !Array.isArray(t.filas)) return;
-  const c = cfg.col || {};
+  const c = { ...(cfg.col || {}) };
   const EN = COMPRAS_IS_ENGLISH;
+  const heads = (t.columnas || []).map((h) => cellPlain(h).toLowerCase());
+  const findCol = (re) => heads.findIndex((h) => re.test(h));
+  if (c.alternador == null && findCol(/alternador|alternator/) >= 0) c.alternador = findCol(/alternador|alternator/);
+  if (c.controlador == null && findCol(/controlador|controller/) >= 0) c.controlador = findCol(/controlador|controller/);
   const num = (v) => {
     const n = parseFloat(String(v == null ? "" : v).replace(",", "."));
     return isNaN(n) ? null : n;
   };
+  const cell = (r, i) => (i == null ? "" : cellPlain(r[i]).trim());
   const rows = t.filas.map((r) => ({
-    model: cellPlain(r[c.modelo ?? 0]).trim(),
-    types: cellPlain(r[c.tipo]).toLowerCase(),
-    typeText: cellPlain(r[c.tipo]),
+    model: cell(r, c.modelo ?? 0),
+    types: cell(r, c.tipo).toLowerCase(),
+    typeText: cell(r, c.tipo),
     esp: num(r[c.esp]),
     prp: num(r[c.prp]),
-    volts: cellPlain(r[c.tension]).split(/\n|·|,/).map((x) => x.trim()).filter(Boolean),
-    motor: cellPlain(r[c.motor]),
+    volts: cell(r, c.tension).split(/\n|·|,/).map((x) => x.trim()).filter(Boolean),
+    motor: cell(r, c.motor),
+    alt: cell(r, c.alternador),
+    ctrl: cell(r, c.controlador),
   })).filter((r) => r.model && (r.esp || r.prp));
   if (!rows.length) return;
   const allVolts = [...new Set(rows.flatMap((r) => r.volts))].sort((a, b) => (parseFloat(a) || 0) - (parseFloat(b) || 0));
-  const minEsp = Math.min(...rows.map((r) => r.esp || Infinity));
-  const maxEsp = Math.max(...rows.map((r) => r.esp || 0));
+  const span = (k) => {
+    const v = rows.map((r) => r[k]).filter((x) => x != null);
+    return v.length ? [Math.min(...v), Math.max(...v)] : null;
+  };
+  const rEsp = span("esp");
+  const rPrp = span("prp");
+  const fmtN = (n) => (Math.round(n * 10) / 10).toLocaleString(EN ? "en-US" : "es-CO");
+  const kw = (n) => Math.round(n * 0.8);
+  const nice = (n) => (n < 100 ? Math.round(n / 10) * 10 : n < 1000 ? Math.round(n / 50) * 50 : Math.round(n / 100) * 100);
+  let examples = Array.isArray(cfg.ejemplos) ? cfg.ejemplos : null;
+  if (!examples && rEsp) {
+    const sorted = rows.map((r) => r.esp).filter((x) => x != null).sort((a, b) => a - b);
+    const q = (p) => sorted[Math.min(sorted.length - 1, Math.floor(p * sorted.length))];
+    const mid = nice(q(0.45));
+    examples = [[nice(q(0.1))], [mid, nice(mid * 1.3)], [nice(q(0.7))], [nice(q(0.92))]];
+  }
+  examples = (examples || []).map((e) => (Array.isArray(e) ? e : [e]).map(Number).filter((x) => !isNaN(x)));
+  const imgs = cfg.imagenes || {};
+  const line = relatedText(cfg.linea) || "";
   const L = EN
-    ? { title: "Which generator set do I need?", intro: "Answer 4 questions and we recommend the model.", p1: "Power you need", min: "Minimum", max: "Maximum (optional)",
-        range: `Range: ${minEsp} – ${maxEsp} kVA standby. kW at 0.8 PF.`, p2: "Use of the set", sb: "Backup (standby)", pr: "Continuous / prime", p3: "Set type", any: "No preference",
-        open: "Open", canopy: "Canopy", p4: "Installation voltage", undef: "Not defined", res: "Recommended models", none: "No model meets these answers. Adjust the power or talk to an advisor.",
-        see: "See in table", add: "Add to quote", kva: "kVA" }
-    : { title: "¿Qué grupo necesito?", intro: "Responda 4 preguntas y le recomendamos el modelo.", p1: "Potencia que necesita", min: "Mínima", max: "Máxima (opcional)",
-        range: `Rango: ${minEsp} – ${maxEsp} kVA standby. kW con FP 0,8.`, p2: "Uso del grupo", sb: "Respaldo (standby)", pr: "Continuo / principal (prime)", p3: "Tipo de grupo", any: "Sin preferencia",
-        open: "Abierto", canopy: "Cabinado", p4: "Tensión de la instalación", undef: "Sin definir", res: "Modelos recomendados", none: "Ningún modelo cumple estas respuestas. Ajuste la potencia o hable con un asesor.",
-        see: "Ver en la tabla", add: "Añadir a cotización", kva: "kVA" };
-  ensureRelatedStyles();
+    ? { top: relatedText(t.titulo) || "Model comparison", models: "models", kick: "Selection assistant", title: "Which generator set do I need?",
+        intro: "Answer 4 questions: we recommend the model and highlight it in the table.", hide: "Hide assistant ▴", show: "Show assistant ▾",
+        p1: "Power you need", min: "Minimum power", max: "Maximum", opt: "(optional)", ph1: "E.g.: 200", ph2: "E.g.: 260",
+        range: (a, b) => `Range: <b>${a[0]} – ${a[1]} kVA standby</b> (${kw(a[0])} – ${kw(a[1])} kW). kW calculated at PF 0.8.`,
+        p2: "Use of the set", sb: "Backup (standby)", pr: "Continuous / prime", p3: "Set type", any: "No preference", open: "Open", canopy: "Canopy",
+        p4: "Installation voltage", undef: "Not defined", exT: "Type the power or a minimum–maximum range", exP: "…or try an example:",
+        lineR: (a, b) => `Line range: ${a ? `${a[0]}–${a[1]} kVA standby` : ""}${b ? ` · ${b[0]}–${b[1]} kVA prime` : ""}.`,
+        badMax: "The maximum power must be greater than or equal to the minimum.", covered: "Covered by the line", notCovered: "No model covers it",
+        none: (lo, top) => `${top && lo > top ? `The line goes up to ${top} kVA standby; for more power we quote paralleled sets. ` : ""}Try other answers or contact us and we will review it.`,
+        rec: "Recommended model", chosen: "Chosen model", cfgS: "Suggested configuration", margin: "margin", alts: "Alternatives that also cover your load", star: "★ recommended",
+        note: "Check motor starting, altitude and site temperature: they reduce the available power.", see: "See in the table ↓", add: "Add to quote", adv: "Talk to an advisor", line: "Line" }
+    : { top: relatedText(t.titulo) || "Comparativa de modelos", models: "modelos", kick: "Asistente de selección", title: "¿Qué grupo necesito?",
+        intro: "Responda 4 preguntas: le recomendamos el modelo y lo resaltamos en esta tabla.", hide: "Ocultar asistente ▴", show: "Mostrar asistente ▾",
+        p1: "Potencia que necesita", min: "Potencia mínima", max: "Máxima", opt: "(opcional)", ph1: "Ej.: 200", ph2: "Ej.: 260",
+        range: (a, b) => `Rango: <b>${a[0]} – ${a[1]} kVA standby</b> (${kw(a[0])} – ${kw(a[1])} kW). kW calculados con FP 0,8.`,
+        p2: "Uso del grupo", sb: "Respaldo (standby)", pr: "Continuo / principal (prime)", p3: "Tipo de grupo", any: "Sin preferencia", open: "Abierto", canopy: "Cabinado",
+        p4: "Tensión de la instalación", undef: "Sin definir", exT: "Escriba la potencia o un rango mínimo–máximo", exP: "…o pruebe con un ejemplo:",
+        lineR: (a, b) => `Rango de la línea: ${a ? `${a[0]}–${a[1]} kVA standby` : ""}${b ? ` · ${b[0]}–${b[1]} kVA prime` : ""}.`,
+        badMax: "La potencia máxima debe ser mayor o igual que la mínima.", covered: "Cubierto por la línea", notCovered: "Sin modelo que lo cubra",
+        none: (lo, top) => `${top && lo > top ? `La línea llega a ${top} kVA standby; para más potencia se cotizan grupos en paralelo. ` : ""}Pruebe otras respuestas o escríbanos y lo revisamos.`,
+        rec: "Modelo recomendado", chosen: "Modelo elegido", cfgS: "Configuración sugerida", margin: "margen", alts: "Alternativas que también cubren su carga", star: "★ recomendado",
+        note: "Verifique arranques de motores, altitud y temperatura del sitio: reducen la potencia disponible.", see: "Ver en la tabla ↓", add: "Añadir a cotización", adv: "Hablar con un asesor", line: "Línea" };
+  const p4Label = relatedText(cfg.tension_titulo) || L.p4;
+  ensureGuideStyles();
   const sec = document.createElement("section");
   sec.id = "ip-guia";
-  sec.className = "ip-guia section";
+  sec.className = "ip-as section";
   sec.innerHTML =
-    `<h2>${escapeHtml(relatedText(cfg.titulo) || L.title)}</h2><p class="ip-guia__intro">${escapeHtml(relatedText(cfg.intro) || L.intro)}</p>` +
-    `<div class="ip-guia__grid">` +
-    `<div class="ip-guia__step"><span class="ip-guia__n">1</span><b>${L.p1}</b><div class="ip-guia__row"><label>${L.min}<input type="number" min="0" data-g="min" placeholder="${minEsp}"></label><label>${L.max}<input type="number" min="0" data-g="max"></label><span class="ip-guia__u">kVA</span></div><small>${escapeHtml(L.range)}</small></div>` +
-    `<div class="ip-guia__step"><span class="ip-guia__n">2</span><b>${L.p2}</b><div class="ip-guia__seg" data-g="use"><button type="button" data-v="esp" class="on">${L.sb}</button><button type="button" data-v="prp">${L.pr}</button></div></div>` +
-    `<div class="ip-guia__step"><span class="ip-guia__n">3</span><b>${L.p3}</b><div class="ip-guia__seg" data-g="type"><button type="button" data-v="" class="on">${L.any}</button><button type="button" data-v="abiert|open">${L.open}</button><button type="button" data-v="cabin|canopy|contenedor|container">${L.canopy}</button></div></div>` +
-    `<div class="ip-guia__step"><span class="ip-guia__n">4</span><b>${L.p4}</b><select data-g="volt"><option value="">${L.undef}</option>${allVolts.map((v) => `<option>${escapeHtml(v)}</option>`).join("")}</select></div>` +
-    `</div><div class="ip-guia__res"></div>`;
+    `<div class="ip-as__top"><h2>${line ? `${escapeHtml(line)}<i>|</i>` : ""}${escapeHtml(L.top)}</h2><span class="ip-as__cnt">${rows.length} ${L.models}</span></div>` +
+    `<div class="ip-as__in"><div class="ip-as__hd"><div><small>${L.kick}</small><h3>${escapeHtml(relatedText(cfg.titulo) || L.title)}</h3><p>${escapeHtml(L.intro)}</p></div>` +
+    `<button type="button" class="ip-as__tg" aria-expanded="true">${L.hide}</button></div>` +
+    `<div class="ip-as__grid"><div class="ip-as__q">` +
+    `<div class="ip-as__s"><span class="ip-as__n">1</span><div><label class="t">${L.p1}</label><div class="ip-as__inp">` +
+    `<span class="ip-as__f"><small>${L.min}</small><input type="number" step="any" min="0" data-g="min" placeholder="${L.ph1}"></span><span class="ip-as__dash">–</span>` +
+    `<span class="ip-as__f"><small>${L.max} <i>${L.opt}</i></small><input type="number" step="any" min="0" data-g="max" placeholder="${L.ph2}"></span>` +
+    `<div class="ip-as__seg" data-g="unit"><button type="button" data-v="kVA" class="on">kVA</button><button type="button" data-v="kW">kW</button></div></div>` +
+    `${rEsp ? `<p class="ip-as__lim">${L.range(rEsp)}</p>` : ""}</div></div>` +
+    `<div class="ip-as__s"><span class="ip-as__n">2</span><div><label class="t">${L.p2}</label><div class="ip-as__seg" data-g="use"><button type="button" data-v="esp" class="on">${L.sb}</button><button type="button" data-v="prp">${L.pr}</button></div></div></div>` +
+    `<div class="ip-as__s"><span class="ip-as__n">3</span><div><label class="t">${L.p3}</label><div class="ip-as__seg" data-g="type"><button type="button" data-v="" class="on">${L.any}</button><button type="button" data-v="abiert|open">${L.open}</button><button type="button" data-v="cabin|canopy|insono|silent">${L.canopy}</button></div></div></div>` +
+    `<div class="ip-as__s"><span class="ip-as__n">4</span><div><label class="t">${escapeHtml(p4Label)}</label><select class="ip-as__sel" data-g="volt"><option value="">${L.undef}</option>${allVolts.map((v) => `<option value="${escapeHtml(v)}">${escapeHtml(v)} V</option>`).join("")}</select></div></div>` +
+    `</div><div class="ip-as__r"></div></div></div>`;
   const anchor = document.getElementById("tablas");
   if (!anchor || !anchor.parentNode) return;
   anchor.parentNode.insertBefore(sec, anchor);
-  const st = { use: "esp", type: "", volt: "", min: null, max: null };
-  const res = sec.querySelector(".ip-guia__res");
+  const st = { use: "esp", type: "", volt: "", unit: "kVA", pick: null };
+  const R = sec.querySelector(".ip-as__r");
+  const inMin = sec.querySelector('input[data-g="min"]');
+  const inMax = sec.querySelector('input[data-g="max"]');
+  const body = sec.querySelector(".ip-as__grid");
+  const tg = sec.querySelector(".ip-as__tg");
+  tg.addEventListener("click", () => {
+    const open = body.hidden;
+    body.hidden = !open;
+    tg.textContent = open ? L.hide : L.show;
+    tg.setAttribute("aria-expanded", String(open));
+  });
+  const typeOf = (r) => (/cabin|canopy|insono|silent/i.test(r.types) && !/abiert|open/i.test(r.types) ? L.canopy : /abiert|open/i.test(r.types) && !/cabin|canopy/i.test(r.types) ? L.open : null);
   function paint() {
     const key = st.use;
-    let list = rows.filter((r) => r[key] != null);
-    if (st.min != null) list = list.filter((r) => r[key] >= st.min);
-    if (st.max != null) list = list.filter((r) => r[key] <= st.max);
-    if (st.type) list = list.filter((r) => new RegExp(st.type, "i").test(r.types));
-    if (st.volt) list = list.filter((r) => r.volts.includes(st.volt));
-    list.sort((a, b) => a[key] - b[key]);
-    const top = st.min != null ? list.slice(0, 3) : [];
-    if (st.min == null) {
-      res.innerHTML = "";
+    const v1 = parseFloat(inMin.value);
+    const v2 = parseFloat(inMax.value);
+    const toK = (v) => (st.unit === "kVA" ? v : v / 0.8);
+    inMax.classList.remove("bad");
+    const lineSpan = key === "esp" ? rEsp : rPrp;
+    if (isNaN(v1) || v1 <= 0) {
+      const ex = examples.map((e) => (st.unit === "kVA" ? e : e.map((x) => Math.round(x * 0.8))));
+      R.innerHTML = `<div class="ip-as__ex"><b>${L.exT}</b><p>${L.exP}</p><div class="ip-as__row">${ex
+        .map((e) => `<button type="button" class="ip-as__ch" data-ex="${e[0]}|${e[1] || ""}">${e[0]}${e[1] ? "–" + e[1] : ""} ${st.unit}</button>`)
+        .join("")}</div><p style="font-size:13px">${L.lineR(rEsp, rPrp)}</p></div>`;
       return;
     }
-    res.innerHTML = top.length
-      ? `<h3>${L.res}</h3><div class="ip-guia__cards">${top
-          .map((r, i) => `<div class="ip-guia__card${i === 0 ? " is-best" : ""}"><b>${escapeHtml(r.model)}</b>` +
-            `<span>${r.esp != null ? `Standby ${r.esp} ${L.kva}` : ""}${r.prp != null ? ` · Prime ${r.prp} ${L.kva}` : ""}</span>` +
-            `<small>${escapeHtml(r.motor)}${r.typeText ? ` · ${escapeHtml(r.typeText)}` : ""}</small>` +
-            `<div class="ip-guia__acts"><a href="#m-${encodeURIComponent(r.model)}">${L.see}</a><button type="button" data-add="${escapeHtml(r.model)}">${L.add}</button></div></div>`)
-          .join("")}</div>`
-      : `<p class="ip-guia__none">${L.none}</p>`;
-    res.querySelectorAll('a[href^="#m-"]').forEach((a) => a.addEventListener("click", () => setTimeout(focusTableRowFromHash, 30)));
-    res.querySelectorAll("[data-add]").forEach((b) => b.addEventListener("click", () => addTableModelToCart(b.dataset.add, 1)));
+    const lo = toK(v1);
+    const hi = !isNaN(v2) && v2 > 0 ? toK(v2) : null;
+    if (hi != null && hi < lo) {
+      inMax.classList.add("bad");
+      R.innerHTML = `<div class="ip-as__ex"><p>${L.badMax}</p></div>`;
+      return;
+    }
+    const dTxt = `${fmtN(v1)}${hi != null ? "–" + fmtN(v2) : ""} ${st.unit} ${key === "esp" ? "standby" : "prime"}`;
+    const top = lineSpan ? lineSpan[1] : lo;
+    const scale = Math.max(top, hi || lo) * 1.02;
+    const X = (v) => Math.max(0, Math.min(100, (v / scale) * 100));
+    const bar = (r) =>
+      `<div class="ip-as__bar"><div class="tr">${r != null ? `<i class="pk" style="left:0;width:${X(r)}%"></i>` : ""}<i class="rg" style="left:${X(lo)}%;width:${Math.max(0.6, X(hi || lo) - X(lo))}%"></i></div>` +
+      `<div class="lb"><span>0</span><span>${L.line} · ${lineSpan ? `${lineSpan[0]}–${lineSpan[1]} kVA ${key === "esp" ? "standby" : "prime"}` : ""}</span><span>${Math.round(scale)} kVA</span></div></div>`;
+    let pool = rows.filter((r) => r[key] != null && r[key] >= lo);
+    if (st.type) pool = pool.filter((r) => new RegExp(st.type, "i").test(r.types));
+    if (st.volt) pool = pool.filter((r) => r.volts.includes(st.volt));
+    if (hi != null && pool.some((r) => r[key] <= hi)) pool = pool.filter((r) => r[key] <= hi);
+    pool.sort((a, b) => a[key] - b[key]);
+    if (!pool.length) {
+      R.innerHTML = `<div class="ip-as__h"><b>${dTxt}</b><span class="ip-as__tag bad">${L.notCovered}</span></div>${bar(null)}<p class="ip-as__note">${L.none(lo, top)}</p>` +
+        `<div class="ip-as__b"><a class="go" href="#contact">${L.adv}</a></div>`;
+      return;
+    }
+    const lim = pool[0][key] * 1.35;
+    const cands = pool.filter((r) => r[key] <= lim).slice(0, 8);
+    const best = cands[0];
+    const sel = cands.find((r) => r.model === st.pick) || best;
+    const marg = Math.round((sel[key] / lo - 1) * 100);
+    const tyName = st.type ? (/abiert/.test(st.type) ? L.open : L.canopy) : typeOf(sel) || sel.typeText;
+    const volt = st.volt || sel.volts[0] || "";
+    const isOpen = st.type ? /abiert/.test(st.type) : typeOf(sel) === L.open;
+    const img1 = imgs.modelo || imgs.cabinado || imgs.abierto || "";
+    const img2 = (isOpen ? imgs.abierto : imgs.cabinado) || img1;
+    const im = (src) => (src ? `<img src="${escapeHtml(src)}" alt="">` : "");
+    const specs = [sel.esp != null ? `${fmtN(sel.esp)} kVA standby` : "", sel.prp != null ? `${fmtN(sel.prp)} kVA prime` : "", `${L.margin} ${marg} %`, sel.motor].filter(Boolean).join(" · ");
+    const cfgTxt = [sel.alt, sel.ctrl].filter(Boolean).join(" · ");
+    R.innerHTML =
+      `<div class="ip-as__h"><b>${dTxt}</b><span class="ip-as__tag">${L.covered}</span></div>${bar(sel[key])}` +
+      `<div class="ip-as__cards"><div class="ip-as__c">${im(img1)}<div><small>${sel === best ? L.rec : L.chosen}</small><b>${escapeHtml(sel.model)}</b><span>${escapeHtml(specs)}</span></div></div>` +
+      `<div class="ip-as__c">${im(img2)}<div><small>${L.cfgS}</small><b>${escapeHtml([tyName, volt ? volt + " V" : ""].filter(Boolean).join(" · "))}</b><span>${escapeHtml(cfgTxt)}</span></div></div></div>` +
+      (cands.length > 1
+        ? `<div class="ip-as__alts"><small>${L.alts}</small>${cands
+            .map((r) => `<button type="button" class="ip-as__ch${r === sel ? " on" : ""}" data-mod="${escapeHtml(r.model)}">${escapeHtml(r.model)} <i>${fmtN(r[key])} kVA</i>${r === best ? `<em>${L.star}</em>` : ""}</button>`)
+            .join("")}</div>`
+        : "") +
+      `<p class="ip-as__note">${L.note}</p>` +
+      `<div class="ip-as__b"><a class="go" href="#m-${encodeURIComponent(sel.model)}">${L.see}</a><button type="button" class="gh" data-add="${escapeHtml(sel.model)}">${L.add}</button></div>`;
+    R.querySelectorAll('a[href^="#m-"]').forEach((a) => a.addEventListener("click", () => setTimeout(focusTableRowFromHash, 30)));
+    R.querySelectorAll("[data-add]").forEach((b) => b.addEventListener("click", () => addTableModelToCart(b.dataset.add, 1)));
   }
-  sec.querySelectorAll("input[data-g]").forEach((inp) =>
-    inp.addEventListener("input", () => {
-      const v = parseFloat(inp.value);
-      st[inp.dataset.g] = isNaN(v) ? null : v;
-      paint();
-    })
-  );
-  sec.querySelectorAll(".ip-guia__seg").forEach((seg) =>
+  R.addEventListener("click", (e) => {
+    const ch = e.target.closest(".ip-as__ch");
+    if (!ch) return;
+    if (ch.dataset.ex) {
+      const [a, b] = ch.dataset.ex.split("|");
+      inMin.value = a;
+      inMax.value = b;
+      st.pick = null;
+    } else if (ch.dataset.mod) {
+      st.pick = ch.dataset.mod;
+    }
+    paint();
+  });
+  [inMin, inMax].forEach((inp) => inp.addEventListener("input", () => { st.pick = null; paint(); }));
+  sec.querySelectorAll(".ip-as__seg").forEach((seg) =>
     seg.querySelectorAll("button").forEach((b) =>
       b.addEventListener("click", () => {
+        if (seg.dataset.g === "unit" && b.dataset.v !== st.unit) {
+          [inMin, inMax].forEach((inp) => {
+            const v = parseFloat(inp.value);
+            if (!isNaN(v)) inp.value = Math.round(b.dataset.v === "kW" ? v * 0.8 : v / 0.8);
+          });
+        }
         seg.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
         st[seg.dataset.g] = b.dataset.v;
+        st.pick = null;
         paint();
       })
     )
   );
   sec.querySelector("select[data-g]").addEventListener("change", (e) => {
     st.volt = e.target.value;
+    st.pick = null;
     paint();
   });
+  paint();
 }
 
 // Ancla #contact para los botones "Hablar con un asesor" de las secciones.
