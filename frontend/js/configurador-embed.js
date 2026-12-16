@@ -87,7 +87,9 @@
     frame.className = "cfg-frame";
     frame.title = T("Configurador", "Configurator") + " " + (data.name || "");
     frame.setAttribute("allow", "clipboard-write");
-    frame.src = "/api/products/" + encodeURIComponent(itemId) + "/configurador?lang=" + (en ? "en" : "es");
+    var preset = "";
+    try { preset = String(new URLSearchParams(location.search).get("m") || "").replace(/[^A-Za-z0-9._-]/g, ""); } catch (e) {}
+    frame.src = "/api/products/" + encodeURIComponent(itemId) + "/configurador?lang=" + (en ? "en" : "es") + (preset ? "&m=" + encodeURIComponent(preset) : "");
     sections.innerHTML = "";
     sections.appendChild(frame);
 
