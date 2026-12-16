@@ -6868,7 +6868,7 @@ function renderProductGuide(product) {
     const X = (v) => Math.max(0, Math.min(100, (v / scale) * 100));
     const bar = (r) =>
       `<div class="ip-as__bar"><div class="tr">${r != null ? `<i class="pk" style="left:0;width:${X(r)}%"></i>` : ""}<i class="rg" style="left:${X(lo)}%;width:${Math.max(0.6, X(hi || lo) - X(lo))}%"></i></div>` +
-      `<div class="lb"><span>0</span><span>${L.line} · ${lineSpan ? `${lineSpan[0]}–${lineSpan[1]} kVA ${key === "esp" ? "standby" : "prime"}` : ""}</span><span>${Math.round(scale)} kVA</span></div></div>`;
+      `<div class="lb"><span>0</span><span>${L.line} · ${lineSpan ? `${lineSpan[0]}–${lineSpan[1]} kVA ${key === "esp" ? "standby" : "prime"}` : ""}</span><span>${Math.round(Math.max(top, hi || lo))} kVA</span></div></div>`;
     let pool = rows.filter((r) => r[key] != null && r[key] >= lo);
     if (st.type) pool = pool.filter((r) => new RegExp(st.type, "i").test(r.types));
     if (st.volt) pool = pool.filter((r) => r.volts.includes(st.volt));
