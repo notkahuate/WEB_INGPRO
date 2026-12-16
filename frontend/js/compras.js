@@ -4447,6 +4447,7 @@ function renderProductTables(selectedProduct) {
   setTimeout(() => hydrateProductRefLinks(tablasContainer), 0);
 
   let generatorPane = null;
+  const paneByTable = {};
   (tablasArray || []).forEach((tabla, index) => {
     try {
       const node = buildProductTableSection(tabla, index);
@@ -4456,6 +4457,7 @@ function renderProductTables(selectedProduct) {
         // Las tablas de generadores (por Hz) comparten un solo panel y su panel de filtros.
         generatorPane.pane.appendChild(node);
         generatorPane.count += rows;
+        paneByTable[index] = generatorPane;
         return;
       }
       const entry = makePane(
@@ -4465,6 +4467,7 @@ function renderProductTables(selectedProduct) {
         relatedText(tabla.unidad || tabla.unit || "") || (COMPRAS_IS_ENGLISH ? "rows" : "filas")
       );
       entry.pane.appendChild(node);
+      paneByTable[index] = entry;
       if (isGenerator) generatorPane = entry;
     } catch (error) {
       console.warn("No se pudo pintar una tabla del producto:", error);
@@ -4497,6 +4500,18 @@ function renderProductTables(selectedProduct) {
   const payload = parseProductJsonField(selectedProduct && selectedProduct.tablas);
   const pickerWanted =
     !(payload && typeof payload === "object" && (payload.selector === false || payload.selector_tablas === false));
+  const vistas = payload && typeof payload === "object" && payload.vistas;
+  if (vistas && typeof vistas === "object" && pickerWanted) {
+    try {
+      const vx = buildVistasPicker(vistas, panes, paneByTable, tablasArray || [], tablasContainer);
+      if (vx) {
+        tablasContainer.insertBefore(vx, tablasContainer.firstChild);
+        return;
+      }
+    } catch (error) {
+      console.warn("No se pudo armar el selector por tarjetas:", error);
+    }
+  }
   if (panes.length >= 2 && pickerWanted) {
     tablasContainer.insertBefore(buildTablePicker(panes), tablasContainer.firstChild);
   }
@@ -4640,6 +4655,296 @@ function buildTablePicker(panes) {
     closeAll();
   }
   return picker;
+}
+
+/* ---------- Selector de tablas tipo tarjetas ("vistas", 2026-12-16) ----------
+   Se activa con "vistas" en el campo `tablas` (si no está, se usa el selector de siempre):
+   "vistas": {
+     "linea": "INGPRO · Powered by Cummins",
+     "tarjetas": [
+       { "tabla": 2, "icono": "chart", "titulo": {es,en}, "desc": {es,en},
+         "buscar": {es,en},
+         "filtros": [ { "tipo": "select", "col": 6, "ref": 2, "etiqueta": {es,en}, "todos": {es,en},
+                        "opciones": [ { "v": "regex", "t": {es,en} } ] },
+                      { "tipo": "min", "col": 2, "etiqueta": {es,en} } ] },
+       { "icono": "wrench", "titulo": {es,en}, "desc": {es,en}, "sub": { "kicker": {es,en}, "titulo": {es,en} },
+         "partes": [ { "tabla": 3, "img": "/img/x.jpg", "etiqueta": {es,en},
+                       "linea": [ ["cn", {es,en}] ], "filtros": [...] } ] }
+     ],
+     "otras": [0, 7]        // tablas que se ofrecen como enlaces debajo de las tarjetas
+   }
+   "ref": la columna se lee de otra tabla, buscando la fila por el código de la 1.ª columna. */
+
+const VX_ICONS = {
+  chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  ruler: '<path d="M3 7h18M3 7v4M21 7v4M7 7v2M11 7v2M15 7v2M19 7v2"/><path d="M6 15h12l-2 4H8z"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+  wrench: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+  table: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>',
+};
+
+function ensureVistasStyles() {
+  if (document.getElementById("ip-vx-css")) return;
+  const st = document.createElement("style");
+  st.id = "ip-vx-css";
+  st.textContent = `
+.ip-vx{background:#fff;border:1px solid #dce7f5;border-radius:24px;padding:22px 24px;margin:0 0 22px;font-family:"Segoe UI",Arial,sans-serif;box-shadow:0 16px 40px rgba(2,48,123,.08)}
+.ip-vx__hd small{display:block;font-size:12px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#475569}
+.ip-vx__hd h3{margin:4px 0 4px;color:#073b7a;font-size:24px;font-weight:800}
+.ip-vx__hd p{margin:0;color:#64748b;font-size:14.5px}
+.ip-vx__lbl{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;margin:18px 0 10px}
+.ip-vx__lbl b{font-size:17px;color:#073b7a}.ip-vx__lbl span{font-size:13.5px;color:#ff6a00;font-weight:700}
+.ip-vx__cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.ip-vx__card{display:flex;align-items:center;gap:12px;text-align:left;padding:16px;border-radius:16px;border:1.5px solid #c9daf8;background:#fff;color:#073b7a;font:inherit;cursor:pointer;position:relative;box-shadow:0 6px 18px -12px rgba(7,87,201,.45);transition:transform .15s,border-color .15s,box-shadow .15s}
+.ip-vx__card:hover{transform:translateY(-2px);border-color:#ff6a00;box-shadow:0 12px 24px -14px rgba(255,106,0,.6)}
+.ip-vx__i{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#eaf1ff;color:#0757c9}
+.ip-vx__i svg{width:22px;height:22px}
+.ip-vx__t{flex:1;min-width:0}.ip-vx__t b{display:block;font-size:16px;line-height:1.2}.ip-vx__t small{display:block;margin-top:4px;font-size:12.5px;color:#64748b;font-weight:500}
+.ip-vx__n{flex:none;min-width:32px;padding:4px 8px;border-radius:999px;background:#fff1e6;color:#c2410c;font-size:13px;font-weight:800;text-align:center}
+.ip-vx__card.on{background:linear-gradient(135deg,#073b7a,#0757c9);border-color:transparent;color:#fff;box-shadow:0 14px 30px -14px rgba(7,87,201,.8)}
+.ip-vx__card.on::after{content:"";position:absolute;left:18px;right:18px;bottom:-1.5px;height:4px;border-radius:4px 4px 0 0;background:#ff6a00}
+.ip-vx__card.on .ip-vx__i{background:rgba(255,255,255,.16);color:#fff}.ip-vx__card.on .ip-vx__t small{color:#cfe0ff}.ip-vx__card.on .ip-vx__n{background:#ff6a00;color:#fff}
+.ip-vx__sub{margin-top:14px;border:1px solid #dce7f5;border-radius:18px;padding:16px}
+.ip-vx__sub small.k{display:block;font-size:12px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#0757c9}
+.ip-vx__sub h4{margin:2px 0 12px;color:#061d43;font-size:20px}
+.ip-vx__parts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.ip-vx__part{display:flex;align-items:center;gap:14px;text-align:left;padding:10px 14px;border-radius:16px;border:1.5px solid #dce7f5;background:#fff;font:inherit;cursor:pointer}
+.ip-vx__part:hover{border-color:#ff6a00}
+.ip-vx__part.on{border:2px solid #0757c9;box-shadow:0 0 0 3px rgba(7,87,201,.12)}
+.ip-vx__part img.ph{width:96px;height:78px;object-fit:contain;flex:none}
+.ip-vx__part small{display:block;font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#0757c9}
+.ip-vx__part b{display:block;color:#073b7a;font-size:15px;margin-top:4px;line-height:1.4}
+.ip-vx__fl{display:inline-block;width:18px;height:12px;border-radius:2px;vertical-align:-1px;box-shadow:0 0 0 1px rgba(2,48,123,.15);margin-right:4px;object-fit:cover}
+.ip-vx__f{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:18px}
+.ip-vx__f label{display:flex;align-items:center;gap:8px;font-weight:800;color:#073b7a;font-size:14.5px;margin-bottom:6px}
+.ip-vx__f label::before{content:"";width:8px;height:8px;border-radius:50%;background:#ff6a00;flex:none}
+.ip-vx__f input,.ip-vx__f select{width:100%;height:48px;border:1.5px solid #c9daf8;border-left:4px solid #0757c9;border-radius:12px;padding:0 14px;font:600 15px "Segoe UI",Arial,sans-serif;color:#073b7a;background:#fff;box-sizing:border-box}
+.ip-vx__f .act input,.ip-vx__f .act select{border-color:#ff6a00;box-shadow:0 0 0 3px rgba(255,106,0,.15)}
+.ip-vx__st{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:16px}
+.ip-vx__cnt{border:1px solid #dce7f5;border-radius:14px;padding:8px 16px;color:#073b7a;font-size:16px}
+.ip-vx__cnt b{font-size:22px}
+.ip-vx__msg{color:#64748b;font-style:italic;font-size:14px;flex:1}
+.ip-vx__clr{background:#fff;border:1px solid #dce7f5;border-radius:999px;padding:9px 18px;color:#073b7a;font:600 13px "Segoe UI",Arial,sans-serif;cursor:pointer}
+.ip-vx__clr:disabled{opacity:.45;cursor:default}
+.ip-vx__more{margin-top:14px;font-size:13px;color:#64748b;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ip-vx__more button{background:#f4f8ff;border:1px solid #dce7f5;border-radius:999px;padding:5px 12px;font:600 12.5px "Segoe UI",Arial,sans-serif;color:#073b7a;cursor:pointer}
+.ip-vx__more button.on{background:#073b7a;color:#fff;border-color:#073b7a}
+.ip-vx-mode .ip-tbl-pane .catalog-filters{display:none!important}
+@media(max-width:1000px){.ip-vx__cards{grid-template-columns:1fr 1fr}.ip-vx__parts{grid-template-columns:1fr}}
+@media(max-width:560px){.ip-vx__cards{grid-template-columns:1fr}}
+`;
+  document.head.appendChild(st);
+}
+
+function buildVistasPicker(cfg, panes, paneByTable, tablasArray, container) {
+  const EN = COMPRAS_IS_ENGLISH;
+  const tx = (v) => relatedText(v) || "";
+  const L = EN
+    ? { kicker: "Find your table", filter: "Filter", intro: "Choose a table and combine filters: only rows that meet all of them are shown.",
+        choose: "Choose a technical table", views: (n) => `👆 ${n} views · click to switch`, search: "Search the table", ph: "Code or any word",
+        all: "All", of: "of", none: "No filters applied: everything is shown.", some: "Filters applied.", clear: "Clear filters", more: "More tables:", min: "E.g.: 200" }
+    : { kicker: "Encuentra tu tabla", filter: "Filtrar", intro: "Elija una tabla y combine filtros: solo se muestran las filas que cumplen todos.",
+        choose: "Elija una tabla técnica", views: (n) => `👆 ${n} vistas · haga clic para cambiar`, search: "Buscar en la tabla", ph: "Código o cualquier palabra",
+        all: "Todos", of: "de", none: "Sin filtros aplicados: se muestra todo.", some: "Filtros aplicados.", clear: "Limpiar filtros", more: "Más tablas:", min: "Ej.: 200" };
+  ensureVistasStyles();
+  container.classList.add("ip-vx-mode");
+  const flag = (c) => `<img class="ip-vx__fl" src="/img/flags/${escapeHtml(String(c).toLowerCase())}.svg" alt="">`;
+  const icon = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${VX_ICONS[k] || VX_ICONS.table}</svg>`;
+  const rowsOf = (i) => (tablasArray[i] && Array.isArray(tablasArray[i].filas) ? tablasArray[i].filas : []);
+  const unitOf = (i) => tx(tablasArray[i] && (tablasArray[i].unidad || tablasArray[i].unit)) || (EN ? "rows" : "filas");
+  const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim();
+  const lookups = {};
+  const lookup = (ref, col) => {
+    const k = `${ref}:${col}`;
+    if (!lookups[k]) {
+      const m = new Map();
+      rowsOf(ref).forEach((r) => m.set(norm(cellPlain(r[0])), cellPlain(r[col]).trim()));
+      lookups[k] = m;
+    }
+    return lookups[k];
+  };
+  const cards = (cfg.tarjetas || []).filter((c) => c && (c.tabla != null || Array.isArray(c.partes)));
+  // Cada vista = una tabla con sus filtros.
+  const views = [];
+  cards.forEach((c, ci) => {
+    if (Array.isArray(c.partes)) {
+      c.partes.forEach((p, pi) => {
+        if (paneByTable[p.tabla]) views.push({ card: ci, part: pi, tabla: p.tabla, cfg: p, title: tx(p.etiqueta) || tx(tablasArray[p.tabla].pestana) });
+      });
+    } else if (paneByTable[c.tabla]) {
+      views.push({ card: ci, part: null, tabla: c.tabla, cfg: c, title: tx(c.titulo) || tx(tablasArray[c.tabla].pestana) });
+    }
+  });
+  const others = (cfg.otras || []).filter((i) => paneByTable[i]);
+  others.forEach((i) => views.push({ card: null, part: null, tabla: i, cfg: {}, title: tx(tablasArray[i].pestana) || tx(tablasArray[i].titulo), other: true }));
+  if (!views.length) return null;
+
+  const el = document.createElement("div");
+  el.className = "ip-vx";
+  el.innerHTML =
+    `<div class="ip-vx__hd"><small>${L.kicker}</small><h3></h3><p>${L.intro}</p></div>` +
+    `<div class="ip-vx__lbl"><b>${L.choose}</b><span>${L.views(cards.length)}</span></div>` +
+    `<div class="ip-vx__cards">${cards
+      .map((c, ci) => {
+        const n = Array.isArray(c.partes) ? c.partes.length : rowsOf(c.tabla).length;
+        return `<button type="button" class="ip-vx__card" data-card="${ci}"><span class="ip-vx__i">${icon(c.icono)}</span>` +
+          `<span class="ip-vx__t"><b>${escapeHtml(tx(c.titulo) || tx(tablasArray[c.tabla] && tablasArray[c.tabla].pestana))}</b><small>${escapeHtml(tx(c.desc))}</small></span><span class="ip-vx__n">${n}</span></button>`;
+      })
+      .join("")}</div>` +
+    `<div class="ip-vx__sub" hidden></div>` +
+    `<div class="ip-vx__f"></div>` +
+    `<div class="ip-vx__st"><span class="ip-vx__cnt"><b>0</b> ${L.of} <span></span></span><em class="ip-vx__msg"></em><button type="button" class="ip-vx__clr" disabled>${L.clear}</button></div>` +
+    (others.length
+      ? `<div class="ip-vx__more"><span>${L.more}</span>${others
+          .map((i) => `<button type="button" data-other="${i}">${escapeHtml(tx(tablasArray[i].pestana) || tx(tablasArray[i].titulo))} · ${rowsOf(i).length} ${escapeHtml(unitOf(i))}</button>`)
+          .join("")}</div>`
+      : "");
+  const subEl = el.querySelector(".ip-vx__sub");
+  const fEl = el.querySelector(".ip-vx__f");
+  const cntB = el.querySelector(".ip-vx__cnt b");
+  const cntT = el.querySelector(".ip-vx__cnt span");
+  const msgEl = el.querySelector(".ip-vx__msg");
+  const clrEl = el.querySelector(".ip-vx__clr");
+  let cur = null;
+  let state = {};
+
+  const sectionRows = (v) => [...paneByTable[v.tabla].pane.querySelectorAll("tbody tr")].filter((tr) => !tr.classList.contains("catalog-empty-row"));
+  const cellOf = (tr, f) => {
+    if (f.ref != null && f.ref !== cur.tabla) {
+      const key = norm(genericCellText(tr, 0));
+      return lookup(f.ref, f.col).get(key) || "";
+    }
+    return genericCellText(tr, f.col);
+  };
+  const filtersOf = (v) => (Array.isArray(v.cfg.filtros) ? v.cfg.filtros : []);
+  const optionsOf = (v, f) => {
+    if (Array.isArray(f.opciones) && f.opciones.length) return f.opciones.map((o) => [String(o.v), tx(o.t) || String(o.v)]);
+    const vals = new Set();
+    if (f.ref != null && f.ref !== v.tabla) rowsOf(f.ref).forEach((r) => vals.add(cellPlain(r[f.col]).trim()));
+    else rowsOf(v.tabla).forEach((r) => vals.add(cellPlain(r[f.col]).trim()));
+    return [...vals].filter((x) => x && x !== "—").sort((a, b) => a.localeCompare(b, EN ? "en" : "es", { numeric: true })).map((x) => [`^${x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, x]);
+  };
+
+  function apply() {
+    if (!cur) return;
+    const rows = sectionRows(cur);
+    const fs = filtersOf(cur);
+    const q = norm(state.q);
+    let shown = 0;
+    rows.forEach((tr) => {
+      let ok = true;
+      if (q) {
+        const hay = norm(tr.textContent);
+        ok = q.split(" ").every((w) => hay.includes(w));
+      }
+      fs.forEach((f, i) => {
+        if (!ok) return;
+        const val = state[`f${i}`];
+        if (val == null || val === "") return;
+        const txt = cellOf(tr, f);
+        if (f.tipo === "min") {
+          const n = parseFloat(String(txt).replace(",", "."));
+          ok = !isNaN(n) && n >= Number(val);
+        } else {
+          ok = new RegExp(val, "i").test(txt);
+        }
+      });
+      tr.style.display = ok ? "" : "none";
+      if (ok) shown += 1;
+    });
+    const active = Object.keys(state).some((k) => state[k] != null && state[k] !== "");
+    cntB.textContent = shown;
+    cntT.textContent = `${rows.length} ${unitOf(cur.tabla)}`;
+    msgEl.textContent = active ? L.some : L.none;
+    clrEl.disabled = !active;
+    fEl.querySelectorAll("[data-f]").forEach((inp) => inp.parentNode.classList.toggle("act", inp.value !== ""));
+  }
+
+  function paintFilters() {
+    const fs = filtersOf(cur);
+    fEl.innerHTML =
+      `<div><label>${L.search}</label><input type="search" data-f="q" placeholder="${escapeHtml(tx(cur.cfg.buscar) || L.ph)}"></div>` +
+      fs
+        .map((f, i) =>
+          f.tipo === "min"
+            ? `<div><label>${escapeHtml(tx(f.etiqueta))}</label><input type="number" min="0" step="any" data-f="f${i}" placeholder="${escapeHtml(tx(f.ph) || L.min)}"></div>`
+            : `<div><label>${escapeHtml(tx(f.etiqueta))}</label><select data-f="f${i}"><option value="">${escapeHtml(tx(f.todos) || L.all)}</option>${optionsOf(cur, f)
+                .map(([v, t]) => `<option value="${escapeHtml(v)}">${escapeHtml(t)}</option>`)
+                .join("")}</select></div>`
+        )
+        .join("");
+    fEl.querySelectorAll("[data-f]").forEach((inp) =>
+      inp.addEventListener(inp.tagName === "SELECT" ? "change" : "input", () => {
+        state[inp.dataset.f] = inp.value;
+        apply();
+      })
+    );
+    el.querySelector(".ip-vx__hd h3").textContent = `${L.filter} ${(cur.title || "").toLowerCase()}`;
+  }
+
+  function show(view) {
+    if (cur && cur !== view) sectionRows(cur).forEach((tr) => (tr.style.display = ""));
+    cur = view;
+    state = {};
+    panes.forEach((p) => (p.pane.hidden = p !== paneByTable[view.tabla]));
+    const pane = paneByTable[view.tabla].pane;
+    const banner = pane.querySelector(".catalog-table-banner");
+    if (banner && banner.nextElementSibling && banner.nextElementSibling.style.display === "none") toggleTable(banner);
+    el.querySelectorAll(".ip-vx__card").forEach((b) => b.classList.toggle("on", Number(b.dataset.card) === view.card));
+    el.querySelectorAll("[data-other]").forEach((b) => b.classList.toggle("on", view.other && Number(b.dataset.other) === view.tabla));
+    const card = view.card != null ? cards[view.card] : null;
+    if (card && Array.isArray(card.partes)) {
+      subEl.hidden = false;
+      subEl.innerHTML =
+        `<small class="k">${escapeHtml(tx(card.sub && card.sub.kicker) || tx(card.titulo))}</small><h4>${escapeHtml(tx(card.sub && card.sub.titulo))}</h4>` +
+        `<div class="ip-vx__parts">${card.partes
+          .map((p, pi) => {
+            const line = (p.linea || []).map((x) => (Array.isArray(x) ? `${x[0] ? flag(x[0]) : ""}${escapeHtml(tx(x[1]))}` : escapeHtml(tx(x)))).join(" · ");
+            return `<button type="button" class="ip-vx__part${pi === view.part ? " on" : ""}" data-part="${pi}">${p.img ? `<img class="ph" src="${escapeHtml(p.img)}" alt="">` : ""}` +
+              `<span><small>${pi + 1} · ${escapeHtml(tx(p.etiqueta))} · ${rowsOf(p.tabla).length}</small><b>${line}</b></span></button>`;
+          })
+          .join("")}</div>`;
+      subEl.querySelectorAll("[data-part]").forEach((b) =>
+        b.addEventListener("click", () => show(views.find((v) => v.card === view.card && v.part === Number(b.dataset.part))))
+      );
+    } else {
+      subEl.hidden = true;
+      subEl.innerHTML = "";
+    }
+    paintFilters();
+    apply();
+  }
+
+  el.querySelectorAll(".ip-vx__card").forEach((b) =>
+    b.addEventListener("click", () => {
+      const ci = Number(b.dataset.card);
+      const v = views.find((x) => x.card === ci && (x.part == null || x.part === 0));
+      if (v) show(v);
+    })
+  );
+  el.querySelectorAll("[data-other]").forEach((b) => b.addEventListener("click", () => show(views.find((v) => v.other && v.tabla === Number(b.dataset.other)))));
+  clrEl.addEventListener("click", () => {
+    state = {};
+    fEl.querySelectorAll("[data-f]").forEach((inp) => (inp.value = ""));
+    apply();
+  });
+
+  window.__ipSelectTablePane = (paneId) => {
+    const v = views.find((x) => paneByTable[x.tabla].pane.id === paneId);
+    if (v) show(v);
+  };
+  el._views = views;
+  el._show = show;
+  const hash = String(window.location.hash || "").replace(/^#/, "");
+  const fromHash = hash ? views.find((v) => paneByTable[v.tabla].pane.id === hash) : null;
+  show(fromHash || views[0]);
+  if (fromHash) setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "start" }), 600);
+  // Hueco para el asistente, encima de la primera tabla.
+  const slot = document.createElement("div");
+  slot.className = "ip-vx-guia-slot";
+  const firstPane = paneByTable[views[0].tabla].pane;
+  firstPane.insertBefore(slot, firstPane.firstChild);
+  return el;
 }
 
 // --- FILTROS GENERALES DE TABLA (mismo diseño que el panel de catálogo) ---
@@ -6728,6 +7033,7 @@ function ensureGuideStyles() {
 .ip-as__b .go{background:#ff6a00;color:#fff}
 .ip-as__b .gh{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.35)}
 @media(max-width:900px){.ip-as__grid,.ip-as__cards{grid-template-columns:1fr}.ip-as__top h2{font-size:18px}}
+.ip-as.ip-as--in{margin:0 0 18px}
 `;
   document.head.appendChild(st);
 }
@@ -6825,9 +7131,15 @@ function renderProductGuide(product) {
     `<div class="ip-as__s"><span class="ip-as__n">3</span><div><label class="t">${L.p3}</label><div class="ip-as__seg" data-g="type"><button type="button" data-v="" class="on">${L.any}</button><button type="button" data-v="abiert|open">${L.open}</button><button type="button" data-v="cabin|canopy|insono|silent">${L.canopy}</button></div></div></div>` +
     `<div class="ip-as__s"><span class="ip-as__n">4</span><div><label class="t">${escapeHtml(p4Label)}</label><select class="ip-as__sel" data-g="volt"><option value="">${L.undef}</option>${allVolts.map((v) => `<option value="${escapeHtml(v)}">${escapeHtml(v)} V</option>`).join("")}</select></div></div>` +
     `</div><div class="ip-as__r"></div></div></div>`;
+  const slot = document.querySelector("#tablasContainer .ip-vx-guia-slot");
   const anchor = document.getElementById("tablas");
-  if (!anchor || !anchor.parentNode) return;
-  anchor.parentNode.insertBefore(sec, anchor);
+  if (slot) {
+    sec.classList.add("ip-as--in");
+    slot.appendChild(sec);
+  } else {
+    if (!anchor || !anchor.parentNode) return;
+    anchor.parentNode.insertBefore(sec, anchor);
+  }
   const st = { use: "esp", type: "", volt: "", unit: "kVA", pick: null };
   const R = sec.querySelector(".ip-as__r");
   const inMin = sec.querySelector('input[data-g="min"]');
