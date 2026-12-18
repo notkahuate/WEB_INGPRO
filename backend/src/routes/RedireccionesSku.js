@@ -19,6 +19,7 @@ const MAPA = {
   "d004sma-hgm4020n": "c005a-sma-hgm4020n",
   "x506bal-fuel-so": "e006f-bal-fuel-so",
   "x506bal-lube-so": "e006f-bal-lube-so",
+  "t135mos-": "b109k-mos-aclb",
 };
 
 const RE = /^\/(producto|product)\/(?:([^/]+)\/)?([^/]+)(?:\/[^/]*)?\/?$/i;

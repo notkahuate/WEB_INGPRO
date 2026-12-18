@@ -659,6 +659,22 @@
     paintTabs(); buildFilters(); renderView(); asRender();
   }
 
+  /* ---------- Migas de pan (como el mockup) ---------- */
+  function applyCrumbs() {
+    var C = DATA.hero && DATA.hero.migas;
+    var ol = $("#sectionBreadcrumbList");
+    if (!C || !ol || $("li[data-lb]", ol)) return;
+    var lis = $$("li", ol);
+    if (lis.length < 3) return;
+    // La familia enlaza al listado real de la categoría (último enlace de compras.js).
+    var links = $$("li a", ol), fam = links.length > 2 ? links[links.length - 1].getAttribute("href") : null;
+    var li = function (html, cur) { return '<li data-lb="1"' + (cur ? ' aria-current="page"' : "") + ">" + html + "</li>"; };
+    ol.innerHTML = lis[0].outerHTML + lis[1].outerHTML +
+      li("<span>" + esc(tx(C.grupo)) + "</span>") +
+      li(fam ? '<a href="' + esc(fam) + '">' + esc(tx(C.familia)) + "</a>" : "<span>" + esc(tx(C.familia)) + "</span>") +
+      li('<span class="bc-current">' + esc(tx(C.producto)) + "</span>", true);
+  }
+
   /* ---------- Montaje ---------- */
   function ensureCss() {
     if (document.getElementById("ficha-lb-css")) return;
@@ -677,6 +693,7 @@
     try { mountPk(); } catch (e) { console.warn("ficha-lb paquete:", e); }
     try { mountGs(); } catch (e) { console.warn("ficha-lb gama:", e); }
     try { mountTablas(); } catch (e) { console.warn("ficha-lb tablas:", e); }
+    try { applyCrumbs(); } catch (e) { console.warn("ficha-lb migas:", e); }
   }
   var pending = false;
   function schedule() {
