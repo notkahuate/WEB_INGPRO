@@ -69,3 +69,4 @@
 /* Pestañas: 8 como el mockup, más compactas para que quepan con el botón de cotizar */
 .ipg-on .tabs-sticky-inner .tab-button,.ipg-on .tabs-header .tab-button{min-width:0!important;flex:0 1 auto!important;padding:10px 16px!important;width:auto!important}
 .ipg-on .tabs-header{justify-content:center}
+.ipg-relsec .ipg-rel>h2{border-bottom:0!important}
