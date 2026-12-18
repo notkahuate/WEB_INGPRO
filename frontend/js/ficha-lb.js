@@ -667,18 +667,23 @@
   }
 
   /* ---------- Migas de pan (como el mockup) ---------- */
+  var famHref = null;
   function applyCrumbs() {
     var C = DATA.hero && DATA.hero.migas;
     var ol = $("#sectionBreadcrumbList");
     if (!C || !ol || $("li[data-lb]", ol)) return;
-    var lis = $$("li", ol);
-    if (lis.length < 3) return;
-    // La familia enlaza al listado real de la categoría (último enlace de compras.js).
-    var links = $$("li a", ol), fam = links.length > 2 ? links[links.length - 1].getAttribute("href") : null;
+    // La familia enlaza al listado real de la categoría (último enlace que pinta compras.js).
+    var links = $$("li a", ol);
+    if (links.length > 2) famHref = links[links.length - 1].getAttribute("href");
+    // Se arma completa: compras.js a veces la pinta a medias mientras carga.
+    var prod = EN ? "/pages_us/productos_us.html" : "/pages/productos.html";
     var li = function (html, cur) { return '<li data-lb="1"' + (cur ? ' aria-current="page"' : "") + ">" + html + "</li>"; };
-    ol.innerHTML = lis[0].outerHTML + lis[1].outerHTML +
+    var a = function (href, txt) { return href ? '<a href="' + esc(href) + '">' + esc(txt) + "</a>" : "<span>" + esc(txt) + "</span>"; };
+    ol.innerHTML =
+      li(a(EN ? "/pages_us/Home_us.html" : "/pages/index.html", T("Inicio", "Home"))) +
+      li(a(prod + "?section=inicio", T("Productos", "Products"))) +
       li("<span>" + esc(tx(C.grupo)) + "</span>") +
-      li(fam ? '<a href="' + esc(fam) + '">' + esc(tx(C.familia)) + "</a>" : "<span>" + esc(tx(C.familia)) + "</span>") +
+      li(a(famHref, tx(C.familia))) +
       li('<span class="bc-current">' + esc(tx(C.producto)) + "</span>", true);
   }
 
