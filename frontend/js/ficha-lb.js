@@ -683,7 +683,7 @@
       li(a(EN ? "/pages_us/Home_us.html" : "/pages/index.html", T("Inicio", "Home"))) +
       li(a(prod + "?section=inicio", T("Productos", "Products"))) +
       li("<span>" + esc(tx(C.grupo)) + "</span>") +
-      li(a(famHref, tx(C.familia))) +
+      li(a(famHref || (C.familia_url ? tx(C.familia_url) : null), tx(C.familia))) +
       li('<span class="bc-current">' + esc(tx(C.producto)) + "</span>", true);
   }
 
