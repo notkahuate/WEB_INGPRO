@@ -46,8 +46,15 @@
   function readProduct() {
     try { return JSON.parse(localStorage.getItem("selectedProduct") || "null"); } catch (e) { return null; }
   }
+  // La ficha guardada en localStorage puede ser la de otro producto visto antes: solo vale si su SKU está en la URL.
+  function urlMatches(p) {
+    var path = decodeURIComponent(String(location.pathname || "")).toLowerCase();
+    if (!/^\/(producto|product)\//.test(path)) return true;
+    var sku = String((p && p.sku) || "").toLowerCase();
+    return !!sku && path.indexOf("/" + sku + "/") >= 0;
+  }
   function readCfg(p) {
-    if (!p || p.tablas == null) return null;
+    if (!p || p.tablas == null || !urlMatches(p)) return null;
     var t = p.tablas;
     if (typeof t === "string") { try { t = JSON.parse(t); } catch (e) { return null; } }
     if (Array.isArray(t)) return null;
