@@ -336,6 +336,7 @@
       return b;
     };
     var cms = $('.tab-button[data-target="cms-secciones"]', hd), tab = $('.tab-button[data-target="tablas"]', hd);
+    hd.insertBefore(mk(T("Resumen", "Overview"), "#product-info"), hd.firstChild);
     if (cms) cms.parentNode.insertBefore(mk(T("Modelos", "Models"), "#ipg-modelos"), cms.nextSibling);
     if (tab) tab.parentNode.insertBefore(mk(T("Preguntas", "FAQ"), "#ip-faq"), tab.nextSibling);
   }
