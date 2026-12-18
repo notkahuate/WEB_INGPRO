@@ -22,7 +22,7 @@
 
 /* Tarjetas CMS: número, rótulo pequeño y título grande (como el mockup) */
 .ipg-on #cms-secciones .cms-seccion-card:not(.ipg-dark) .cms-seccion-header{display:flex;align-items:center;gap:14px}
-.ipg-on #cms-secciones .cms-seccion-card:not(.ipg-dark) .cms-seccion-heading{display:flex;flex-direction:column-reverse}
+.ipg-on #cms-secciones .cms-seccion-card:not(.ipg-dark) .cms-seccion-heading{display:flex;flex-direction:column}
 .ipg-on #cms-secciones .cms-seccion-card:not(.ipg-dark) .cms-seccion-title{font-size:11.5px!important;font-weight:900!important;letter-spacing:.9px;text-transform:uppercase;color:#0757c9!important;margin:0!important;line-height:1.3}
 .ipg-on #cms-secciones .cms-seccion-card:not(.ipg-dark) .cms-seccion-subtitle{font-size:22px!important;font-weight:800!important;color:#061d43!important;margin:2px 0 0!important;line-height:1.25;text-transform:none}
 

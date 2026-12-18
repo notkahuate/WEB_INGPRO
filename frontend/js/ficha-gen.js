@@ -314,31 +314,36 @@
       ch.classList.add("ipg-show");
       addIntro(ch, "ipg-intro", tx(X.funciona[1]));
     }
-    var tb = $('#tabsTrigger .tab-button[data-target="cms-secciones"] span');
-    if (tb && tb.textContent !== tx(X.funciona[0])) tb.textContent = tx(X.funciona[0]);
+    $$(".js-cms-secciones-tab").forEach(function (b) {
+      var sp = $("span", b) || b;
+      if (sp.textContent.trim() !== tx(X.funciona[0])) sp.textContent = tx(X.funciona[0]);
+    });
   }
 
   /* ---------- Pestañas: Modelos y Preguntas, como el mockup ---------- */
   function applyTabs() {
-    var hd = $("#tabsTrigger .tabs-header");
-    if (!hd || $(".ipg-tab", hd)) return;
-    var mk = function (label, sel) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "tab-button ipg-tab";
-      b.innerHTML = "<span>" + esc(label) + "</span>";
-      b.addEventListener("click", function (e) {
-        e.preventDefault();
-        e.stopPropagation();
-        var t = $(sel);
-        if (t) t.scrollIntoView({ behavior: "smooth", block: "start" });
-      });
-      return b;
-    };
-    var cms = $('.tab-button[data-target="cms-secciones"]', hd), tab = $('.tab-button[data-target="tablas"]', hd);
-    hd.insertBefore(mk(T("Resumen", "Overview"), "#product-info"), hd.firstChild);
-    if (cms) cms.parentNode.insertBefore(mk(T("Modelos", "Models"), "#ipg-modelos"), cms.nextSibling);
-    if (tab) tab.parentNode.insertBefore(mk(T("Preguntas", "FAQ"), "#ip-faq"), tab.nextSibling);
+    $$("#tabsTrigger .tabs-header, .tabs-sticky-inner").forEach(function (hd) {
+      if ($(".ipg-tab", hd)) return;
+      var cms = $(".js-cms-secciones-tab", hd), tab = $('.tab-button[data-target="tablas"]', hd);
+      if (!cms || !tab) return;
+      var mk = function (label, sel) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = cms.className.replace(/\b(js-cms-secciones-tab|active)\b/g, "").trim() + " ipg-tab";
+        b.innerHTML = "<span>" + esc(label) + "</span>";
+        b.addEventListener("click", function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          var t = $(sel);
+          if (t) t.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+        return b;
+      };
+      var first = $(".tab-button", hd);
+      hd.insertBefore(mk(T("Resumen", "Overview"), "#product-info"), first);
+      cms.parentNode.insertBefore(mk(T("Modelos", "Models"), "#ipg-modelos"), cms.nextSibling);
+      tab.parentNode.insertBefore(mk(T("Preguntas", "FAQ"), "#ip-faq"), tab.nextSibling);
+    });
   }
 
   /* ---------- En el paquete ---------- */
