@@ -153,21 +153,21 @@
       h1.classList.remove("is-title-md", "is-title-sm", "is-title-xs");
       h1.style.fontSize = "";
     }
-    if (!$('[data-ipg-part="chips"]', info)) {
+    if (!$('[data-lb-part="chips"]', info)) {
       var eb = $("#product-eyebrow");
       if (eb) eb.hidden = true;
       var c = document.createElement("div");
       c.className = "lbx";
-      c.dataset.ipgPart = "chips";
+      c.dataset.lbPart = "chips";
       c.innerHTML = '<div class="chips">' + H.chips.map(function (x) { return '<span class="chip">' + esc(tx(x)) + "</span>"; }).join("") + "</div>";
       info.insertBefore(c, h1);
     }
-    if (!$('[data-ipg-part="lead"]', info)) {
+    if (!$('[data-lb-part="lead"]', info)) {
       var ld = $("#product-lead");
       if (ld) ld.hidden = true;
       var d = document.createElement("div");
       d.className = "lbx";
-      d.dataset.ipgPart = "lead";
+      d.dataset.lbPart = "lead";
       d.innerHTML =
         '<p class="pt-r">' + H.rango.map(function (x, i) { return i ? "<span>" + esc(tx(x)) + "</span>" : "<b>" + esc(tx(x)) + "</b>"; }).join("") + "</p>" +
         '<p class="lead">' + esc(tx(H.lead)) + "</p>" +
@@ -224,9 +224,9 @@
   function applySide() {
     var H = DATA.hero;
     var meta = $(".purchase-box .quote-card-meta");
-    if (meta && !$('[data-ipg-part="meta"]', meta)) {
+    if (meta && !$('[data-lb-part="meta"]', meta)) {
       meta.innerHTML =
-        '<div class="lbx" data-ipg-part="meta"><div class="meta">' +
+        '<div class="lbx" data-lb-part="meta"><div class="meta">' +
         H.ficha.map(function (f) {
           var v = tx(f[1]), m = /^@([A-Z]{2}) (.*)$/.exec(v);
           var html = m ? '<span class="flb">' + FL(m[1]) + " " + esc(m[2]) + "</span>" : esc(v);
@@ -241,10 +241,10 @@
       btn.setAttribute("href", cfgUrl());
     }
     var acts = $(".purchase-box .purchase-actions");
-    if (acts && H.garantia && !$('[data-ipg-part="wty"]', acts.parentNode)) {
+    if (acts && H.garantia && !$('[data-lb-part="wty"]', acts.parentNode)) {
       var w = document.createElement("div");
       w.className = "lbx";
-      w.dataset.ipgPart = "wty";
+      w.dataset.lbPart = "wty";
       w.innerHTML = '<div class="wty"><span class="wi">&#128737;</span><div><b>' + esc(tx(H.garantia[0])) + "</b><small>" + esc(tx(H.garantia[1])) + "</small></div></div>";
       acts.parentNode.insertBefore(w, acts.nextSibling);
     }
@@ -665,6 +665,7 @@
       var q = function () { if (!raf) raf = requestAnimationFrame(upd); };
       w.addEventListener("scroll", q, { passive: true });
       window.addEventListener("resize", q);
+      if ("ResizeObserver" in window) new ResizeObserver(q).observe(w); // la tabla puede estar oculta al montarse
       setTimeout(q, 50);
     });
   }
