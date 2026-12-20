@@ -5,7 +5,7 @@
  */
 (function () {
   var ACTIVO = true;
-  var VERSION = "20261220a";
+  var VERSION = "20261220b";
   var BASE = "/ingy/";
 
   try {
