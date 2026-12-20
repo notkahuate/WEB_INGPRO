@@ -1,9 +1,8 @@
 // INGY · asesor virtual animado de INGPRO Suppliers (VISTA LOCAL, no se publica)
-// Modelo: INGY_Robot.glb (robot de Meshy, sin esqueleto: movimientos por código en movimientos.js; el GLB animado anterior sigue sirviendo con INGY_CONFIG.modelo). Three.js 0.170.0 por importmap (jsDelivr).
+// Modelo: INGY_Robot.glb (robot flotante con esqueleto propio: cabeza, brazos, orejas, cola y ojos; 43 clips hechos en Blender). Three.js 0.170.0 por importmap (jsDelivr).
 // Los clips usan lados de PANTALLA: Point_Left / Fly_Left = hacia la izquierda de la pantalla.
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { crearClips, prepararModeloEstatico } from "./movimientos.js?v=20261216a";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 /* =========================================================================
@@ -87,12 +86,15 @@ const msgs = $("#ingy-msgs", panel), form = $("#ingy-form", panel), input = $("#
    Three.js: escena, clips, expresiones, mirada
    ========================================================================= */
 let renderer, scene, camera, mixer, modelo, head;
-const headRest = new THREE.Quaternion();
+// Huesos que además reciben movimiento en vivo (mirada e inercia del vuelo) encima del clip
+const HUESOS = ["Cuerpo", "Head", "Cola", "Brazo_I", "Brazo_D", "Antena_I", "Antena_D"], huesos = {};
+let ojos = null;
 const acts = {}, caras = new Map(), matOjos = new Set(), matEnergia = new Set();
 let ANIM = {};
 let actual = null, turno = 0, ocupado = false, dormido = false, visible = true;
 let caraForzada = "", caraHasta = 0, energia = 0; // 0 normal · 1 pensando
 const clock = new THREE.Clock();
+let pos = { x: 0, y: 0 }; // desplazamiento de INGY en la página (px)
 
 async function iniciar3D() {
   renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
@@ -116,21 +118,16 @@ async function iniciar3D() {
     fetch(BASE + "animations.json" + (CFG.version ? "?v=" + CFG.version : "")).then((r) => r.json()).catch(() => ({})),
   ]);
   ANIM = anim;
-  let clips = gltf.animations;
-  if (clips.length) {
-    modelo = gltf.scene;
-    head = modelo.getObjectByName("Head");
-  } else {
-    // Modelo sin esqueleto (robot de Meshy): los movimientos se generan por código
-    const est = prepararModeloEstatico(gltf.scene);
-    modelo = est.raiz; head = est.head;
-    clips = crearClips(ANIM, est.cuerpo, est.altura);
-  }
+  const clips = gltf.animations;
+  modelo = gltf.scene;
+  head = modelo.getObjectByName("Head");
   scene.add(modelo);
-  if (head) headRest.copy(head.quaternion);
+  ojos = modelo.getObjectByName("Ojos") || null;
+  for (const n of HUESOS) { const b = modelo.getObjectByName(n); if (b) { huesos[n] = b; b.userData.q = b.quaternion.clone(); } }
   modelo.traverse((o) => {
     if (o.name.startsWith("Expr_")) { o.userData.escala = o.scale.x; caras.set(o.name.slice(5), o); }
     if (!o.isMesh) return;
+    o.frustumCulled = false; // los saltos y las piezas sueltas no deben recortar el modelo
     for (const m of [o.material].flat()) {
       if (m.name === "Ojos digitales") matOjos.add(m);
       if (m.name === "Núcleo de energía" || m.name === "Anillos magnéticos") { m.userData.base = m.emissiveIntensity; matEnergia.add(m); }
@@ -140,6 +137,9 @@ async function iniciar3D() {
 
   mixer = new THREE.AnimationMixer(modelo);
   for (const c of clips) acts[c.name] = mixer.clipAction(c);
+  // Las caras son formas de los ojos, no clips de esqueleto: se listan igual en la galería
+  const idle = clips.find((c) => c.name === "Idle");
+  if (idle) for (const n of Object.keys(ANIM)) if (!acts[n] && n.startsWith("Expression_")) { const c = idle.clone(); c.name = n; acts[n] = mixer.clipAction(c); }
 
   // Encuadre con la pose de reposo
   acts.Idle?.play(); mixer.update(0);
@@ -183,15 +183,19 @@ function dibujar() {
   if (acumulado < (innerWidth < 768 ? 1 / 30 : 1 / 61)) return;
   const dt = Math.min(acumulado, 0.05), ahora = performance.now();
   acumulado = 0;
-  if (head) head.quaternion.copy(headRest);
+  // Se quita lo añadido en vivo en el cuadro anterior antes de que el clip mueva los huesos
+  for (const n in huesos) huesos[n].quaternion.copy(huesos[n].userData.q);
   mixer.update(dt);
+  for (const n in huesos) huesos[n].userData.q.copy(huesos[n].quaternion);
 
-  // Expresión forzada (escala de los grupos Expr_*, como en la demo)
-  if (caraForzada && ahora < caraHasta) for (const [n, g] of caras) g.scale.setScalar(n === caraForzada ? 1 : 0.00001);
-  else if (caraForzada) { caraForzada = ""; for (const g of caras.values()) g.scale.setScalar(g.userData.escala ?? 1); }
+  if (ojos) animarCara(dt, ahora);
+  else { // modelos anteriores: la cara va dentro de los clips
+    if (caraForzada && ahora < caraHasta) for (const [n, g] of caras) g.scale.setScalar(n === caraForzada ? 1 : 0.00001);
+    else if (caraForzada) { caraForzada = ""; for (const g of caras.values()) g.scale.setScalar(g.userData.escala ?? 1); }
+  }
 
   // Energía: anillos y núcleo laten cuando INGY "piensa"
-  for (const m of matEnergia) m.emissiveIntensity = m.userData.base * (1 + energia * (0.9 + 0.6 * Math.sin(ahora / 120)));
+  for (const m of matEnergia) m.emissiveIntensity = m.userData.base * (1 + 0.18 * Math.sin(ahora / 900) + energia * (0.9 + 0.6 * Math.sin(ahora / 120)));
 
   // Mirada
   if (mira.objetivo) { const r = rectDe(mira.objetivo); mirarA(r.left + r.width / 2, r.top + r.height / 2); }
@@ -201,8 +205,60 @@ function dibujar() {
   mira.x += (mira.tx - mira.x) * Math.min(1, dt * 6);
   mira.y += (mira.ty - mira.y) * Math.min(1, dt * 6);
   if (head && mira.peso > 0.001) head.quaternion.multiply(qMira.setFromEuler(eMira.set(mira.y * 0.3 * mira.peso, mira.x * 0.5 * mira.peso, 0, "YXZ")));
+  if (ojos) ojos.rotation.set(mira.y * 0.07 * mira.peso, mira.x * 0.1 * mira.peso, 0);
+  inercia(dt);
 
   renderer.render(scene, camera);
+}
+/* ---------- Cara: los ojos cambian de forma cerrándose y abriéndose, como un parpadeo ---------- */
+const CARA_CLIP = { Wave: "Happy", Welcome: "Happy", Goodbye: "Happy", Happy: "Happy", Thumbs_Up: "Wink", Celebrate: "Excited", Thinking: "Thinking",
+  Analyze: "Analyzing", Scan: "Analyzing", Curious: "Confused", Confused: "Confused", Alert: "Surprised", Takeoff: "Neutral", Fly_Fast: "Alert",
+  Disassemble: "Surprised", Energy_Charge: "Alert", Talk: "Talking" };
+function caraDelClip() {
+  if (dormido) return "Sleeping";
+  const n = actual?.getClip().name || "", s = actual?.time || 0;
+  if (n === "Sleep" || n === "Power_Off") return s < 0.6 ? "Neutral" : s < 1.2 ? "Analyzing" : "Sleeping";
+  if (n === "Wake_Up") return s < 0.55 ? "Sleeping" : s < 1.2 ? "Surprised" : "Neutral";
+  if (n === "Power_On") return s < 0.6 ? "Sleeping" : "Neutral";
+  return CARA_CLIP[n] || "Neutral";
+}
+let caraVista = "Neutral", parpado = 1, velParpado = 0, cerrando = false, proxParpadeo = 0;
+function animarCara(dt, ahora) {
+  if (caraForzada && ahora >= caraHasta) caraForzada = "";
+  let quiere = caraForzada || caraDelClip();
+  if (!caras.has(quiere)) quiere = "Neutral";
+  const cerrados = caraVista === "Sleeping" || caraVista === "Happy" || caraVista === "Excited";
+  if (!proxParpadeo) proxParpadeo = ahora + 2500;
+  if (quiere !== caraVista) cerrando = true;
+  else if (ahora > proxParpadeo) { if (!cerrados) cerrando = true; proxParpadeo = ahora + (Math.random() < 0.18 ? 260 : 2200 + Math.random() * 3600); }
+  if (cerrando) {
+    parpado -= dt * 15; velParpado = 0;
+    if (parpado <= 0.06) { parpado = 0.06; cerrando = false; caraVista = quiere; }
+  } else { // se abre con un pequeño rebote
+    const pasos = Math.max(1, Math.ceil(dt / 0.008)), h = dt / pasos; // pasos cortos: estable también a pocos cuadros por segundo
+    for (let i = 0; i < pasos; i++) { velParpado += ((1 - parpado) * 620 - velParpado * 30) * h; parpado += velParpado * h; }
+    parpado = Math.min(1.15, Math.max(0.04, parpado));
+  }
+  for (const [n, g] of caras) g.visible = n === caraVista;
+  const g = caras.get(caraVista), habla = caraVista === "Talking" ? 1 - 0.1 * Math.abs(Math.sin(ahora / 95)) : 1;
+  g.scale.set(1 + (1 - Math.min(1, parpado)) * 0.1, Math.max(0.04, parpado) * habla, 1);
+}
+
+/* ---------- Inercia: al volar por la página, cuerpo, brazos, orejas y cola se quedan atrás y rebotan ---------- */
+const lag = { x: 0, y: 0, vx: 0, vy: 0 }, qIn = new THREE.Quaternion(), EJE_Z = new THREE.Vector3(0, 0, 1);
+const girarZ = (n, a) => { if (huesos[n]) huesos[n].quaternion.premultiply(qIn.setFromAxisAngle(EJE_Z, a)); };
+function inercia(dt) {
+  const H = stage.clientHeight || 160, px = pos.x / H, py = pos.y / H, pasos = Math.max(1, Math.ceil(dt / 0.008)), h = dt / pasos;
+  for (let i = 0; i < pasos; i++) {
+    lag.vx += ((px - lag.x) * 110 - lag.vx * 9) * h; lag.x += lag.vx * h;
+    lag.vy += ((py - lag.y) * 110 - lag.vy * 9) * h; lag.y += lag.vy * h;
+  }
+  if (reducido) { lag.x = px; lag.y = py; lag.vx = lag.vy = 0; return; }
+  const dx = Math.tanh((lag.x - px) * 1.6), dy = Math.tanh((lag.y - py) * 1.6);
+  if (Math.abs(dx) + Math.abs(dy) < 0.0005) return;
+  girarZ("Cuerpo", dx * 0.16); girarZ("Head", -dx * 0.1); girarZ("Cola", dx * 0.35);
+  girarZ("Brazo_D", dx * 0.3 - dy * 0.45); girarZ("Brazo_I", dx * 0.3 + dy * 0.45);
+  girarZ("Antena_D", -dx * 0.45); girarZ("Antena_I", -dx * 0.45);
 }
 document.addEventListener("visibilitychange", () => { visible = !document.hidden && !root.classList.contains("ingy-minimizado"); clock.getDelta(); });
 
@@ -214,6 +270,7 @@ function reproducir(nombre, { bucle } = {}) {
   const a = acts[nombre];
   if (!a) return Promise.resolve(false);
   const once = bucle === undefined ? !ANIM[nombre]?.loop : !bucle;
+  if (!once && actual === a && a.isRunning()) return Promise.resolve(true); // ya está en ese bucle: sin saltos
   a.reset();
   a.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity);
   a.clampWhenFinished = true;
@@ -243,7 +300,7 @@ function bucle(nombre) { if (!mixer) return; ++turno; ocupado = true; dormido = 
 function parpadeoAuto() {
   setTimeout(() => {
     const n = actual?.getClip().name;
-    if (mixer && !ocupado && !dormido && !caraForzada && (n === "Idle" || n === "Hover") && acts.Blink) {
+    if (mixer && !ojos && !ocupado && !dormido && !caraForzada && (n === "Idle" || n === "Hover") && acts.Blink) {
       const b = acts.Blink; b.reset(); b.setLoop(THREE.LoopOnce, 1); b.clampWhenFinished = false; b.setEffectiveWeight(1).play();
     }
     parpadeoAuto();
@@ -982,7 +1039,7 @@ function irA(sel) {
 /* =========================================================================
    Vuelo, tours por página y guía del configurador
    ========================================================================= */
-let enTour = false, pos = { x: 0, y: 0 }, guia = null;
+let enTour = false, guia = null;
 
 // Rectángulo en pantalla de un elemento, también si está dentro de un iframe (configurador)
 function rectDe(el) {

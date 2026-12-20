@@ -63,6 +63,7 @@ if (logoutBtn) {
   logoutBtn.addEventListener("click", () => {
     // BORRAR TOKEN
     localStorage.removeItem("token");
+    localStorage.removeItem("user");
 
     // BORRAR TODO EL HISTORIAL DE ESTA SESIÓN
     sessionStorage.clear();

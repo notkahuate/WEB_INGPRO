@@ -416,16 +416,94 @@
     return 'productos';
   }
 
-  function isAccountLoggedIn() {
+  // login.html, opciones.html y busquedas.html están en español aunque declaran lang="en": manda la carpeta
+  const accountEn = isUs && !/\/pages\//.test(window.location.pathname);
+  const ACCOUNT_URLS = accountEn
+    ? { login: '/pages_us/login_us.html', panel: '/pages_us/usuario_us.html' }
+    : { login: '/pages/login.html', panel: '/pages/usuario.html' };
+
+  // Datos del token de sesión (JWT): id del usuario y vencimiento
+  function readTokenPayload(token) {
     try {
-      return !!(
-        localStorage.getItem('token') ||
-        localStorage.getItem('user') ||
-        sessionStorage.getItem('userId')
-      );
+      const b64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      return JSON.parse(atob(b64)) || {};
     } catch {
-      return false;
+      return null;
     }
+  }
+
+  function clearSession() {
+    try {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+    } catch {}
+  }
+
+  // Sesión vigente o null. Un token vencido se borra para no mostrar una cuenta que ya no está activa.
+  function getSession() {
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) return null;
+      const payload = readTokenPayload(token);
+      if (!payload || (payload.exp && payload.exp * 1000 <= Date.now())) {
+        clearSession();
+        return null;
+      }
+      let user = null;
+      try {
+        user = JSON.parse(localStorage.getItem('user') || 'null');
+      } catch {}
+      // Datos guardados de otra cuenta: no se usan
+      if (user && payload.userId != null && String(user.id) !== String(payload.userId)) user = null;
+      return { token, user };
+    } catch {
+      return null;
+    }
+  }
+
+  function isAccountLoggedIn() {
+    return !!getSession();
+  }
+
+  function paintAccount(session) {
+    const name = String(session?.user?.nombre || '').trim().split(/\s+/)[0] || '';
+    document.querySelectorAll('.account-link').forEach((link) => {
+      const small = link.querySelector('small');
+      if (small) {
+        if (!link.dataset.guestText) link.dataset.guestText = small.textContent;
+        if (!session) small.textContent = link.dataset.guestText;
+        else if (name) small.textContent = `${accountEn ? 'Hello' : 'Hola'}, ${name}`;
+        else small.textContent = accountEn ? 'View my account' : 'Ver mi cuenta';
+        Object.assign(small.style, session
+          ? { display: 'inline-block', maxWidth: '130px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', verticalAlign: 'bottom' }
+          : { display: '', maxWidth: '', overflow: '', textOverflow: '', whiteSpace: '', verticalAlign: '' });
+      }
+      link.href = session ? ACCOUNT_URLS.panel : ACCOUNT_URLS.login;
+    });
+    const tab = document.querySelector('.app-tab[data-tab="cuenta"]');
+    if (tab) tab.href = session ? ACCOUNT_URLS.panel : ACCOUNT_URLS.login;
+  }
+
+  // Encabezado: "Hola, <nombre>" con la sesión abierta; "Hola, Iniciar Sesión" sin ella
+  async function syncAccountHeader() {
+    const session = getSession();
+    paintAccount(session);
+    if (!session || session.user?.nombre) return;
+    // Cuenta recién registrada: el nombre aún no está guardado en el navegador
+    try {
+      const resp = await fetch('/api/auth/me', { headers: { Authorization: 'Bearer ' + session.token } });
+      if (localStorage.getItem('token') !== session.token) return;
+      if (resp.status === 401 || resp.status === 403) {
+        clearSession();
+        paintAccount(null);
+        return;
+      }
+      if (!resp.ok) return;
+      const me = await resp.json();
+      const user = { id: me.id, nombre: me.nombre, email: me.email };
+      localStorage.setItem('user', JSON.stringify(user));
+      paintAccount({ token: session.token, user });
+    } catch {}
   }
 
   function syncAppTabActive() {
@@ -640,6 +718,10 @@
     unifySearchButtons();
     initMenuToggle();
     initAppTabBar();
+    syncAccountHeader();
+    // Al volver con el botón Atrás o cerrar sesión en otra pestaña
+    window.addEventListener('pageshow', (e) => { if (e.persisted) syncAccountHeader(); });
+    window.addEventListener('storage', (e) => { if (!e.key || e.key === 'token' || e.key === 'user') syncAccountHeader(); });
     initZohoChatPosition();
     initNavbarScroll();
     initLanguageModal();
