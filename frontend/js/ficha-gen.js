@@ -620,7 +620,7 @@
   }
 
   /* ---------- Tablas: desplazamiento lateral sin palabras cortadas (todas las fichas) ---------- */
-  var snapCss = false;
+  var snapCss = false, snapN = 0;
   function snapTables() {
     var ws = $$(".catalog-table-wrap");
     if (!ws.length) return;
@@ -658,19 +658,25 @@
           if (c === lc || c.classList.contains("catalog-model-cell") || c.classList.contains("table-row-action") || c.classList.contains("table-action-col")) return;
           if (c.parentNode.parentNode.tagName === "THEAD" && c.cellIndex === 0) return;
           var r = c.getBoundingClientRect();
-          var cut = (r.right > lim + 1 && r.left < lim - 1) || (r.left < leftLim - 1 && r.right > leftLim + 1);
+          var cut = r.width < lim - leftLim - 2 && ((r.right > lim + 2 && r.left < lim - 2) || (r.left < leftLim - 2 && r.right > leftLim + 2));
           if (c.classList.contains("ipg-cut") !== cut) c.classList.toggle("ipg-cut", cut);
         });
       };
       // Al detenerse: la primera columna visible queda pegada a "Modelo" y el espacio que sobra a la
       // derecha se reparte entre las columnas visibles, así no quedan palabras cortadas ni huecos en blanco.
+      // Al detenerse: la primera columna visible queda pegada a "Modelo" y el espacio que sobra a la
+      // derecha se reparte entre las columnas visibles, así no quedan palabras cortadas ni huecos en blanco.
+      // El relleno va en una sola regla CSS por tabla (sin tocar celda por celda) y solo cambia si hace falta.
+      var tag = "t" + (++snapN), sheet = document.createElement("style"), cur = {};
+      w.setAttribute("data-ipg-t", tag);
+      document.head.appendChild(sheet);
       var fill = function () {
         if (!w.isConnected || !w.offsetWidth) return;
-        var rows = $$("tbody tr", w).filter(function (r) { return r.querySelector("td.catalog-model-cell"); });
-        if (!rows.length) return;
-        var cells = Array.prototype.slice.call(rows[0].cells);
-        var li = cells.indexOf($("td.catalog-model-cell", rows[0]));
-        var rc = $("td.table-row-action", rows[0]);
+        var row = $$("tbody tr", w).filter(function (r) { return r.querySelector("td.catalog-model-cell"); })[0];
+        if (!row) return;
+        var cells = Array.prototype.slice.call(row.cells);
+        var li = cells.indexOf($("td.catalog-model-cell", row));
+        var rc = $("td.table-row-action", row);
         var ri = rc ? cells.indexOf(rc) : cells.length;
         var cols = [];
         for (var i = li + 1; i < ri; i++) cols.push(i);
@@ -679,29 +685,32 @@
         var R = function (el) { return el.getBoundingClientRect(); };
         var k = R(w).width / (w.offsetWidth || 1) || 1;
         var viewL = R(cells[li]).right, viewR = rc ? R(rc).left : R(w).right;
-        var anchor = cols[0], best = Infinity;
-        cols.forEach(function (i) { var d = Math.abs(R(cells[i]).left - viewL); if (d < best) { best = d; anchor = i; } });
-        // Quitar el relleno anterior.
-        $$("td[data-ipg-x]", w).forEach(function (c) { c.style.paddingLeft = c.style.paddingRight = ""; c.removeAttribute("data-ipg-x"); });
-        if (w.scrollWidth <= w.clientWidth + 1) return;
-        var avail = viewR - viewL, sum = 0, vis = [];
-        for (var j = cols.indexOf(anchor); j < cols.length; j++) {
-          var cw = R(cells[cols[j]]).width;
-          if (sum + cw > avail + 1) break;
-          sum += cw; vis.push(cols[j]);
+        var anchor = cols[0], best = Infinity, base = {}, extra = 0;
+        cols.forEach(function (i) {
+          var r = R(cells[i]);
+          base[i] = r.width - 2 * (cur[i] || 0) * k;
+          extra += 2 * (cur[i] || 0);
+          var d = Math.abs(r.left - viewL); if (d < best) { best = d; anchor = i; }
+        });
+        var next = {};
+        if (w.scrollWidth - extra > w.clientWidth + 1) {
+          var avail = viewR - viewL, sum = 0, vis = [];
+          for (var j = cols.indexOf(anchor); j < cols.length; j++) {
+            if (sum + base[cols[j]] > avail + 1) break;
+            sum += base[cols[j]]; vis.push(cols[j]);
+          }
+          var gap = avail - sum;
+          if (vis.length && gap > 1) vis.forEach(function (i) { next[i] = gap / k / vis.length / 2; });
         }
-        var gap = avail - sum;
-        if (vis.length && gap > 1) {
-          var per = gap / k / vis.length / 2;
-          rows.forEach(function (r) {
-            if (r.cells.length !== cells.length) return;
-            vis.forEach(function (i) {
-              var c = r.cells[i], st = getComputedStyle(c);
-              c.style.paddingLeft = (parseFloat(st.paddingLeft) + per) + "px";
-              c.style.paddingRight = (parseFloat(st.paddingRight) + per) + "px";
-              c.setAttribute("data-ipg-x", "1");
-            });
+        var same = cols.every(function (i) { return Math.abs((next[i] || 0) - (cur[i] || 0)) < 0.2; });
+        if (!same) {
+          cur = next;
+          var css = "";
+          Object.keys(next).forEach(function (i) {
+            var wd = (Math.floor((base[i] / k + 2 * next[i]) * 10) / 10) + "px";
+            css += "[data-ipg-t=" + tag + "] tbody tr>td:nth-child(" + (+i + 1) + "){box-sizing:border-box!important;width:" + wd + "!important;min-width:" + wd + "!important;max-width:none!important}";
           });
+          sheet.textContent = css;
         }
         var d = (R(cells[anchor]).left - viewL) / k;
         if (Math.abs(d) > 0.5) w.scrollLeft += d;
