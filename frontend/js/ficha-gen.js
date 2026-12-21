@@ -675,24 +675,24 @@
         var cols = [];
         for (var i = li + 1; i < ri; i++) cols.push(i);
         if (!cols.length) return;
-        var padL = cells[li].offsetLeft + cells[li].offsetWidth;
-        var padR = rc ? rc.offsetWidth : 0;
-        var viewL = w.scrollLeft + padL;
+        // Medidas en pantalla (la página puede estar con zoom): k pasa de píxeles en pantalla a CSS.
+        var R = function (el) { return el.getBoundingClientRect(); };
+        var k = R(w).width / (w.offsetWidth || 1) || 1;
+        var viewL = R(cells[li]).right, viewR = rc ? R(rc).left : R(w).right;
         var anchor = cols[0], best = Infinity;
-        cols.forEach(function (i) { var d = Math.abs(cells[i].offsetLeft - viewL); if (d < best) { best = d; anchor = i; } });
+        cols.forEach(function (i) { var d = Math.abs(R(cells[i]).left - viewL); if (d < best) { best = d; anchor = i; } });
         // Quitar el relleno anterior.
         $$("td[data-ipg-x]", w).forEach(function (c) { c.style.paddingLeft = c.style.paddingRight = ""; c.removeAttribute("data-ipg-x"); });
         if (w.scrollWidth <= w.clientWidth + 1) return;
-        var avail = w.clientWidth - padL - padR, sum = 0, vis = [];
+        var avail = viewR - viewL, sum = 0, vis = [];
         for (var j = cols.indexOf(anchor); j < cols.length; j++) {
-          var cw = cells[cols[j]].offsetWidth;
+          var cw = R(cells[cols[j]]).width;
           if (sum + cw > avail + 1) break;
           sum += cw; vis.push(cols[j]);
         }
         var gap = avail - sum;
         if (vis.length && gap > 1) {
-          var cs = getComputedStyle(cells[vis[0]]);
-          var per = gap / vis.length / 2;
+          var per = gap / k / vis.length / 2;
           rows.forEach(function (r) {
             if (r.cells.length !== cells.length) return;
             vis.forEach(function (i) {
@@ -703,8 +703,8 @@
             });
           });
         }
-        var to = cells[anchor].offsetLeft - padL;
-        if (Math.abs(w.scrollLeft - to) > 0.5) w.scrollLeft = to;
+        var d = (R(cells[anchor]).left - viewL) / k;
+        if (Math.abs(d) > 0.5) w.scrollLeft += d;
         q();
       };
       var settle = 0;
