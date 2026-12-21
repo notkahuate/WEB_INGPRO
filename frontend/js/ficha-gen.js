@@ -658,12 +658,27 @@
           if (c === lc || c.classList.contains("catalog-model-cell") || c.classList.contains("table-row-action") || c.classList.contains("table-action-col")) return;
           if (c.parentNode.parentNode.tagName === "THEAD" && c.cellIndex === 0) return;
           var r = c.getBoundingClientRect();
+          if (c.colSpan > 1) {
+            // Encabezado de grupo (ESP, PRP…): no se oculta; su texto se centra en la parte que se ve.
+            var a = Math.max(r.left, leftLim), b = Math.min(r.right, lim);
+            var lab = c.querySelector(".ipg-gl");
+            if (!lab) {
+              lab = document.createElement("span");
+              lab.className = "ipg-gl";
+              lab.style.display = "inline-block";
+              while (c.firstChild) lab.appendChild(c.firstChild);
+              c.appendChild(lab);
+            }
+            var k = r.width / (c.offsetWidth || 1) || 1;
+            var sh = b > a ? ((a + b) / 2 - (r.left + r.right) / 2) / k : 0;
+            lab.style.transform = Math.abs(sh) > 0.5 ? "translateX(" + sh.toFixed(1) + "px)" : "";
+            if (c.classList.contains("ipg-cut")) c.classList.remove("ipg-cut");
+            return;
+          }
           var cut = r.width < lim - leftLim - 2 && ((r.right > lim + 2 && r.left < lim - 2) || (r.left < leftLim - 2 && r.right > leftLim + 2));
           if (c.classList.contains("ipg-cut") !== cut) c.classList.toggle("ipg-cut", cut);
         });
       };
-      // Al detenerse: la primera columna visible queda pegada a "Modelo" y el espacio que sobra a la
-      // derecha se reparte entre las columnas visibles, así no quedan palabras cortadas ni huecos en blanco.
       // Al detenerse: la primera columna visible queda pegada a "Modelo" y el espacio que sobra a la
       // derecha se reparte entre las columnas visibles, así no quedan palabras cortadas ni huecos en blanco.
       // El relleno va en una sola regla CSS por tabla (sin tocar celda por celda) y solo cambia si hace falta.
