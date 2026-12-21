@@ -662,11 +662,58 @@
           if (c.classList.contains("ipg-cut") !== cut) c.classList.toggle("ipg-cut", cut);
         });
       };
+      // Al detenerse: la primera columna visible queda pegada a "Modelo" y el espacio que sobra a la
+      // derecha se reparte entre las columnas visibles, así no quedan palabras cortadas ni huecos en blanco.
+      var fill = function () {
+        if (!w.isConnected || !w.offsetWidth) return;
+        var rows = $$("tbody tr", w).filter(function (r) { return r.querySelector("td.catalog-model-cell"); });
+        if (!rows.length) return;
+        var cells = Array.prototype.slice.call(rows[0].cells);
+        var li = cells.indexOf($("td.catalog-model-cell", rows[0]));
+        var rc = $("td.table-row-action", rows[0]);
+        var ri = rc ? cells.indexOf(rc) : cells.length;
+        var cols = [];
+        for (var i = li + 1; i < ri; i++) cols.push(i);
+        if (!cols.length) return;
+        var padL = cells[li].offsetLeft + cells[li].offsetWidth;
+        var padR = rc ? rc.offsetWidth : 0;
+        var viewL = w.scrollLeft + padL;
+        var anchor = cols[0], best = Infinity;
+        cols.forEach(function (i) { var d = Math.abs(cells[i].offsetLeft - viewL); if (d < best) { best = d; anchor = i; } });
+        // Quitar el relleno anterior.
+        $$("td[data-ipg-x]", w).forEach(function (c) { c.style.paddingLeft = c.style.paddingRight = ""; c.removeAttribute("data-ipg-x"); });
+        if (w.scrollWidth <= w.clientWidth + 1) return;
+        var avail = w.clientWidth - padL - padR, sum = 0, vis = [];
+        for (var j = cols.indexOf(anchor); j < cols.length; j++) {
+          var cw = cells[cols[j]].offsetWidth;
+          if (sum + cw > avail + 1) break;
+          sum += cw; vis.push(cols[j]);
+        }
+        var gap = avail - sum;
+        if (vis.length && gap > 1) {
+          var cs = getComputedStyle(cells[vis[0]]);
+          var per = gap / vis.length / 2;
+          rows.forEach(function (r) {
+            if (r.cells.length !== cells.length) return;
+            vis.forEach(function (i) {
+              var c = r.cells[i], st = getComputedStyle(c);
+              c.style.paddingLeft = (parseFloat(st.paddingLeft) + per) + "px";
+              c.style.paddingRight = (parseFloat(st.paddingRight) + per) + "px";
+              c.setAttribute("data-ipg-x", "1");
+            });
+          });
+        }
+        var to = cells[anchor].offsetLeft - padL;
+        if (Math.abs(w.scrollLeft - to) > 0.5) w.scrollLeft = to;
+        q();
+      };
+      var settle = 0;
+      var later = function () { clearTimeout(settle); settle = setTimeout(fill, 140); };
       var q = function () { if (!raf) raf = requestAnimationFrame(upd); };
-      w.addEventListener("scroll", q, { passive: true });
-      window.addEventListener("resize", q);
-      if ("ResizeObserver" in window) new ResizeObserver(q).observe(w); // la tabla puede estar oculta al montarse
-      setTimeout(q, 50);
+      w.addEventListener("scroll", function () { q(); later(); }, { passive: true });
+      window.addEventListener("resize", function () { q(); later(); });
+      if ("ResizeObserver" in window) new ResizeObserver(function () { q(); later(); }).observe(w); // la tabla puede estar oculta al montarse
+      setTimeout(function () { q(); fill(); }, 50);
     });
   }
 
