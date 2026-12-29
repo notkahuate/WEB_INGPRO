@@ -2071,7 +2071,7 @@ function renderProductFaq(product) {
    - Repuesto: añadir "producto": "<item_id o SKU>" a la parte.
 ========================================================= */
 
-const RELATED_STYLES_HREF = "/css/ficha-producto.css?v=20261126c";
+const RELATED_STYLES_HREF = "/css/ficha-producto.css?v=20261229a";
 const RELATED_GROUP_VISIBLE = 8;
 const RELATED_AUTO_MAX = 8;
 const PRODUCT_REF_PREFIX = "(?:ref|producto|product|sku|item)";

@@ -12,8 +12,9 @@
  *  - En el paquete: potencia, alternador y tipo de grupo con la lista de lo que incluye.
  *  - Sección CMS con <div data-ip-gen-modelos>: familia de generación con deslizador.
  *  - Accesorios y productos relacionados: las 4 tarjetas del mockup.
- *  - Orden: sección con data-ip-gen-linea va después de los accesorios y la de
- *    data-ip-gen-cta después de las preguntas frecuentes.
+ *  - "En el paquete" va después de las tablas técnicas.
+ *  - La sección CMS con data-ip-gen-linea (productos relacionados de la línea) no se muestra.
+ *  - Orden: la sección con data-ip-gen-cta va después de las preguntas frecuentes.
  * Las tablas técnicas no se tocan (las pinta compras.js).
  * Aparte, para TODAS las fichas: el desplazamiento lateral de las tablas se detiene en el
  * borde de una columna y las columnas tapadas a medias se ocultan, así no se corta ninguna palabra.
@@ -568,8 +569,22 @@
     anchor.parentNode.insertBefore(w, anchor.nextSibling);
   }
   function applyOrder() {
-    moveCard("[data-ip-gen-linea]", "#relacionados", "ipg-linea");
+    // "Productos relacionados" (toda la línea) no se muestra en esta ficha: ya están las tarjetas de accesorios.
+    var linea = $("[data-ip-gen-linea]");
+    var lineaCard = linea && linea.closest(".cms-seccion-card");
+    if (lineaCard) lineaCard.remove();
     moveCard("[data-ip-gen-cta]", "#ip-faq", "ipg-cta");
+    // "En el paquete" va después de "Tablas": la sección, sus pestañas y el orden que marca la pestaña activa.
+    var pk = $("#inbox"), tb = $("#tablas");
+    if (pk && tb && tb.nextElementSibling !== pk) tb.parentNode.insertBefore(pk, tb.nextSibling);
+    $$("#tabsTrigger .tabs-header, .tabs-sticky-inner").forEach(function (hd) {
+      var bp = $('.tab-button[data-target="inbox"]', hd), bt = $('.tab-button[data-target="tablas"]', hd);
+      if (bp && bt && bt.nextElementSibling !== bp) bt.parentNode.insertBefore(bp, bt.nextSibling);
+    });
+    if (typeof PRODUCT_TAB_ORDER !== "undefined") {
+      var i = PRODUCT_TAB_ORDER.indexOf("inbox"), j = PRODUCT_TAB_ORDER.indexOf("tablas");
+      if (i >= 0 && j > i) PRODUCT_TAB_ORDER.splice(j, 0, PRODUCT_TAB_ORDER.splice(i, 1)[0]);
+    }
   }
 
   /* ---------- Montaje ---------- */
