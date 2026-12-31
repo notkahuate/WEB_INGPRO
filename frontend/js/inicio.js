@@ -124,6 +124,11 @@
     document.addEventListener("click", (e) => { if (!form.contains(e.target)) cerrar(); });
   }
 
+  /* Marca si la página está arriba del todo (lo usa inicio.css para el globo de INGY) */
+  const marcarArriba = () => document.body.classList.toggle("ini-arriba", window.scrollY < 260);
+  marcarArriba();
+  window.addEventListener("scroll", marcarArriba, { passive: true });
+
   function contarCarrito() {
     const el = document.getElementById("cartCount");
     if (!el) return;
