@@ -98,15 +98,6 @@ body.inicio {
 .ini-cotizar { margin-top: auto; display: flex; align-items: center; justify-content: center; min-height: 44px; border: 1px solid var(--naranja); border-radius: 8px; color: var(--naranja-hover); font-weight: 700; text-decoration: none; }
 .ini-cotizar:hover { background: var(--naranja); color: #fff; }
 
-/* ---------- Nosotros ---------- */
-.ini-nosotros { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 36px 56px; align-items: center; scroll-margin-top: 60px; }
-.ini-nosotros img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; }
-.ini-nosotros figcaption { margin-top: 10px; font-size: 14px; color: var(--texto-suave); }
-.ini-nosotros > div > p { margin: 16px 0 20px; font-size: 18px; }
-.ini-nosotros dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 28px; }
-.ini-nosotros dt { font-weight: 700; font-size: 17px; color: var(--azul-titulo); }
-.ini-nosotros dd { color: var(--texto-suave); font-size: 16px; line-height: 1.45; }
-
 /* ---------- Pasos ---------- */
 .inicio .ini-pasos { background: var(--banda); color: #fff; padding-block: clamp(40px, 5vw, 62px); }
 .ini-pasos h2 { color: #fff; margin-bottom: 26px; }
@@ -159,12 +150,11 @@ body.inicio {
   .ini-productos li { padding: 12px; }
   .ini-ficha img { height: 120px; }
   .ini-ficha h3 { font-size: 16px; }
-  .ini-nosotros, .ini-pasos ol, .ini-cierre { grid-template-columns: minmax(0, 1fr); }
+  .ini-pasos ol, .ini-cierre { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 520px) {
   .ini-necesidades { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .ini-necesidades a { height: 156px; }
   .ini-necesidades img { object-position: 70% 25%; }
-  .ini-nosotros dl { gap: 16px; grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { .ini-necesidades img { transition: none; } .ini-necesidades a:hover img { transform: none; } }
